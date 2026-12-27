@@ -292,12 +292,19 @@ th{text-align:right;font-weight:500;font-size:14px;color:var(--soft);padding:6px
 th+th,td+td{padding-left:10px}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}
 td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
 #tests table{margin:0}#tests th,#tests td{border-color:var(--line)}#tests td button{font-weight:650;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}#tests td{padding:2px 0 2px 6px}#tests td:first-child,#tests th:first-child{padding-left:0}#tests td button{padding:0}#tests em{font-style:normal;font-weight:700;font-size:13px;background:var(--flame);color:#0c2340;border-radius:6px;padding:1px 6px;margin-left:5px}
+#hcard>*{width:100%}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}.seg button{min-height:44px;border-radius:10px;font-weight:650;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.hw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;height:74px;margin-top:6px}.hw div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}.hw i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:3px}.hw .no i{background:var(--line)!important}
+.hp{border-top:1.5px solid var(--line);padding-top:12px}.hp>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hp .num{font-size:21px;white-space:nowrap}.hd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:13px;color:var(--soft);margin-top:3px}
+.opt{display:flex;gap:12px;align-items:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}.opt input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0}.opt:has(:checked){border-color:var(--ink);background:var(--field)}.df .opt{font-weight:500}
+.kb{border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}.kb>button,.kb .two{justify-self:start}.kb ol{margin:0;padding-left:22px;display:grid;gap:9px}.kb summary{font-weight:650;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}.kb summary::-webkit-details-marker{display:none}.kb summary::after{content:'';width:9px;height:9px;margin-right:6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}.kb details[open] summary::after{transform:rotate(-135deg)}.kb code{font:600 14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--field);border-radius:6px;padding:2px 6px}.kb a{color:inherit;font-weight:650;text-underline-offset:3px}
+.cpy{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--field);border-radius:12px;padding:8px 8px 8px 14px}.cpy span{overflow-wrap:anywhere;font-size:14px}.cpy button{flex:none;background:var(--bg)}
 #mine{list-style:none;margin:8px 0 0;padding:0}
 #mine li{display:flex;align-items:center;gap:12px;border-top:1.5px solid var(--line);min-height:52px}
 #mine span{flex:1}#mine button{min-height:44px;padding:0 10px;color:var(--soft);font-weight:600}
 </style>
 <section class="view" id="v-kropp"><div class="in">
   <h2>Kropp og form</h2>
+  <div class="rules" id="hcard" style="margin-top:16px" hidden></div>
   <div class="rules" id="tests" style="margin-top:16px" hidden></div>
   <div class="chips" id="mets" aria-label="Velg måling"></div>
   <form id="mform">
@@ -443,6 +450,29 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
   <div class="df"><ul class="cm" id="k-list" style="margin:0"></ul></div>
   <div class="bar"><input id="k-text" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Skriv en kommentar" aria-label="Kommentar"><button class="go">Send</button></div>
 </form></dialog>
+<dialog id="hd" aria-labelledby="h-h"><div class="dh"><h2 id="h-h">Søvn og skritt</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
+  <div class="df">
+    <div id="h-share" role="radiogroup" aria-label="Hvem kan se tallene dine" style="display:grid;gap:8px"><span class="lab">Hvem kan se tallene dine?</span>
+      <label class="opt"><input type="radio" name="h-s" value="1">Alle i gruppa</label><label class="opt"><input type="radio" name="h-s" value="0">Bare meg</label></div>
+    <p class="small soft" style="margin-top:-8px">Søvn og skritt gir ikke poeng. Du kan ombestemme deg når som helst.</p>
+    <div class="kb"><h3>Garmin-klokke</h3><p id="h-gs" class="small"></p>
+      <form id="gf" style="display:grid;gap:12px"><ol class="small"><li>Åpne <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Personal API Key hos Garmin</a> og logg inn. Det er lettest på en PC.</li><li>Trykk <b>Create Key</b>, les og godta vilkårene, og velg ett år.</li><li>Kopier nøkkelen med en gang. Garmin viser den bare én gang.</li><li>Lim den inn her. Den er som et passord, så ikke send den til noen.</li></ol>
+        <label>Nøkkel fra Garmin<input id="g-key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="small" id="g-msg" role="status" hidden></p><button class="go" id="g-go">Koble til Garmin</button></form>
+      <div class="two" id="h-gon" hidden><button type="button" class="go" data-act="hsync">Hent nå</button><button type="button" class="alt" data-act="hoff" data-id="garmin">Koble fra</button></div></div>
+    <div class="kb"><h3>iPhone uten Garmin</h3><p id="h-as" class="small"></p>
+      <button type="button" class="alt" id="h-ak" data-act="hkey">Lag nøkkel til Snarveier</button>
+      <div id="h-ap" style="display:grid;gap:10px" hidden><p class="small">Nøkkelen vises bare nå. Fullfør oppsettet før du lukker arket.</p>
+        <div class="cpy"><span id="h-url"></span><button type="button" class="alt" data-act="hcp" data-id="h-url">Kopier</button></div><div class="cpy"><span id="h-tok"></span><button type="button" class="alt" data-act="hcp" data-id="h-tok">Kopier</button></div></div>
+      <details><summary>Slik lager du snarveien</summary><ol class="small"><li>Åpne <b>Snarveier</b> på iPhone, trykk + og kall snarveien <code>GymPack</code>. Søk etter «Helse» eller det engelske navnet når du legger til handlinger.</li>
+        <li><b>Find Health Samples:</b> type Skritt, startdato er i dag, grupper etter dag.</li><li><b>Calculate Statistics:</b> Sum av helsedataene over.</li>
+        <li><b>Find Health Samples</b> en gang til: type Søvn, startdato de siste 28 timene, verdi er ikke «I sengen» og ikke «Våken».</li><li><b>Get Details of Health Samples:</b> Varighet.</li><li><b>Calculate Statistics:</b> Sum av varigheten.</li>
+        <li><b>Get Contents of URL:</b> lim inn adressen over. Velg metode POST og JSON, og legg til tre tekstfelt: <code>nokkel</code> med nøkkelen, <code>skritt</code> med den første summen og <code>sovn</code> med den andre.</li>
+        <li><b>Show Result</b> med svaret, så ser du at det virker. Kjør snarveien, og gi den tilgang til Helse.</li>
+        <li>Vil du slippe å huske det, lager du en automatisering hver kveld kl. 22. Telefonen må være låst opp for at Snarveier skal få lese Helse.</li></ol><p class="small" style="margin-top:10px">Ikke del snarveien med andre, for nøkkelen din ligger i den.</p></details>
+      <div class="two" id="h-aon" hidden><a class="go" id="h-run" href="shortcuts://run-shortcut?name=GymPack" style="display:grid;place-items:center;text-decoration:none;color:var(--btnt)">Kjør snarveien nå</a><button type="button" class="alt" data-act="hoff" data-id="apple">Koble fra</button></div></div>
+    <form class="kb" id="hm"><h3>Skriv inn selv</h3><div class="g2"><label>Dag<input id="hm-d" type="date" required></label><label>Skritt<input id="hm-s" inputmode="numeric" autocomplete="off"></label></div><div class="g2"><label>Søvn, timer<input id="hm-t" inputmode="numeric" autocomplete="off"></label><label>Søvn, minutter<input id="hm-m" inputmode="numeric" autocomplete="off"></label></div><button class="alt">Lagre tallene</button></form>
+    <button type="button" class="alt" id="h-del" data-act="hdel" style="justify-self:start;color:var(--warn)" hidden>Slett alle mine søvn- og skrittall</button>
+  </div></dialog>
 <dialog id="vd" aria-labelledby="v-h"><div class="dh"><h2 id="v-h">Inviter til gruppa</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <div class="df"><p>Alle som får lenken, kan lage bruker og bli med. Del den bare med folk du vil ha i gruppa.</p>
     <div class="two"><button class="go" data-act="sharel">Del lenken</button><button class="alt" data-act="copyl">Kopier</button></div>
@@ -492,7 +522,7 @@ const altT=m=>m<1e4?nf(Math.round(m))+' m':nf(m<1e6?Math.round(m/1e3):Math.round
 /* Tilstand */
 const DEF={start:'2026-12-28',end:'2027-06-20',goal:125,minMin:20,maxDay:2,maxWeek:5,need:3}, FREE=2, FREEP=3, TEST=['k5','push','sq'];
 const LINK=location.href.split('#')[0];
-let F={}, K={}, dpic=null, kid=null, cfg={...DEF}, P=[], W={}, B={}, PB=[], L={}, C={}, T={}, me=null, db=null, assets=null, ready=false, ro=false;
+let HS={}, hst=null, hv='skritt', hdel=false, F={}, K={}, dpic=null, kid=null, cfg={...DEF}, P=[], W={}, B={}, PB=[], L={}, C={}, T={}, me=null, db=null, assets=null, ready=false, ro=false;
 let tab='rakett', full=false, who='alle', met='vekt', shown=20, ref=null, edit=null, route=null, exs=[], pic=null, keepPic=null, stamp=true, mstamp=true, boost=null;
 const my=()=>P.find(p=>p.id===me);
 const allW=()=>P.flatMap(p=>(W[p.id]||[]).map(w=>({...w,u:p.id,p})));
@@ -603,6 +633,25 @@ vDag();$('bh').hidden=!P.length;
   put($('rules'),[`Sesongen går fra ${long(cfg.start)} til ${long(cfg.end)}.`,`Én økt på minst ${cfg.minMin} minutter gir 1 poeng. Type, fart og kilo spiller ingen rolle.`,`Inntil ${cfg.maxWeek} økter teller per uke, og ${cfg.maxDay} per dag.`,`${cfg.need} økter eller mer på en uke gir 1 bonuspoeng.`,`Formtest hver måned: 1 poeng for hver ny personlig rekord i 5 km, push-ups og knebøy på 1 minutt.`,`${FREE} friuker hver. En friuke gir ${FREEP} poeng uten trening.`,`${cfg.goal} poeng tar deg til månen.`].map(x=>`<li>${x}</li>`).join(''));
   vUke();vNytt();
 }
+/* Søvn og skritt */
+const hrs=s=>`${Math.floor(s/3600)} t ${Math.floor(s%3600/60)} min`,clock=t=>{const d=new Date(t);return `${iso(d)===iso(new Date())?'i dag':when(iso(d)).toLowerCase()} kl. ${hm(d).replace(':','.')}`};
+function vHelse(){
+  $('hcard').hidden=!my()||ro;if(!my())return;
+  const t=iso(new Date()),ds=Array.from({length:7},(_,i)=>plus(t,i-6)),f=hv==='skritt'?'steps':'sleep',L7=['S','M','T','O','T','F','L'],
+    a=P.map(p=>({p,v:ds.map(d=>(HS[p.id]||[]).find(x=>x.day===d)?.[f]||0)})).filter(x=>(HS[x.p.id]||[]).some(q=>q.day>=ds[0])),mx=Math.max(1,...a.flatMap(x=>x.v));
+  const conn=hst?.garmin||hst?.apple;
+  put($('hcard'),`<h3>Søvn og skritt</h3>${a.length?`<div class="seg"><button data-act="hv" data-id="skritt" aria-pressed="${hv==='skritt'}">Skritt</button><button data-act="hv" data-id="sovn" aria-pressed="${hv==='sovn'}">Søvn</button></div>`+a.map(({p,v})=>{const ok=v.slice(0,f==='steps'?6:7).filter(Boolean),av=ok.length?ok.reduce((x,y)=>x+y,0)/ok.length:0,last=v[6];
+      return `<div class="hp"><div><b>${h(p.name)}</b><span><span class="num">${last?f==='steps'?nf(last):hrs(last):'–'}</span> <span class="small soft">${f==='steps'?'i dag':'i natt'}</span></span></div><div class="hw">${v.map((n,i)=>`<div class="${n?'':'no'}" title="${when(ds[i])}: ${n?f==='steps'?nf(n)+' skritt':hrs(n):'ingen tall'}">${n?f==='steps'?nf(n/1e3,n<1e4?1:0):nf(n/3600,1):''}<i style="height:${n/mx*48}px;background:${col(p).l}"></i></div>`).join('')}</div><div class="hd">${ds.map(d=>`<span>${L7[dt(d).getDay()]}</span>`).join('')}</div>${av?`<p class="small soft" style="margin-top:4px">Snitt ${f==='steps'?nf(Math.round(av/100)*100)+' skritt per dag':hrs(av)+' per natt'}</p>`:''}</div>`}).join('')+`<p class="small soft">${f==='steps'?'Tusen skritt':'Timer søvn'} de siste sju dagene. Gir ikke poeng.</p>`:`<p>Koble til Garmin-klokka eller iPhone, så ser dere søvn og skritt her. Det gir ikke poeng.</p>`}${hst?.garmin_err?`<p class="small" style="color:var(--warn);font-weight:600">${h(hst.garmin_err)}</p>`:''}<div class="bt"><button class="${conn||a.some(x=>x.p.id===me)?'alt':'go'}" data-act="helse">${conn?'Innstillinger for søvn og skritt':'Koble til'}</button></div>`);
+}
+function vHd(){
+  const x=hst||{};$('h-gs').textContent=x.garmin?x.garmin_err||(x.garmin_at?`Koblet til. Sist hentet ${clock(x.garmin_at)}. Hentes av seg selv gjennom dagen.`:'Koblet til.'):'Henter søvn og skritt av seg selv gjennom dagen.';
+  $('gf').hidden=!!x.garmin&&!x.garmin_err;$('h-gon').hidden=!x.garmin;
+  $('h-as').textContent=x.apple?x.apple_at?`Snarveien virker. Sist mottatt ${clock(x.apple_at)}.`:'Nøkkelen er laget. Venter på første melding fra snarveien.':'En snarvei på telefonen sender skritt og søvn fra Apple Helse. Bruk den bare hvis du ikke har koblet til Garmin.';
+  $('h-ak').textContent=x.apple?'Lag ny nøkkel':'Lag nøkkel til Snarveier';$('h-aon').hidden=!x.apple;$('h-del').hidden=!x.on;$('h-del').textContent=hdel?'Trykk igjen for å slette alt':'Slett alle mine søvn- og skrittall';
+}
+const hload=async()=>{try{hst=await BRapp.health.status()}catch{}vHd();draw()};
+const hshare=async()=>{const v=document.querySelector('[name=h-s]:checked')?.value;if(!v){toast('Velg først hvem som kan se tallene dine.');$('h-share').scrollIntoView({block:'center',behavior:'smooth'});return false}await BRapp.health.share(v==='1');return true};
+let hs0=0;const hauto=()=>{if(!hst?.garmin||hst.garmin_err||Date.now()-hs0<6e5||hst.garmin_at&&Date.now()-new Date(hst.garmin_at)<36e5)return;hs0=Date.now();BRapp.health.sync().then(hload).catch(()=>{})};
 /* Siste fra de andre, med Heia rett fra forsida */
 const heia=(id)=>{const on=!!L[me]?.[id];return `<button data-act="like" data-id="${h(id)}" aria-pressed="${on}"><svg class="hj" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/></svg>Heia</button>`};
 function vNytt(){
@@ -675,7 +724,7 @@ function vOkter(){
 const bodyOf=id=>[...(B[id]||[]),...(id===me?PB.map(x=>({...x,priv:1})):[])].filter(x=>x.m===met&&okDay(x.day)&&isFinite(x.v)).sort((a,b)=>a.day.localeCompare(b.day)||(a.created||0)-(b.created||0));
 let pts=[];
 function vKropp(){
-  vTest();
+  vHelse();vTest();
   const M=MET[met];
   put($('mets'),Object.entries(MET).map(([k,m])=>`<button data-act="met" data-id="${k}" aria-pressed="${k===met}">${m.n}</button>`).join(''));
   $('mlab').textContent=`${M.n} (${M.u})`;$('m-val').placeholder=M.t?'25:30':'';
@@ -748,7 +797,8 @@ for(const[f,k]of[['join','j'],['sf','s']])$(f).addEventListener('input',()=>pv(k
 
 /* Lagring */
 let tt;
-function toast(t,undo){clearTimeout(tt);$('toast').innerHTML=`<span>${h(t)}</span>${undo?'<button>Angre</button>':''}`;$('toast').hidden=false;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?7000:4200)}
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))});
+function toast(t,undo){clearTimeout(tt);(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').innerHTML=`<span>${h(t)}</span>${undo?'<button>Angre</button>':''}`;$('toast').hidden=false;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?7000:4200)}
 const oops=e=>e?.code==='invalid_argument'?'Du har ikke tilgang til å lagre dette.':e?.code==='quota_exceeded'?'Lagringsplassen er full. Slett noen gamle bilder eller meldinger.':'Det ble ikke lagret. Sjekk nettet og prøv igjen.';
 const chain={};
 const write=(k,f)=>chain[k]=(chain[k]||Promise.resolve()).catch(()=>{}).then(f);
@@ -859,6 +909,14 @@ $('dform').addEventListener('submit',async e=>{
 });
 document.querySelector('#kf .go').addEventListener('mousedown',e=>e.preventDefault());
 $('kf').addEventListener('submit',async e=>{e.preventDefault();const i=$('k-text'),t=i.value.trim();if(!t||!kid||!can())return;i.value='';try{await db.collection(`comments/${me}/items`).doc().set({meal:kid,text:t,t:Date.now()})}catch(x){i.value=t;toast(oops(x))}});
+$('gf').addEventListener('submit',async e=>{e.preventDefault();const k=$('g-key').value.trim(),m=$('g-msg'),go=$('g-go');if(!k){m.hidden=false;m.textContent='Lim inn nøkkelen først.';return}
+  go.disabled=true;go.textContent='Henter fra Garmin';m.hidden=true;
+  try{if(await hshare()){const r=await BRapp.health.garmin(k);$('g-key').value='';toast(r.days?`Garmin er koblet til. Hentet ${r.days} ${r.days===1?'dag':'dager'}.`:'Garmin er koblet til, men sendte ingen tall ennå.');hs0=Date.now();await BRapp.health.load();await hload()}}catch(x){m.hidden=false;m.textContent=x?.message||'Det gikk ikke. Prøv igjen.'}
+  go.disabled=false;go.textContent='Koble til Garmin'});
+$('h-share').addEventListener('change',async()=>{if(!hst?.on)return;try{await hshare();toast(document.querySelector('[name=h-s]:checked').value==='1'?'Gruppa kan se tallene dine.':'Bare du ser tallene dine.');hload()}catch{toast(oops())}});
+$('hm').addEventListener('submit',async e=>{e.preventDefault();const d=$('hm-d').value,s=$('hm-s').value.replace(/[\s.]/g,''),t=$('hm-t').value.trim(),m=$('hm-m').value.trim(),z=t||m?(+t||0)*3600+(+m||0)*60:null;
+  if(!okDay(d)||d>iso(new Date())){toast('Velg en dato som har vært.');return}if(!s&&z===null||s&&!(+s>=0&&+s<=150000)||z!==null&&!(z>0&&z<=86400)){toast('Skriv skritt eller søvn som tall.');return}
+  try{if(!await hshare())return;await BRapp.health.manual(d,s?Math.round(+s):null,z);for(const i of['hm-s','hm-t','hm-m'])$(i).value='';toast('Tallene er lagret.');await BRapp.health.load();hload()}catch{toast(oops())}});
 const showRef=()=>{const w=ref&&allW().find(w=>w.id===ref);$('ref').hidden=!w;if(w)$('ref').firstChild.textContent=`Svar på ${w.p.name}: ${w.title}`};
 async function send(){
   const t=$('c-text').value.trim();if(!t||!can())return;const d=new Date(),k=mkey(d);chatSub(k);
@@ -908,6 +966,12 @@ $('sf').addEventListener('submit',async e=>{
 let qt=0;
 const inv=()=>LINK+'#bli-'+BRapp.code,cp=async t=>{try{await navigator.clipboard.writeText(t);toast('Lenken er kopiert.')}catch{toast('Kunne ikke kopiere. Send gruppekoden i stedet.')}};
 const ACT={
+  hv(b,i){hv=i;draw()},helse(){hdel=false;$('h-ap').hidden=true;$('h-tok').textContent='';$('g-msg').hidden=true;$('hm-d').value=$('hm-d').max=iso(new Date());for(const x of document.querySelectorAll('[name=h-s]'))x.checked=!!hst?.on&&x.value===(hst.share?'1':'0');vHd();$('hd').showModal();hload()},
+  async hsync(b){b.disabled=true;try{await BRapp.health.sync();hs0=Date.now();await BRapp.health.load();toast('Hentet fra Garmin.')}catch(x){toast(x?.message||oops())}b.disabled=false;hload()},
+  async hkey(){try{if(!await hshare())return;$('h-tok').textContent=await BRapp.health.key();$('h-url').textContent=BRapp.health.url;$('h-ap').hidden=false;hload()}catch{toast(oops())}},
+  async hcp(b,i){try{await navigator.clipboard.writeText($(i).textContent);toast('Kopiert.')}catch{toast('Kunne ikke kopiere. Hold fingeren på teksten i stedet.')}},
+  async hoff(b,i){try{await BRapp.health.off(i);$('h-ap').hidden=true;toast('Koblet fra. Tallene som er hentet, ligger igjen.');hload()}catch{toast(oops())}},
+  async hdel(){if(!hdel){hdel=true;vHd();return}hdel=false;try{await BRapp.health.off('alt');await BRapp.health.load();for(const x of document.querySelectorAll('[name=h-s]'))x.checked=false;toast('Alle søvn- og skrittallene dine er slettet.');hload()}catch{toast(oops())}},
   invite(){rm=null;vInv();$('vd').showModal()},
   async sharel(){if(!BRapp.code)return;if(!navigator.share)return cp(inv());try{await navigator.share({title:document.title,text:'Bli med i treningsgruppa! Åpne lenken i Safari på iPhone.',url:inv()})}catch(x){if(x?.name!=='AbortError')cp(inv())}},
   copyl(){if(BRapp.code)cp(inv())},
@@ -948,7 +1012,7 @@ const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 const cleanW=w=>okDay(w.day)&&w.sec>0?[{...w,sec:+w.sec,km:+w.km||0,elev:+w.elev||0,time:/^\d\d:\d\d$/.test(w.time)?w.time:'12:00',title:String(w.title||sp(w.sport).n),created:+w.created||+dt(w.day)}]:[];
 function sub(k,ref,fn){if(subs[k])return;subs[k]=ref.onSnapshot(s=>{fn(s);draw()},e=>{delete subs[k];if(e.code==='revoked')say('Mistet kontakten med lagringen. Last siden på nytt.')})}
 function chatSub(k){if(!months.includes(k)){months.push(k);months.sort().reverse()}for(const p of P)sub(`c${p.id}${k}`,db.collection(`chat/${p.id}/${k}`),s=>{(C[p.id]??={})[k]=rows(s).filter(m=>m.t>0&&m.text)})}
-function people(){for(const p of P){sub('w'+p.id,db.collection(`workouts/${p.id}/items`),s=>{W[p.id]=rows(s).flatMap(cleanW)});sub('b'+p.id,db.collection(`measures/${p.id}/items`),s=>{B[p.id]=rows(s)});sub('f'+p.id,db.collection(`meals/${p.id}/items`),s=>{F[p.id]=rows(s).filter(x=>okDay(x.day)&&/^[\w.-]{4,120}$/.test(x.photo||'')).map(x=>({...x,created:+x.created||0}))});sub('k'+p.id,db.collection(`comments/${p.id}/items`),s=>{K[p.id]=rows(s).filter(c=>c.meal&&c.text&&c.t>0).map(c=>({...c,text:String(c.text)}))});sub('l'+p.id,db.doc('likes/'+p.id),s=>{L[p.id]=s.exists?s.data():{}})}const d=new Date();chatSub(mkey(d));d.setDate(0);chatSub(mkey(d));months.forEach(chatSub)}
+function people(){for(const p of P){sub('w'+p.id,db.collection(`workouts/${p.id}/items`),s=>{W[p.id]=rows(s).flatMap(cleanW)});sub('b'+p.id,db.collection(`measures/${p.id}/items`),s=>{B[p.id]=rows(s)});sub('f'+p.id,db.collection(`meals/${p.id}/items`),s=>{F[p.id]=rows(s).filter(x=>okDay(x.day)&&/^[\w.-]{4,120}$/.test(x.photo||'')).map(x=>({...x,created:+x.created||0}))});sub('h'+p.id,db.collection(`health/${p.id}/items`),s=>{HS[p.id]=rows(s).filter(x=>okDay(x.day)).map(x=>({...x,steps:+x.steps||0,sleep:+x.sleep||0}))});sub('k'+p.id,db.collection(`comments/${p.id}/items`),s=>{K[p.id]=rows(s).filter(c=>c.meal&&c.text&&c.t>0).map(c=>({...c,text:String(c.text)}))});sub('l'+p.id,db.doc('likes/'+p.id),s=>{L[p.id]=s.exists?s.data():{}})}const d=new Date();chatSub(mkey(d));d.setDate(0);chatSub(mkey(d));months.forEach(chatSub)}
 async function start(st){
   if(st?.f){tab=st.tab;met=MET[st.met]?st.met:met;exs=st.exs||[];drawEx();edit=st.edit;route=st.route;keepPic=st.keepPic;stamp=st.stamp;ref=st.ref;for(const[i,v]of Object.entries(st.f)){const e=$(i);if(e)if(typeof v==='boolean')e.checked=v;else e.value=v}}else clearW();
   setTab(location.hash.slice(1)||tab);if(st?.wd)showW();
@@ -960,10 +1024,10 @@ async function start(st){
   ro=(await u.can?.('data.write'))===false;
   sub('cfg',db.doc('config/season'),s=>{const c=s.exists?s.data():{};cfg={start:okDay(c.start)?c.start:DEF.start,end:okDay(c.end)?c.end:DEF.end,goal:Math.max(10,+c.goal||DEF.goal),minMin:isFinite(c.minMin)?+c.minMin:DEF.minMin,maxDay:Math.max(1,+c.maxDay||DEF.maxDay),maxWeek:Math.max(1,Math.min(14,+c.maxWeek||DEF.maxWeek)),need:Math.max(1,Math.min(14,+c.need||DEF.need))}});
   sub('mine',db.collection('data/users/'+me),s=>{PB=rows(s)});
-  sub('players',db.collection('players'),s=>{P=rows(s).filter(p=>p.name).map(p=>({...p,name:String(p.name).slice(0,14),fri:(Array.isArray(p.fri)?p.fri:[]).filter(okDay).slice(0,FREE)})).sort((a,b)=>(a.joined||0)-(b.joined||0));people();if(!s.metadata?.fromCache){ready=true;setTimeout(()=>warm=true,2500);clearTimeout(late);say(ro?'Du har lesetilgang. ':'')}});
+  sub('players',db.collection('players'),s=>{P=rows(s).filter(p=>p.name).map(p=>({...p,name:String(p.name).slice(0,14),fri:(Array.isArray(p.fri)?p.fri:[]).filter(okDay).slice(0,FREE)})).sort((a,b)=>(a.joined||0)-(b.joined||0));people();if(!s.metadata?.fromCache){if(!ready&&window.BRapp?.health)hload().then(hauto);ready=true;setTimeout(()=>warm=true,2500);clearTimeout(late);say(ro?'Du har lesetilgang. ':'')}});
 }
 const ro1=new ResizeObserver(()=>{tally();scene();if(tab==='kropp')vKropp()});ro1.observe($('app'));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){people();draw()}});setInterval(()=>{if(document.visibilityState==='visible')light()},3e5);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){people();draw();if(window.BRapp?.health)hload().then(hauto)}});setInterval(()=>{if(document.visibilityState==='visible')light()},3e5);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,met,exs,edit,route,keepPic,stamp,ref,wd:$('wd').open,f:Object.fromEntries([...document.querySelectorAll('input[id],textarea[id]')].filter(e=>e.type!=='file'&&!/^(ex-|[js]-)/.test(e.id)||e.id==='j-name').map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]))}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);

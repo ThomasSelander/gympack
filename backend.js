@@ -53,7 +53,10 @@ const push = {
   }
 };
 const rpc = async (n, a) => { const { data, error } = await sb.rpc(n, a); if (error || !data) throw error || new Error(n); return data };
-window.BRapp = { push, owner: false, code: '', async fresh() { this.code = await rpc('invite_code', { fresh: true }) }, async remove(u) { await rpc('remove_member', { uid: u }); D.delete('players/' + u); tell('players/' + u); this.code = await rpc('invite_code') }, async logout() { await sb.auth.signOut(); location.reload() } };
+/* Søvn og skritt */
+const hUrl = BR.url + '/functions/v1/health', hCall = async body => { const { data } = await sb.auth.getSession(), r = await fetch(hUrl, { method: 'POST', headers: { apikey: BR.key, authorization: 'Bearer ' + data.session.access_token, 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json(); if (!r.ok) throw new Error(j.error || 'Det gikk ikke. Prøv igjen.'); return j };
+const health = { url: hUrl, load, status: () => rpc('health_status'), share: show => rpc('health_share', { show }), key: () => rpc('health_apple_key'), off: kind => rpc('health_off', { kind }), manual: (day, steps, sleep) => rpc('health_manual', { day, steps, sleep }), garmin: key => hCall({ op: 'connect', key }).catch(e => { throw e instanceof TypeError ? new Error('Får ikke kontakt. Sjekk nettet og prøv igjen.') : e }), sync: () => hCall({ op: 'sync' }) };
+window.BRapp = { push, health, owner: false, code: '', async fresh() { this.code = await rpc('invite_code', { fresh: true }) }, async remove(u) { await rpc('remove_member', { uid: u }); D.delete('players/' + u); tell('players/' + u); this.code = await rpc('invite_code') }, async logout() { await sb.auth.signOut(); location.reload() } };
 window.claude = { use: async n => { if (n === 'ui') return null; await ready; return n === 'db' ? { doc, collection: col } : n === 'user' ? { id: async () => uid, can: async () => true } : n === 'assets' ? assets : null } };
 
 /* Innlogging */
