@@ -8,7 +8,7 @@ document.body.insertAdjacentHTML('beforeend', `<style>
 #gate img{width:84px;height:84px;border-radius:20px}#gate label{font-weight:600;font-size:15px}#gate ol{margin:0;padding-left:22px;display:grid;gap:6px}
 </style><div id="gate"></div>`);
 const gate = $('gate');
-if (!BR.url || !BR.key) { gate.innerHTML = '<section><img src="icon-192.png" alt=""><h2>Nesten klar</h2><p>Appen er ikke koblet til databasen ennå.</p></section>'; return }
+if (!BR.url || !BR.key) { gate.innerHTML = '<section><img src="icon-192.png?v=2" alt=""><h2>Nesten klar</h2><p>Appen er ikke koblet til databasen ennå.</p></section>'; return }
 const sb = window.supabase.createClient(BR.url, BR.key), D = new Map(), subs = new Set();
 let uid = null, open, fail = false; const ready = new Promise(r => open = r);
 const no = m => m && /credentials/i.test(m) ? 'Feil e-post eller passord.' : /registered/i.test(m || '') ? 'E-posten er i bruk. Trykk «Logg inn» i stedet.' : /password/i.test(m || '') ? 'Passordet må ha minst 8 tegn.' : /rate|many/i.test(m || '') ? 'For mange forsøk. Vent litt og prøv igjen.' : 'Det gikk ikke. Sjekk nettet og prøv igjen.';
@@ -60,12 +60,12 @@ window.claude = { use: async n => { if (n === 'ui') return null; await ready; re
 const inv = (location.hash.match(/^#bli-([a-z0-9]{6,20})$/) || [])[1] || sessionStorage.kode || ''; if (inv) { sessionStorage.kode = inv; history.replaceState(null, '', location.pathname) }
 function login() {
   if (iphone && !app && !sessionStorage.br) {
-    gate.innerHTML = '<section><img src="icon-192.png" alt=""><h2>Legg appen på hjemskjermen</h2><ol><li>Trykk Del-knappen i Safari.</li><li>Velg «Legg til på Hjem-skjerm».</li><li>Åpne GymPack fra hjemskjermen og logg inn der.</li></ol><p class="soft small">Varsler virker bare når du åpner den derfra.</p>' + (inv ? `<div style="background:var(--field);border-radius:14px;padding:14px;display:grid;gap:8px"><p>Du er invitert. Gruppekoden din er <b>${inv}</b>. Den trenger du når du lager bruker.</p><button class="go" type="button" id="g-copy">Kopier koden</button></div>` : '') + '<button class="alt" type="button" id="g-web">Fortsett i nettleseren</button></section>';
+    gate.innerHTML = '<section><img src="icon-192.png?v=2" alt=""><h2>Legg appen på hjemskjermen</h2><ol><li>Trykk Del-knappen i Safari.</li><li>Velg «Legg til på Hjem-skjerm».</li><li>Åpne GymPack fra hjemskjermen og logg inn der.</li></ol><p class="soft small">Varsler virker bare når du åpner den derfra.</p>' + (inv ? `<div style="background:var(--field);border-radius:14px;padding:14px;display:grid;gap:8px"><p>Du er invitert. Gruppekoden din er <b>${inv}</b>. Den trenger du når du lager bruker.</p><button class="go" type="button" id="g-copy">Kopier koden</button></div>` : '') + '<button class="alt" type="button" id="g-web">Fortsett i nettleseren</button></section>';
     if (inv) $('g-copy').onclick = e => navigator.clipboard.writeText(inv).then(() => e.target.textContent = 'Kopiert').catch(() => {});
     $('g-web').onclick = () => { sessionStorage.br = 1; login() }; return;
   }
   const form = up => {
-    gate.innerHTML = `<form><img src="icon-192.png" alt=""><h2>${up ? 'Lag ny bruker' : 'GymPack'}</h2><label>E-post<input id="g-mail" type="email" autocomplete="username" required></label><label>Passord<input id="g-pass" type="password" autocomplete="${up ? 'new' : 'current'}-password" minlength="8" required></label>${up ? '<label>Gruppekode<input id="g-code" autocomplete="off" autocapitalize="none" value="' + inv + '" required></label>' : ''}<p class="small" role="status">${up ? 'Velg et passord med minst 8 tegn.' : ''}</p><button class="go">${up ? 'Lag bruker' : 'Logg inn'}</button><button class="alt" type="button">${up ? 'Jeg har allerede bruker' : 'Lag ny bruker'}</button></form>`;
+    gate.innerHTML = `<form><img src="icon-192.png?v=2" alt=""><h2>${up ? 'Lag ny bruker' : 'GymPack'}</h2><label>E-post<input id="g-mail" type="email" autocomplete="username" required></label><label>Passord<input id="g-pass" type="password" autocomplete="${up ? 'new' : 'current'}-password" minlength="8" required></label>${up ? '<label>Gruppekode<input id="g-code" autocomplete="off" autocapitalize="none" value="' + inv + '" required></label>' : ''}<p class="small" role="status">${up ? 'Velg et passord med minst 8 tegn.' : ''}</p><button class="go">${up ? 'Lag bruker' : 'Logg inn'}</button><button class="alt" type="button">${up ? 'Jeg har allerede bruker' : 'Lag ny bruker'}</button></form>`;
     const f = gate.firstChild, st = f.querySelector('[role=status]'), go = f.querySelector('.go');
     f.querySelector('.alt').onclick = () => form(!up);
     f.onsubmit = async e => {
@@ -80,7 +80,7 @@ function login() {
   form(!!inv);
 }
 function code() {
-  gate.innerHTML = '<form><img src="icon-192.png" alt=""><h2>Gruppekode</h2><label>Koden du fikk i invitasjonen<input id="g-code" autocomplete="off" autocapitalize="none" required></label><p class="small" role="status"></p><button class="go">Bli med</button></form>';
+  gate.innerHTML = '<form><img src="icon-192.png?v=2" alt=""><h2>Gruppekode</h2><label>Koden du fikk i invitasjonen<input id="g-code" autocomplete="off" autocapitalize="none" required></label><p class="small" role="status"></p><button class="go">Bli med</button></form>';
   gate.firstChild.onsubmit = async e => { e.preventDefault(); const { data, error } = await sb.rpc('join_group', { code: $('g-code').value }); if (data) return boot(); gate.querySelector('[role=status]').textContent = error ? no() : 'Feil kode, eller gruppa er full.' };
 }
 async function boot() {
