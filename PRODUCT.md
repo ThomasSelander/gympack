@@ -1,0 +1,24 @@
+# GymPack
+
+GymPack hjelper en vennegjeng med å holde treningen i gang gjennom en sesong. Deltakerne ser hvor langt rakettene deres har kommet mot månen og hva som skal til for å nå neste mål.
+
+## Brukerflyt
+
+- Den første deltakeren eier gruppa og kan invitere, bytte kode og fjerne medlemmer. Hver deltaker velger navn og rakettfarge.
+- Medlemmer kan registrere, redigere og slette egne økter. Vis hvorfor en økt ikke teller. Ved lagringsfeil skal poengsummen gå tilbake og brukeren kunne prøve igjen.
+- Gruppa deler økter, middagsbilder og meldinger. Private målinger holdes utenfor konkurransen. Deling av søvn og skritt og automatisk import av Garmin-økter er egne valg.
+- Påminnelser er frivillige. I sesongen sjekker påminnelsesjobben klokken 20 i Oslo om dagens trening eller middag mangler.
+
+## Konkurransen
+
+Medlemmene kan endre sesongen og reglene. [Standardverdiene](scoring.js) gir et mål på 125 poeng.
+
+- En økt på minst 20 minutter mellom første og siste sesongdag gir ett poeng. De første to kvalifiserende øktene per dag og fem per uke teller. Uka starter mandag.
+- Tre tellende økter i samme uke gir ett ekstra poeng. Hver deltaker kan ta to friuker. En friuke gir minst tre poeng, også om man trener mindre.
+- For 5 km, push-ups og knebøy på ett minutt setter første måned med delte resultater et utgangspunkt. En bedre månedlig rekord gir ett poeng per test. Lavere tid og flere repetisjoner er bedre.
+
+## På iPhone
+
+Medlemmet bruker samme konto og gruppe på nett og i den native appen. Du kan starte en økt fra Raketten, gjenta en tidligere økt fra Økter eller hente en GPX- eller TCX-fil fra Filer. Bare en forenklet løypetegning deles. Bilder kan velges eller tas med kamera. Nye kroppsmålinger er private til du velger å dele dem.
+
+Forrige bekreftede kopi av egne økter skal kunne leses ved nettbrudd. Appen skal vise at dataene kan være utdaterte, og aldri bekrefte en lagring før serveren har svart. Påminnelser er frivillige og planlegges lokalt på telefonen.

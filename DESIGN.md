@@ -1,0 +1,23 @@
+# Arkitektur og grensesnitt
+
+## Dataflyt
+
+1. `index.html` laster `config.js`, den lokale Supabase-klienten og `backend.js` i den rekkefølgen. Innlogging og medlemskap åpner tilgangen til data gjennom `window.claude.use`. `window.BRapp` håndterer invitasjoner, helse og varsler.
+2. `backend.js` leser dokumentene som er synlige for medlemmet, inn i et lokalt kart med dokumentsti som nøkkel. Realtime og ny innlasting når siden blir synlig holder kopien oppdatert. Skriving vises med en gang og rulles tilbake ved avvisning.
+3. Abonnementene i `index.html` oppdaterer visningstilstanden. `draw()` samler oppdateringer i én animasjonsramme. `scoring.js` beregner poeng per deltaker fra sesong, friuker, økter og delte målinger. Bruk lokale kalenderdager for økter og mandagsgrenser.
+4. Nummererte SQL-filer beskriver datamodell og tilgang. Edge Functions håndterer registrering, påminnelser og helsetilkoblinger. `sw.js` viser pushvarsler og åpner appen. Det finnes ingen frakoblet skrivekø.
+
+## Grensesnitt
+
+- Behold fanene Raketten, Økter, Middag, Kropp og Chat. Hashen styrer navigasjonen. Invitasjoner bruker `#bli-…` og fjernes fra adresselinjen ved åpning.
+- Prioriter små skjermer, tommelvennlige kontroller og lesbare dialoger når tastaturet er åpent. Respekter skjermutskjæringer, mørk modus og redusert bevegelse.
+- Bruk eksisterende CSS-variabler og rakettfarger. Vis også plassering og poeng som tekst. Gi knapper tilgjengelige navn og vis feil ved skjemaet der brukeren kan rette dem.
+- Bruk norsk tallformat og godta desimalkomma. Kontroller endringer både i Chromium og med iPhone-profilen i WebKit.
+
+## iPhone
+
+SwiftUI-klienten ligger i [ios](ios/README.md). Fem faner har hver sin navigasjonsstakk. Vanlig lesing og detaljvisninger bruker navigasjonslenker. Registrering, bilder og bekreftelser bruker ark og systemdialoger. På startsiden ligger raketten, snarveier til økt og middag, ukemål og stilling. Trykk på raketten for å se gruppas løp. Helse og personlige rekorder har egne detaljer under Kropp.
+
+- `App/Design.swift` definerer semantiske farger, kontrastfarge på knapper, avatarer, paneler og bildebehandling. `App/Flight.swift` tegner rakett, fjell og måne med SwiftUI Canvas. Hold ikoner og diagrammer forståelige uten farge. Bruk systemtypografi, Dynamic Type og alternativ vertikal plassering ved stor tekst.
+- `AppStore` eier innloggingstilstand, dokumenter, oppslag og beregnede poeng på hovedaktøren. `GymAPI` isolerer nettverk og fornyelse av økter. Ved sanntidssignaler hentes synlige data på nytt med tilgangskontroll i Supabase. En revisjon beskytter lokale lagringer mot gamle svar.
+- `Core/Competition.swift` følger poengreglene i `scoring.js`. Ved endringer oppdateres begge samtidig. `ios/Verification/parity.mjs` lager sammenligningsgrunnlaget fra nettappen.

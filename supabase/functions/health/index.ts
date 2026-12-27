@@ -14,7 +14,16 @@ class Msg extends Error {}
 const klokke = (v: unknown) => /^\d+$/.test(String(v)) ? new Date(Number(v)).toISOString().slice(11, 16) : String(v ?? "").match(/[T ](\d\d:\d\d)/)?.[1] ?? null;
 // Garmins navn på aktiviteter til typene i appen. Resten blir «Annet» med eget navn, og motorkjøring og pust hoppes over.
 const NAVN: Record<string, string> = { indoor_cardio: "Kondisjonstrening", hiit: "Intervalltrening", elliptical: "Ellipsemaskin", stair_climbing: "Trappemaskin", floor_climbing: "Trapper", indoor_rowing: "Roing", rowing: "Roing", bouldering: "Buldring", indoor_climbing: "Klatring", rock_climbing: "Klatring", tennis: "Tennis", padel: "Padel", paddelball: "Padel", badminton: "Badminton", squash: "Squash", basketball: "Basketball", volleyball: "Volleyball", handball: "Håndball", golf: "Golf", boxing: "Boksing", mixed_martial_arts: "Kampsport", pilates: "Pilates", multi_sport: "Multisport", snowboarding: "Snøbrett", resort_snowboarding: "Snøbrett", skating: "Skøyter", ice_hockey: "Ishockey", fitness_equipment: "Treningsapparat", other: "Økt" };
-export function okt(a: Record<string, any>) {
+type Activity = {
+  activityId: number;
+  parentId?: number;
+  activityType?: { typeKey?: string };
+  startTimeLocal: string;
+  duration: number;
+  distance?: number;
+  elevationGain?: number;
+};
+export function okt(a: Activity) {
   const k = String(a?.activityType?.typeKey ?? "other"), m = String(a?.startTimeLocal ?? "").match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/), sec = Math.round(+a?.duration || 0);
   if (!m || !a.activityId || a.parentId || sec < 300 || /motor|driving|racing|atv|fly|snowmobil|breath|meditat|gaming|e_sport|hunting|fishing|sleep/.test(k)) return null;
   const sport = /american_football/.test(k) ? "annet" : /soccer|football/.test(k) ? "fotball" : /strength/.test(k) ? "styrke" : /run|treadmill/.test(k) ? "lop" : /cycl|bik|ride|bmx/.test(k) ? "sykkel" : /skiing/.test(k) ? "ski" : /walk|hik|mountaineering/.test(k) ? "tur" : /swim/.test(k) ? "svom" : /yoga/.test(k) ? "yoga" : "annet";
@@ -22,7 +31,7 @@ export function okt(a: Record<string, any>) {
   const h = +m[2].slice(0, 2), T: Record<string, string> = { lop: "Løpetur", styrke: "Styrke", sykkel: "Sykkeltur", ski: "Skitur", tur: "Gåtur", svom: "Svømming", fotball: "Fotball", yoga: "Yoga" };
   const r: Record<string, unknown> = { gid: a.activityId, src: "garmin", sport, day: m[1], time: m[2], sec, created: Date.now(), title: `${own ?? T[sport]} ${h < 5 ? "om natta" : h < 10 ? "om morgenen" : h < 12 ? "på formiddagen" : h < 17 ? "på ettermiddagen" : "på kvelden"}` };
   if (own) r.own = own;
-  if (["lop", "sykkel", "ski", "tur", "svom"].includes(sport)) { if (a.distance > 0) r.km = Math.round(a.distance) / 1000; if (a.elevationGain >= 1) r.elev = Math.round(a.elevationGain); }
+  if (["lop", "sykkel", "ski", "tur", "svom"].includes(sport)) { if (a.distance != null && a.distance > 0) r.km = Math.round(a.distance) / 1000; if (a.elevationGain != null && a.elevationGain >= 1) r.elev = Math.round(a.elevationGain); }
   return r;
 }
 async function garmin(key: string, days: number, fra?: string | null) {

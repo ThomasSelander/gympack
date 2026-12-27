@@ -494,13 +494,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
 <div id="toast" role="status" hidden></div>
 
 <script src="config.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
-<script>
+<script type="module">
+import { DEF, FREE, FREEP, TEST, p2, iso, dt, okDay, monday, score } from './scoring.js';
 {
 const $=i=>document.getElementById(i), h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const p2=n=>String(n).padStart(2,'0'), nf=(n,d=0)=>Number(n).toLocaleString('nb-NO',{minimumFractionDigits:0,maximumFractionDigits:d});
-const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()), hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
-const dt=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)}, okDay=s=>/^\d{4}-\d\d-\d\d$/.test(s);
-const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5), monday=s=>{const d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const nf=(n,d=0)=>Number(n).toLocaleString('nb-NO',{minimumFractionDigits:0,maximumFractionDigits:d});
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const weekNo=s=>{const d=dt(s);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const j=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-j)/864e5-3+(j.getDay()+6)%7)/7)};
 const long=s=>dt(s).toLocaleDateString('nb-NO',{day:'numeric',month:'long'});
@@ -532,32 +532,14 @@ const alt=n=>{const f=n/cfg.goal;if(f<=0)return 0;if(f<=.05)return 30*f/.05;for(
 const altT=m=>m<1e4?nf(Math.round(m))+' m':nf(m<1e6?Math.round(m/1e3):Math.round(m/1e5)*100)+' km';
 
 /* Tilstand */
-const DEF={start:'2026-12-28',end:'2027-06-20',goal:125,minMin:20,maxDay:2,maxWeek:5,need:3}, FREE=2, FREEP=3, TEST=['k5','push','sq'];
 const LINK=location.href.split('#')[0];
 let tid=null, HS={}, hst=null, hv='skritt', hdel=false, F={}, K={}, dpic=null, kid=null, cfg={...DEF}, P=[], W={}, B={}, PB=[], L={}, C={}, T={}, me=null, db=null, assets=null, ready=false, ro=false;
 let tab='rakett', full=false, who='alle', met='vekt', shown=20, ref=null, edit=null, route=null, exs=[], pic=null, keepPic=null, stamp=true, mstamp=true, boost=null;
 const my=()=>P.find(p=>p.id===me);
 const allW=()=>P.flatMap(p=>(W[p.id]||[]).map(w=>({...w,u:p.id,p})));
-const better=(k,a,b)=>MET[k].t?a<b:a>b;
 function tally(){
   T={};
-  for(const p of P){
-    const t={n:0,ses:0,sec:0,km:0,wk:{},why:{},rec:{},tp:0,free:p.fri},per={};
-    for(const w of [...(W[p.id]||[])].sort((a,b)=>(a.day+a.time+a.id).localeCompare(b.day+b.time+b.id))){
-      const k=monday(w.day);
-      t.why[w.id]=w.day<cfg.start||w.day>cfg.end?'Teller ikke: utenfor sesongen':w.sec<cfg.minMin*60?`Teller ikke: under ${cfg.minMin} minutter`:(per[w.day]||0)>=cfg.maxDay?`Teller ikke: maks ${cfg.maxDay} per dag`:(t.wk[k]||0)>=cfg.maxWeek?`Teller ikke: maks ${cfg.maxWeek} per uke`:'';
-      if(t.why[w.id])continue;
-      per[w.day]=(per[w.day]||0)+1;t.ses++;t.sec+=w.sec;t.km+=w.km||0;t.wk[k]=(t.wk[k]||0)+1;
-    }
-    for(const k of new Set([...Object.keys(t.wk),...t.free])){const c=t.wk[k]||0;t.n+=Math.max(c+(c>=cfg.need?1:0),t.free.includes(k)?FREEP:0)}
-    for(const k of TEST){
-      const by={};for(const x of B[p.id]||[])if(x.m===k&&okDay(x.day)&&isFinite(x.v)&&x.day<=cfg.end){const m=x.day.slice(0,7);if(!(m in by)||better(k,x.v,by[m]))by[m]=x.v}
-      let top=null;for(const m of Object.keys(by).sort()){if(top!==null&&better(k,by[m],top)&&m>=cfg.start.slice(0,7)){t.rec[m+k]=1;t.tp++}if(top===null||better(k,by[m],top))top=by[m]}
-      t.rec[k]=top;
-    }
-    t.n+=t.tp;
-    T[p.id]=t;
-  }
+  for(const p of P)T[p.id]=score(cfg,p.fri,W[p.id],B[p.id]);
 }
 const ship=(c,ini,ghost,lv=0)=>ghost?`<svg viewBox="0 0 64 104"><path d="M32 2c16 14 18 42 14 90l-2 0 14 6c2-14 0-28-12-36M18 62C6 70 4 84 6 98l12-6C14 44 16 16 32 2M18 92h28" fill="#ffffff55" stroke="#0c2340" stroke-width="2" stroke-dasharray="5 4"/></svg>`
 :`<svg viewBox="0 0 64 104" aria-hidden="true"><path d="M18 58C5 67 3 84 5 101l16-13zM46 58c13 9 15 26 13 43L43 88z" fill="${c}"/><path d="M46 58c13 9 15 26 13 43L43 88z" fill="#0c2340" opacity=".28"/><path d="M15 66c-5 6-7 13-7.500 21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".45"/>${lv>0?[0,47].map(x=>`<g transform="translate(${x})"><path d="M5.500 96h6l-3 12z" fill="#ffb01f" class="bf"/><path d="M4.500 91h8l1 6h-10z" fill="#33414d"/><path d="M3 64h11v28H3z" fill="url(#gb)"/><path d="M8.500 46C12 51 14 57 14 64v2H3v-2c0-7 2-13 5.500-18zM3 78h11v5H3z" fill="${c}"/><path d="M8.500 46C12 51 14 57 14 64v28H3V64c0-7 2-13 5.500-18z" fill="url(#gs)"/></g>`).join(''):''}<path d="M23 90h18l4 12H19z" fill="#33414d"/><path d="M22 94h20l1 3H21z" fill="#5a6b78"/><path d="M32 2c16 14 18 46 14 90H18C14 48 16 16 32 2z" fill="url(#gb)"/><path d="M32 2c8 7 12.800 17 14.700 29H17.300C19.200 19 24 9 32 2zM17 72h30.200c-.2 3-.4 6.500-.7 10H17.500z" fill="${c}"/><path d="M32 2c16 14 18 46 14 90H18C14 48 16 16 32 2z" fill="url(#gs)"/>${lv>1?'<path d="M17.200 30.500h29.600l.5 4H16.700zM17.200 70h29.900l-.2 3.500H17.300zM17.700 82h28.700l-.4 3.500H17.900z" fill="#ffc93c"/>':'<path d="M17.100 32h29.800l.2 1.500H16.900z" fill="#0c2340" opacity=".25"/>'}<circle cx="32" cy="51" r="12.500" fill="${lv>1?'#ffc93c':c}"/><circle cx="32" cy="51" r="9.800" fill="#0c3a5e"/><path d="M24.500 48a8 8 0 0 1 6-5" stroke="#8fd6f0" stroke-width="2" stroke-linecap="round" fill="none"/><text x="32" y="56" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-size="14" font-weight="750" fill="#fff">${h(ini)}</text>${lv>2?'<path d="M32 73.500l1.500 3 3.400.5-2.500 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.500-2.300 3.400-.5z" fill="#ffe07a"/><path d="M32 -7v11" stroke="#ffc93c" stroke-width="2.500" stroke-linecap="round"/><circle cx="32" cy="-8" r="3" fill="#ffe07a"/>':''}<path d="M30.500 87h3v15h-3z" fill="${c}"/></svg>`;
@@ -594,7 +576,7 @@ function lift(r,left,b0,b1,gain,party){
   if(party)setTimeout(()=>fx('conf',left,b1+60,Array.from({length:26},(_,i)=>`<i style="background:${['#ffc93c','#ff7a2b','#17b89c','#fff','#7d5be0'][i%5]};--x:${Math.round(Math.cos(i*2.4)*(60+i*5))}px;--y:${Math.round(Math.sin(i*2.4)*90+70)}px;--r:${i*97}deg"></i>`).join(''),2600),900);
 }
 const moon=document.createElement('div');moon.className='thing moon';moon._f=1;moon.style.cssText='right:7%;transition:bottom 1.3s,width 1.3s';moon.innerHTML='<svg viewBox="0 0 200 200" style="display:block;width:100%"><defs><clipPath id="mc"><circle cx="100" cy="100" r="98"/></clipPath></defs><g clip-path="url(#mc)"><path d="M0 0h200v200H0z" fill="#f4eed6"/><path d="M130-10c60 60 50 170-30 220h110V-10z" fill="#cdc6ab"/><g fill="#ddd5b9"><circle cx="66" cy="66" r="21"/><circle cx="52" cy="128" r="14"/><circle cx="104" cy="106" r="17"/><circle cx="110" cy="40" r="10"/><circle cx="92" cy="164" r="18"/></g><g fill="#b8b094"><circle cx="150" cy="80" r="14"/><circle cx="158" cy="136" r="11"/></g></g></svg>';WD.append(moon);
-const marks=MARK.map(([f,m,n],i)=>{const e=document.createElement('div');e.className='mark'+(f>=.38?' hi':'');e._f=f;e._i=i;e.innerHTML='<span></span>';WD.append(e);return e});
+const marks=MARK.map(([f],i)=>{const e=document.createElement('div');e.className='mark'+(f>=.38?' hi':'');e._f=f;e._i=i;e.innerHTML='<span></span>';WD.append(e);return e});
 function scene(){
   const H=S.clientHeight;if(!H)return;light();S.style.setProperty('--W',S.clientWidth+'px');
   const G=104,goal=cfg.goal,own=!!window.BRapp?.owner,V=P.length>6?[...P].sort((a,b)=>(b.id===me)-(a.id===me)||(T[b.id]?.n||0)-(T[a.id]?.n||0)).slice(0,6).sort((a,b)=>(a.joined||0)-(b.joined||0)):P,many=V.length>3,N=V.length+(own?1:0),rh=(full?60:94)*(many?.75:1),head=$('top').offsetHeight+4,R=full?head+44:270+head-88;
@@ -1000,7 +982,7 @@ const ACT={
   hv(b,i){hv=i;hday=null;draw()},hday(b,i){hday=i;draw()},hw(b,i){hoff=Math.max(0,hoff+ +i);hday=null;draw()},helse(){hdel=false;$('h-ap').hidden=true;$('h-tok').textContent='';$('g-msg').hidden=true;$('hm-d').value=$('hm-d').max=iso(new Date());for(const x of document.querySelectorAll('[name=h-s]'))x.checked=!!hst?.on&&x.value===(hst.share?'1':'0');vHd();$('hd').showModal();hload()},
   async hsync(b){b.disabled=true;try{const r=await BRapp.health.sync();hs0=Date.now();await BRapp.health.load();toast(r.ran===false?'Det ble hentet nå nettopp. Vent et minutt.':r.okter?`${okt(r.okter)} hentet fra Garmin.`:'Hentet fra Garmin. Ingen nye økter.')}catch(x){toast(x?.message||oops())}b.disabled=false;hload()},
   async gon(b){b.disabled=true;try{await BRapp.health.auto(true);const r=await BRapp.health.sync();hs0=Date.now();await BRapp.health.load();toast(r.okter?`${okt(r.okter)} hentet fra Garmin.`:'Slått på. Nye økter kommer inn når klokka er synkronisert.')}catch(x){toast(x?.message||oops())}b.disabled=false;hload()},
-  async goff(b){try{await BRapp.health.auto(false);toast('Øktene dine hentes ikke fra Garmin. Du kan slå det på under Økter.')}catch{toast(oops())}hload()},
+  async goff(){try{await BRapp.health.auto(false);toast('Øktene dine hentes ikke fra Garmin. Du kan slå det på under Økter.')}catch{toast(oops())}hload()},
   async hkey(){try{if(!await hshare())return;$('h-tok').textContent=await BRapp.health.key();$('h-url').textContent=BRapp.health.url;$('h-ap').hidden=false;hload()}catch{toast(oops())}},
   async hcp(b,i){try{await navigator.clipboard.writeText($(i).textContent);toast('Kopiert.')}catch{toast('Kunne ikke kopiere. Hold fingeren på teksten i stedet.')}},
   async hoff(b,i){try{await BRapp.health.off(i);$('h-ap').hidden=true;toast('Koblet fra. Tallene som er hentet, ligger igjen.');hload()}catch{toast(oops())}},

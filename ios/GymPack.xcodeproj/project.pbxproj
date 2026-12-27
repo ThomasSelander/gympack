@@ -1,0 +1,600 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0592BFA494A3B7E577F86902 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BBDA2F889D32B8EF69B760 /* Design.swift */; };
+		0FCA2578897CD7095EBEFB0E /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60197CD04CEE1E29775AA1B /* Settings.swift */; };
+		345B66E7BFE0A9AB4C32CE34 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331CF282EB0FF2D4F38EC06E /* Models.swift */; };
+		3BD14F86EE4F873E87DE3C07 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 69689AF48EAF009FA05EED55 /* Foundation.framework */; };
+		412C793D194689726301BE92 /* TrackImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE675F80434A35FF93A747B /* TrackImport.swift */; };
+		4B4988BD9ECBA8AF1886181D /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = A753E48144114358133BA690 /* config.js */; };
+		54FDBF99313578E92C2837D3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D7C10A8962B00061D9055BD9 /* PrivacyInfo.xcprivacy */; };
+		560C07BD210B71E04E9C9E2B /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BD0374B82A52A47A4EAC92 /* Home.swift */; };
+		59B666DA1C9ABED7E98413D6 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9525EF7DBAE2813AF552FE80 /* Demo.swift */; };
+		5B50108513C08010869D6B50 /* GymAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044CBD39AFFFE429C3A22F64 /* GymAPI.swift */; };
+		5C9037F8E16B8D8D8C676645 /* WorkoutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AE99905FB8AAD98F60986E /* WorkoutsView.swift */; };
+		603945E67C40BCCD351215AF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 69689AF48EAF009FA05EED55 /* Foundation.framework */; };
+		682F74A10F56916FBA28E2BC /* HealthValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC491BB31DE9CF1E69A4C7D2 /* HealthValues.swift */; };
+		6C6578C5B6C76BC16F058E6D /* GymPackUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B63DBB75941E4824D26862 /* GymPackUITests.swift */; };
+		76A577C9437B05BDA4DBA832 /* Realtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EF968F15B7C21341DAEFAE3 /* Realtime.swift */; };
+		7B2E049F08C1D4B4681A9362 /* WeeklyHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9F312E4C85766DA9292818 /* WeeklyHealth.swift */; };
+		878757B0CA17FA0E57D9A5DB /* BodyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CFF09DA35AB7C038072349A /* BodyView.swift */; };
+		9BF9F4EEC958A4E7D0E2ACCB /* WorkoutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C86F6004A961F20F236054 /* WorkoutEditor.swift */; };
+		9D69FC7502C05278A770B361 /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = B692715B7A69486DB4685955 /* Onboarding.swift */; };
+		9E7098D83057081163D706A7 /* Flight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4181CB2FB6FD35B8BCBB1834 /* Flight.swift */; };
+		B7166F6F01257077C0AC2921 /* MealsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451C9FBB00D8212145B46D28 /* MealsView.swift */; };
+		C85C064380D9E4A7B01C4ED3 /* GymPackApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C6D02AFC7205570DFED0F9 /* GymPackApp.swift */; };
+		D61A787B3618A78846200D28 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E438DD3121E8FD0895B3585A /* ChatView.swift */; };
+		DA95FA65CFA437593E0AF7BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63FC2859BD65BBC3E2B32B34 /* Assets.xcassets */; };
+		E805C2127D504C9F3064B011 /* HealthSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611BE57C95B9574E6B783013 /* HealthSettings.swift */; };
+		F3812A48DBD53A263B1BDC59 /* FeedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353EE1860C730646B9BD6A66 /* FeedComponents.swift */; };
+		F57C83240497587D6B86D257 /* DeviceStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58336BBDD780FCBD224BDEC1 /* DeviceStorage.swift */; };
+		F6B8EC2BA26BC28D71B96925 /* Competition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6407E1397D3FE98EC7BEA8C /* Competition.swift */; };
+		FBE6A70EEEA6654CC850DC5E /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6A3AA5D6C3E72FE79B5F63 /* AppStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A85721953BE9941A21C26590 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5CE7526EB14D8B859CC30FE8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B47A3454B86D6B861BAB77E4;
+			remoteInfo = GymPack;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		044CBD39AFFFE429C3A22F64 /* GymAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GymAPI.swift; sourceTree = "<group>"; };
+		0D9F312E4C85766DA9292818 /* WeeklyHealth.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeeklyHealth.swift; sourceTree = "<group>"; };
+		1924604A2023F0B31103EE52 /* GymPack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GymPack.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1CFF09DA35AB7C038072349A /* BodyView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BodyView.swift; sourceTree = "<group>"; };
+		331CF282EB0FF2D4F38EC06E /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		34B63DBB75941E4824D26862 /* GymPackUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GymPackUITests.swift; sourceTree = "<group>"; };
+		353EE1860C730646B9BD6A66 /* FeedComponents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FeedComponents.swift; sourceTree = "<group>"; };
+		3592AC17E4D58A281F30CF77 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		39C6D02AFC7205570DFED0F9 /* GymPackApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GymPackApp.swift; sourceTree = "<group>"; };
+		4181CB2FB6FD35B8BCBB1834 /* Flight.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Flight.swift; sourceTree = "<group>"; };
+		451C9FBB00D8212145B46D28 /* MealsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealsView.swift; sourceTree = "<group>"; };
+		4AE675F80434A35FF93A747B /* TrackImport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrackImport.swift; sourceTree = "<group>"; };
+		58336BBDD780FCBD224BDEC1 /* DeviceStorage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceStorage.swift; sourceTree = "<group>"; };
+		611BE57C95B9574E6B783013 /* HealthSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthSettings.swift; sourceTree = "<group>"; };
+		63FC2859BD65BBC3E2B32B34 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		67BBDA2F889D32B8EF69B760 /* Design.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		69689AF48EAF009FA05EED55 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		81C86F6004A961F20F236054 /* WorkoutEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutEditor.swift; sourceTree = "<group>"; };
+		8EF968F15B7C21341DAEFAE3 /* Realtime.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Realtime.swift; sourceTree = "<group>"; };
+		9525EF7DBAE2813AF552FE80 /* Demo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		A1BD0374B82A52A47A4EAC92 /* Home.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
+		A753E48144114358133BA690 /* config.js */ = {isa = PBXFileReference; includeInIndex = 1; name = config.js; path = ../config.js; sourceTree = "<group>"; };
+		B692715B7A69486DB4685955 /* Onboarding.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		BA86885773480F20A624BB30 /* GymPackUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GymPackUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1AE99905FB8AAD98F60986E /* WorkoutsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutsView.swift; sourceTree = "<group>"; };
+		C6407E1397D3FE98EC7BEA8C /* Competition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Competition.swift; sourceTree = "<group>"; };
+		CF6A3AA5D6C3E72FE79B5F63 /* AppStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		D7C10A8962B00061D9055BD9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E438DD3121E8FD0895B3585A /* ChatView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		E60197CD04CEE1E29775AA1B /* Settings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		FC491BB31DE9CF1E69A4C7D2 /* HealthValues.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthValues.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4088589854547407000631ED /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				603945E67C40BCCD351215AF /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		722771536175E1019D649982 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BD14F86EE4F873E87DE3C07 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0966C0D29A9680E46D54F664 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1924604A2023F0B31103EE52 /* GymPack.app */,
+				BA86885773480F20A624BB30 /* GymPackUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2E128FBAFD98836BC3B95EA0 /* Training */ = {
+			isa = PBXGroup;
+			children = (
+				E438DD3121E8FD0895B3585A /* ChatView.swift */,
+				353EE1860C730646B9BD6A66 /* FeedComponents.swift */,
+				451C9FBB00D8212145B46D28 /* MealsView.swift */,
+				4AE675F80434A35FF93A747B /* TrackImport.swift */,
+				81C86F6004A961F20F236054 /* WorkoutEditor.swift */,
+				C1AE99905FB8AAD98F60986E /* WorkoutsView.swift */,
+			);
+			name = Training;
+			path = Training;
+			sourceTree = "<group>";
+		};
+		378AB22B081BCAA9B7A6C34D /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				69689AF48EAF009FA05EED55 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		4172EECDF7D243E9B99C3069 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CF6A3AA5D6C3E72FE79B5F63 /* AppStore.swift */,
+				9525EF7DBAE2813AF552FE80 /* Demo.swift */,
+				67BBDA2F889D32B8EF69B760 /* Design.swift */,
+				4181CB2FB6FD35B8BCBB1834 /* Flight.swift */,
+				39C6D02AFC7205570DFED0F9 /* GymPackApp.swift */,
+				A1BD0374B82A52A47A4EAC92 /* Home.swift */,
+				B692715B7A69486DB4685955 /* Onboarding.swift */,
+				E60197CD04CEE1E29775AA1B /* Settings.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		67E676B95543F135EF133BE0 = {
+			isa = PBXGroup;
+			children = (
+				0966C0D29A9680E46D54F664 /* Products */,
+				AF8A521736C136664BE685C7 /* Frameworks */,
+				E9933D540BC5C0EE04018BAD /* GymPack */,
+				A753E48144114358133BA690 /* config.js */,
+				9E13D773E59B41E5FF90068B /* GymPackUITests */,
+			);
+			sourceTree = "<group>";
+		};
+		9B143AADE60A78B1BB2CD4C6 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				58336BBDD780FCBD224BDEC1 /* DeviceStorage.swift */,
+				044CBD39AFFFE429C3A22F64 /* GymAPI.swift */,
+				8EF968F15B7C21341DAEFAE3 /* Realtime.swift */,
+			);
+			name = Network;
+			path = Network;
+			sourceTree = "<group>";
+		};
+		9E13D773E59B41E5FF90068B /* GymPackUITests */ = {
+			isa = PBXGroup;
+			children = (
+				34B63DBB75941E4824D26862 /* GymPackUITests.swift */,
+			);
+			name = GymPackUITests;
+			path = GymPackUITests;
+			sourceTree = "<group>";
+		};
+		AF8A521736C136664BE685C7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				378AB22B081BCAA9B7A6C34D /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E9933D540BC5C0EE04018BAD /* GymPack */ = {
+			isa = PBXGroup;
+			children = (
+				4172EECDF7D243E9B99C3069 /* App */,
+				63FC2859BD65BBC3E2B32B34 /* Assets.xcassets */,
+				FEEF49D2DA101B15421A2F0E /* Core */,
+				EE36F6080116AB27EC45F0D6 /* Health */,
+				3592AC17E4D58A281F30CF77 /* Info.plist */,
+				9B143AADE60A78B1BB2CD4C6 /* Network */,
+				D7C10A8962B00061D9055BD9 /* PrivacyInfo.xcprivacy */,
+				2E128FBAFD98836BC3B95EA0 /* Training */,
+			);
+			name = GymPack;
+			path = GymPack;
+			sourceTree = "<group>";
+		};
+		EE36F6080116AB27EC45F0D6 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				1CFF09DA35AB7C038072349A /* BodyView.swift */,
+				611BE57C95B9574E6B783013 /* HealthSettings.swift */,
+				FC491BB31DE9CF1E69A4C7D2 /* HealthValues.swift */,
+				0D9F312E4C85766DA9292818 /* WeeklyHealth.swift */,
+			);
+			name = Health;
+			path = Health;
+			sourceTree = "<group>";
+		};
+		FEEF49D2DA101B15421A2F0E /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C6407E1397D3FE98EC7BEA8C /* Competition.swift */,
+				331CF282EB0FF2D4F38EC06E /* Models.swift */,
+			);
+			name = Core;
+			path = Core;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B47A3454B86D6B861BAB77E4 /* GymPack */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 069E47AAC02160DD72263718 /* Build configuration list for PBXNativeTarget "GymPack" */;
+			buildPhases = (
+				05CD6DDABBE3FAE31EB5C44A /* Sources */,
+				4088589854547407000631ED /* Frameworks */,
+				2F63B1CB15D183A664E87422 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GymPack;
+			productName = GymPack;
+			productReference = 1924604A2023F0B31103EE52 /* GymPack.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF4B9B0FC370EB569B314CF1 /* GymPackUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 532D10701524E9782B51EBE1 /* Build configuration list for PBXNativeTarget "GymPackUITests" */;
+			buildPhases = (
+				8AE5415176EA9FB74AECB0A0 /* Sources */,
+				722771536175E1019D649982 /* Frameworks */,
+				8B93EEC115BFE9CC93230940 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C9292694D944296FDBB45C04 /* PBXTargetDependency */,
+			);
+			name = GymPackUITests;
+			productName = GymPackUITests;
+			productReference = BA86885773480F20A624BB30 /* GymPackUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5CE7526EB14D8B859CC30FE8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = A71341A1526224F2A37C5165 /* Build configuration list for PBXProject "GymPack" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = nb;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				nb,
+				Base,
+			);
+			mainGroup = 67E676B95543F135EF133BE0;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0966C0D29A9680E46D54F664 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B47A3454B86D6B861BAB77E4 /* GymPack */,
+				FF4B9B0FC370EB569B314CF1 /* GymPackUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2F63B1CB15D183A664E87422 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA95FA65CFA437593E0AF7BB /* Assets.xcassets in Resources */,
+				54FDBF99313578E92C2837D3 /* PrivacyInfo.xcprivacy in Resources */,
+				4B4988BD9ECBA8AF1886181D /* config.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8B93EEC115BFE9CC93230940 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		05CD6DDABBE3FAE31EB5C44A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBE6A70EEEA6654CC850DC5E /* AppStore.swift in Sources */,
+				59B666DA1C9ABED7E98413D6 /* Demo.swift in Sources */,
+				0592BFA494A3B7E577F86902 /* Design.swift in Sources */,
+				9E7098D83057081163D706A7 /* Flight.swift in Sources */,
+				C85C064380D9E4A7B01C4ED3 /* GymPackApp.swift in Sources */,
+				560C07BD210B71E04E9C9E2B /* Home.swift in Sources */,
+				9D69FC7502C05278A770B361 /* Onboarding.swift in Sources */,
+				0FCA2578897CD7095EBEFB0E /* Settings.swift in Sources */,
+				F6B8EC2BA26BC28D71B96925 /* Competition.swift in Sources */,
+				345B66E7BFE0A9AB4C32CE34 /* Models.swift in Sources */,
+				878757B0CA17FA0E57D9A5DB /* BodyView.swift in Sources */,
+				E805C2127D504C9F3064B011 /* HealthSettings.swift in Sources */,
+				682F74A10F56916FBA28E2BC /* HealthValues.swift in Sources */,
+				7B2E049F08C1D4B4681A9362 /* WeeklyHealth.swift in Sources */,
+				F57C83240497587D6B86D257 /* DeviceStorage.swift in Sources */,
+				5B50108513C08010869D6B50 /* GymAPI.swift in Sources */,
+				76A577C9437B05BDA4DBA832 /* Realtime.swift in Sources */,
+				D61A787B3618A78846200D28 /* ChatView.swift in Sources */,
+				F3812A48DBD53A263B1BDC59 /* FeedComponents.swift in Sources */,
+				B7166F6F01257077C0AC2921 /* MealsView.swift in Sources */,
+				412C793D194689726301BE92 /* TrackImport.swift in Sources */,
+				9BF9F4EEC958A4E7D0E2ACCB /* WorkoutEditor.swift in Sources */,
+				5C9037F8E16B8D8D8C676645 /* WorkoutsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8AE5415176EA9FB74AECB0A0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C6578C5B6C76BC16F058E6D /* GymPackUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C9292694D944296FDBB45C04 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = GymPack;
+			target = B47A3454B86D6B861BAB77E4 /* GymPack */;
+			targetProxy = A85721953BE9941A21C26590 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5D852E6B362AD375D4454EE0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GymPack/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = no.gympack.gympack;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		925FE422D7C2970E07764756 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9C8CA89FED256C8A565A3A64 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AACF815BB2F2054C02E4EFC2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = no.gympack.gympackuitests;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = GymPack;
+			};
+			name = Debug;
+		};
+		B6ED9E2EE2B66002828D35DB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = no.gympack.gympackuitests;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = GymPack;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		ED5FEC41A6A0C7C4AB118238 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GymPack/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = no.gympack.gympack;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		069E47AAC02160DD72263718 /* Build configuration list for PBXNativeTarget "GymPack" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED5FEC41A6A0C7C4AB118238 /* Release */,
+				5D852E6B362AD375D4454EE0 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		532D10701524E9782B51EBE1 /* Build configuration list for PBXNativeTarget "GymPackUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6ED9E2EE2B66002828D35DB /* Release */,
+				AACF815BB2F2054C02E4EFC2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A71341A1526224F2A37C5165 /* Build configuration list for PBXProject "GymPack" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9C8CA89FED256C8A565A3A64 /* Debug */,
+				925FE422D7C2970E07764756 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5CE7526EB14D8B859CC30FE8 /* Project object */;
+}
