@@ -81,7 +81,7 @@ function login() {
 }
 function code() {
   gate.innerHTML = '<form><img src="icon-192.png?v=2" alt=""><h2>Gruppekode</h2><label>Koden du fikk i invitasjonen<input id="g-code" autocomplete="off" autocapitalize="none" required></label><p class="small" role="status"></p><button class="go">Bli med</button></form>';
-  gate.firstChild.onsubmit = async e => { e.preventDefault(); const { data, error } = await sb.rpc('join_group', { code: $('g-code').value }); if (data) return boot(); gate.querySelector('[role=status]').textContent = error ? no() : 'Feil kode, eller gruppa er full.' };
+  gate.firstChild.onsubmit = async e => { e.preventDefault(); const { data, error } = await sb.rpc('join_group', { code: $('g-code').value }); if (data) return boot(); gate.querySelector('[role=status]').textContent = error ? no() : 'Feil gruppekode.' };
 }
 async function boot() {
   const { data: { session } } = await sb.auth.getSession(); if (!session) return login();

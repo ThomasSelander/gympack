@@ -40,6 +40,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gb"><stop stop-color="#d3dee5"/><stop offset=".28" stop-color="#fffefb"/><stop offset=".6" stop-color="#fbf9f2"/><stop offset="1" stop-color="#aebdc8"/></linearGradient><linearGradient id="gs"><stop stop-color="#0c2340" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c2340" stop-opacity=".38"/></linearGradient></defs></svg>
 <div id="app" data-tab="rakett">
 <div id="pane">
 
@@ -48,12 +49,25 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 #app:not([data-tab=rakett]) #scene{display:none}
 #world{position:absolute;inset:auto 0 0;transition:transform 1.3s cubic-bezier(.3,.7,.2,1),height 1.3s cubic-bezier(.3,.7,.2,1)}
 #world>*{position:absolute}
-#sky{left:0;right:0;transition:height 1.3s cubic-bezier(.3,.7,.2,1);background:linear-gradient(to top,#ffdca8 0,#ffeccb 5%,#bfe6ec 13%,#7fcbe4 24%,#56aede 33%,#1f6cb5 41%,#17518f 58%,#0f3264 78%,#0a2045 100%)}
+#scene{--n:0%;--g1:#4b9a68;--g2:#2f7d50;--g3:#276b45;--wa:#2f8fb8;--wl:#a9dcea;--k0:#ffdca8;--k1:#ffeccb;--k2:#bfe6ec;--k3:#7fcbe4;--k4:#56aede;--k5:#1f6cb5;--k6:#17518f}
+#scene.vinter{--g1:#cfe1ea;--g2:#eaf3f7;--g3:#d6e5ed;--wa:#8fc3da;--wl:#e6f5fa}
+#scene.skumring{--n:22%;--k0:#ffc08a;--k1:#ffb394;--k2:#f3a9b2;--k3:#c6a5d2;--k4:#93a0da;--k5:#3a66b0;--k6:#1c4a8c}
+#scene.natt{--n:62%;--k0:#36568a;--k1:#2e4d80;--k2:#264374;--k3:#1f3a6a;--k4:#1a3160;--k5:#142a56;--k6:#0f244d}
+#sky{left:0;right:0;transition:height 1.3s cubic-bezier(.3,.7,.2,1);background:linear-gradient(to top,var(--k0) 0,var(--k1) 5%,var(--k2) 13%,var(--k3) 24%,var(--k4) 33%,var(--k5) 41%,var(--k6) 58%,#0f3264 78%,#0a2045 100%)}
+.natt #sky{background:linear-gradient(to top,var(--k0) 0,var(--k1) 5%,var(--k2) 13%,var(--k3) 24%,var(--k4) 33%,var(--k5) 41%,var(--k6) 58%,#0b2049 78%,#0a2045 100%)}
+#land [data-f]{fill:color-mix(in srgb,var(--f),#0a1c40 var(--n))}
+@supports not (color:color-mix(in srgb,red,blue)){#land [data-f]{fill:var(--f)}}
+#land .sun{transition:opacity .6s}.natt #land .sun{opacity:0}.skumring #land .sun{fill:#ff8f5e}
+#land .snow{display:none}.vinter #land .snow{display:inline}
+#land .win{fill:#ffe9a8}.natt #land .glow,.skumring #land .glow{opacity:.5}#land .glow{opacity:0}
+#tw{opacity:.85;animation:tw 4.5s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+#flakes{left:0;right:0;bottom:0;height:430px;overflow:hidden;pointer-events:none;z-index:3;display:none;-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent)}.vinter #flakes{display:block}
+#flakes i{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}@keyframes fall{to{transform:translate(26px,450px)}}
 #space{left:0;right:0;top:0;background:#0a2045}
-#stars{left:0;right:0;top:0;transition:height 1.3s;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}
+#stars,#tw{pointer-events:none;left:0;right:0;top:0;width:100%;transition:height 1.3s;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}#tw{-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 80%);mask-image:linear-gradient(to bottom,#000 35%,transparent 80%)}.natt #stars,.natt #tw{-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent);mask-image:linear-gradient(to bottom,#000 82%,transparent)}
 #land{left:0;bottom:0;width:100%;height:260px}
 .thing,.mark,.rk,.pad,.trail{transition:bottom 1.3s cubic-bezier(.3,.7,.2,1),height 1.3s cubic-bezier(.3,.7,.2,1)}
-.mark{left:0;right:0;border-top:2px dashed currentColor;color:#0c234088;font-size:13px;line-height:1.25}
+.mark{left:0;right:0;border-top:1.5px dashed currentColor;color:#0c234070;font-size:13px;line-height:1.25}
 .mark span{position:absolute;left:var(--gl);bottom:5px;color:#0c2340;white-space:nowrap}
 .mark b{display:block}
 .mark.hi{color:#ffffff70}.mark.hi span{color:#fff}
@@ -61,20 +75,35 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .rk .ship{position:absolute;left:0;bottom:0;width:57px;transform:translateX(-50%);transition:width .8s;animation:bob 3.4s ease-in-out infinite}
 .rk .ship>svg{display:block;width:100%;overflow:visible}
 .full .rk .ship{width:36px}
-.rk .ship>.fire{position:absolute;left:50%;top:97%;width:40%;margin-left:-20%;transform-origin:50% 0;animation:burn .28s ease-in-out infinite alternate}
+.rk .ship>.fire{position:absolute;left:50%;top:96%;width:40%;margin-left:-20%;transform-origin:50% 0;animation:burn .28s ease-in-out infinite alternate;overflow:visible}
+.fire .in{transform-origin:14px 0;animation:burn .17s ease-in-out infinite alternate-reverse}
+.rk .ship::before{content:'';position:absolute;left:50%;top:82%;width:130%;aspect-ratio:1;margin-left:-65%;border-radius:50%;background:radial-gradient(closest-side,#ffb45e8c,#ffb45e00);z-index:-1}.rk.idle .ship::before{display:none}
+.bf{transform-box:fill-box;transform-origin:50% 0;animation:burn .22s ease-in-out infinite alternate}.rk.idle .bf,#board .bf,.pv .bf{display:none}
+.rk.boost .ship{animation:shake .09s linear infinite}@keyframes shake{0%{transform:translate(-51.500%,1px)}50%{transform:translate(-48.500%,-1px)}100%{transform:translate(-50.500%,0)}}
+.rk:has(.gain){z-index:5}.rk .gain{position:absolute;left:46px;top:-84px;z-index:2;transform:translateX(-50%);font:800 30px/1 Anybody,sans-serif;color:#fff;-webkit-text-stroke:5px #0c2340;paint-order:stroke fill;animation:gain 2.2s ease-out forwards;white-space:nowrap}@keyframes gain{0%{opacity:0;transform:translate(-50%,24px) scale(.6)}18%{opacity:1;transform:translate(-50%,0) scale(1.12)}30%{transform:translate(-50%,-4px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+.smoke{width:0;height:0;z-index:2}.smoke i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fffffff0;animation:puff 1.7s cubic-bezier(.1,.7,.3,1) forwards}@keyframes puff{from{transform:scale(.3)}to{transform:translate(var(--x),var(--y)) scale(1.9);opacity:0}}
+.conf{z-index:4;width:0;height:0}.conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:conf 2.4s cubic-bezier(.1,.6,.4,1) forwards}@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 .rk.idle .ship>.fire{display:none}.rk.idle .ship{animation:none}
-.rk.boost .ship>.fire{animation-duration:.12s;width:62%;margin-left:-31%}
+.rk.boost .ship>.fire{animation-duration:.12s;width:64%;margin-left:-32%}.rk.first .tag{background:#ffd45e}
 .rk .tag{position:absolute;top:44px;left:0;transform:translateX(-50%);background:#fff;color:#0c2340;border-radius:9px;padding:3px 9px;font-size:14px;font-weight:650;white-space:nowrap;max-width:27cqw;overflow:hidden;text-overflow:ellipsis}
-.full .rk .tag{top:30px}.rk.idle .tag{top:20px}
+.tight .tag{font-size:13px;line-height:1.2;padding:3px 5px;text-align:center}.full .rk .tag{top:30px}.rk.idle .tag{top:20px}
 .many .rk .ship{width:40px}.many.full .rk .ship{width:28px}.many .rk .tag{font-size:13px;line-height:1.2;padding:2px 6px;text-align:center;white-space:normal;max-width:12.500cqw;overflow:hidden;text-overflow:clip}
 #plus{z-index:4;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:#fff;color:#0c2340;display:grid;place-items:center;border:2px dashed #0c2340;transition:bottom 1.3s cubic-bezier(.3,.7,.2,1)}
 #plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round}
-.trail{width:12px;margin-left:-6px;border-radius:6px;background:linear-gradient(to top,#ffffff26,#ffffffc0);z-index:1}
-.pad{z-index:2;width:78px;margin-left:-39px;height:12px;border-radius:3px;background:linear-gradient(#e9eef0 0 4px,#8b9aa5 4px)}
+.trail{width:26px;margin-left:-13px;background:linear-gradient(to top,#ffffff00,#ffffff38 30%,#ffffffb8);clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);z-index:1}
+.pad{z-index:2;width:78px;margin-left:-39px;height:14px;border-radius:4px;background:linear-gradient(#f4f7f8 0 4px,transparent 4px),repeating-linear-gradient(115deg,#ffc93c 0 8px,#33414d 8px 16px)}
+.many .pad{width:44px;margin-left:-22px}
+.thing svg{overflow:visible}
+.natt .fl svg{opacity:.6}.fl svg{animation:drift 11s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(16px)}}
+.fly svg{animation:fly 42s linear infinite -16s}@keyframes fly{from{transform:translateX(calc(var(--W,390px)*-.66 - 140px))}to{transform:translateX(calc(var(--W,390px)*.34 + 20px))}}
+.iss svg{animation:fly 95s linear infinite -48s}
+.sway svg{transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-6px)}}
+.aur svg{transform-origin:50% 100%;animation:aur 7s ease-in-out infinite alternate}@keyframes aur{from{opacity:.65;transform:scaleY(.9)}to{opacity:1;transform:scaleY(1.12) skewX(3deg)}}
+.shoot svg{opacity:0;animation:shoot 13s linear infinite}@keyframes shoot{0%,90%{opacity:0;transform:translate(0,0)}91.500%{opacity:1}96%{opacity:0;transform:translate(-190px,95px)}100%{opacity:0;transform:translate(-190px,95px)}}
 @keyframes bob{50%{transform:translate(-50%,-5px)}}
 @keyframes burn{to{transform:scaleY(1.22)}}
 #top{position:absolute;inset:0 0 auto;padding:calc(14px + var(--st)) var(--gr) 10px var(--gl);display:flex;gap:10px;align-items:flex-start;z-index:5;transition:color .8s}
-#top.hi{color:#fff}
+#top.hi,.natt #top{color:#fff}.natt .mark{color:#ffffff70}.natt .mark span{color:#fff}
 #top h1{font-size:clamp(20px,6.3cqw,36px);font-stretch:78%;font-weight:850;white-space:nowrap}
 #top div{flex:1}
 #top p{font-weight:600}
@@ -85,16 +114,19 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
   <div id="world">
     <div id="space"></div><div id="sky"></div>
     <svg id="stars" aria-hidden="true"><defs><pattern id="st" width="260" height="260" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="22" cy="31" r="1.4"/><circle cx="88" cy="12" r="1"/><circle cx="141" cy="66" r="1.9"/><circle cx="203" cy="28" r="1.1"/><circle cx="240" cy="98" r="1.5"/><circle cx="54" cy="112" r="1"/><circle cx="112" cy="139" r="1.3"/><circle cx="181" cy="158" r="1"/><circle cx="30" cy="190" r="1.7"/><circle cx="92" cy="221" r="1.1"/><circle cx="158" cy="236" r="1.5"/><circle cx="226" cy="205" r="1"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>
+    <svg id="tw" aria-hidden="true"><defs><pattern id="st2" width="310" height="230" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="60" cy="50" r="1.700"/><circle cx="190" cy="25" r="2.200"/><circle cx="265" cy="150" r="1.600"/><circle cx="120" cy="180" r="2"/><path d="M230 78c.6 5 2 6.400 7 7-5 .6-6.400 2-7 7-.6-5-2-6.400-7-7 5-.6 6.400-2 7-7z"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st2)"/></svg>
     <svg id="land" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle cx="905" cy="52" r="36" fill="#fff6cf"/>
-      <path d="M0 126 130 62l84 40L352 28l116 74 104-52 88 44L800 20l92 66 96-46 130 60 122-62 130 56 110-44 120 58v140H0z" fill="#8fb4cb"/>
-      <path d="m352 28 116 74 20 24H376zM800 20l92 66 40 40H826zM572 50l88 44 30 32H590zM988 40l130 60 30 26H1000zM1240 38l130 56 30 32H1258z" fill="#6c97b4"/>
-      <path d="m800 20-34 19 18-1 12 10 10-9 14 8 12-4zM352 28l-33 18 17 0 12 9 9-9 17 6zM988 40l-26 13 14 0 10 8 10-7 16 4z" fill="#fff"/>
-      <path d="M0 122h1600v40H0z" fill="#2f8fb8"/><path d="M520 134h130M700 143h90M860 131h150M1120 141h120M260 140h130" stroke="#a9dcea" stroke-width="3" stroke-linecap="round"/>
-      <path d="M0 146c160-34 300-30 430-8 90 14 150 16 210 12v110H0zM1600 142c-150-32-330-30-470-4-70 12-110 14-150 14v108h620z" fill="#4b9a68"/>
-      <path d="M0 160c300-12 520-6 800-6s520-8 800 8v98H0z" fill="#2f7d50"/><path d="M0 206c380-20 620-8 860-10s520-8 740 6v58H0z" fill="#276b45"/>
+      <circle class="sun" cx="905" cy="46" r="36" fill="#fff6cf"/>
+      <path data-f style="--f:#a9c8d9" d="M0 96 90 70l120 30 110-46 130 40 120-52 110 44 130-36 120 40 120-50 140 48 120-36 150 44 140-30 100 24v140H0z"/>
+      <path data-f style="--f:#8fb4cb" d="M0 126 130 62l84 40L352 28l116 74 104-52 88 44L800 20l92 66 96-46 130 60 122-62 130 56 110-44 120 58v140H0z"/>
+      <path data-f style="--f:#6c97b4" d="m352 28 116 74 20 24H376zM800 20l92 66 40 40H826zM572 50l88 44 30 32H590zM988 40l130 60 30 26H1000zM1240 38l130 56 30 32H1258z"/>
+      <path data-f style="--f:#fff" d="m800 20-34 19 18-1 12 10 10-9 14 8 12-4zM352 28l-33 18 17 0 12 9 9-9 17 6zM988 40l-26 13 14 0 10 8 10-7 16 4z"/>
+      <path class="snow" data-f style="--f:#fff" d="m800 20-52 29 24-2 14 17 16-13 18 16 18-14 22 8zM352 28l-56 29 24 0 14 15 18-14 20 14 18-12 16-2zM988 40l-44 21 22 0 12 13 16-12 18 11 18-9zM572 50l-34 17 18 1 12 10 14-9 18 5zM1240 38l-40 20 20 1 14 13 16-12 20 9 14-6z"/>
+      <path data-f style="--f:var(--wa)" d="M0 122h1600v40H0z"/><path d="M520 134h130M700 143h90M860 131h150M1120 141h120M260 140h130" stroke="var(--wl)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path data-f style="--f:var(--g1)" d="M0 146c160-34 300-30 430-8 90 14 150 16 210 12v110H0zM1600 142c-150-32-330-30-470-4-70 12-110 14-150 14v108h620z"/>
+      <path data-f style="--f:var(--g2)" d="M0 160c300-12 520-6 800-6s520-8 800 8v98H0z"/><path data-f style="--f:var(--g3)" d="M0 206c380-20 620-8 860-10s520-8 740 6v58H0z"/>
       <g id="trees"></g>
-      <g><path d="M628 128h46v28h-46z" fill="#c8321f"/><path d="M660 128h14v28h-14z" fill="#9d2315"/><path d="m621 130 30-20 30 20z" fill="#2b3a44"/><path d="M634 136h10v9h-10z" fill="#ffe9a8" stroke="#fff" stroke-width="2"/><path d="M650 138h8v18h-8z" fill="#fff"/></g>
+      <g><path data-f style="--f:#c8321f" d="M628 128h46v28h-46z"/><path data-f style="--f:#9d2315" d="M660 128h14v28h-14z"/><path data-f style="--f:#2b3a44" d="m621 130 30-20 30 20zM664 108h7v14h-7z"/><path class="snow" data-f style="--f:#fff" d="m619 131 32-22 32 22-6 1-26-16-26 16z"/><circle class="glow" cx="639" cy="141" r="15" fill="#ffd45e"/><path class="win" d="M634 136h10v9h-10z" stroke="#fff" stroke-width="2"/><path data-f style="--f:#fff" d="M650 138h8v18h-8z"/></g>
     </svg>
   </div>
   <header id="top">
@@ -115,7 +147,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 }
 [data-tab=rakett] #v-rakett,[data-tab=okter] #v-okter,[data-tab=kropp] #v-kropp,[data-tab=middag] #v-middag{display:block}
 [data-tab=chat] #v-chat{display:flex}
-.in{max-width:680px;margin:0 auto}
+.in{max-width:680px;margin:0 auto}.sw .view>.in{animation:inn .26s ease-out}@keyframes inn{from{opacity:0;transform:translateY(8px)}}
 #note{background:var(--field);padding:12px 16px;font-weight:550}
 #join{background:var(--field);border-radius:16px;padding:18px;margin-bottom:22px;display:grid;gap:14px}
 .cols{display:flex;gap:10px;flex-wrap:wrap}
@@ -126,8 +158,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .cols i{width:28px;height:28px;border-radius:50%}
 #next{margin-top:6px;font-size:17px}
 #board{list-style:none;margin:18px 0 0;padding:0}
-#board li{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1.5px solid var(--line)}
-#board svg{width:26px;display:block;overflow:visible}
+#board li{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1.5px solid var(--line)}
+#board svg{width:32px;display:block;overflow:visible}
+#board .pg{height:6px;border-radius:3px;background:var(--field);margin-top:8px;overflow:hidden}#board .pg i{display:block;height:100%;border-radius:3px;transition:width .9s cubic-bezier(.3,.7,.2,1)}
 #board .num{font-size:30px}
 #board b{font-size:18px;overflow-wrap:anywhere}
 #board .r{text-align:right;line-height:1.1}
@@ -163,7 +196,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
   <form id="join" hidden>
     <div><h2>Bygg raketten din</h2><p class="soft" style="margin-top:6px">Velg navn og farge. Begge deler kan endres senere.</p></div>
     <label>Navn<input id="j-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" required></label>
-    <div role="radiogroup" aria-label="Farge på raketten" class="cols" id="j-cols"></div>
+    <div class="pv"><div id="j-pv"></div><div role="radiogroup" aria-label="Farge på raketten" class="cols" id="j-cols"></div></div>
     <button class="go">Bli med</button>
   </form>
   <h2 id="lead">Rakettene står klare</h2>
@@ -171,6 +204,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
   <div id="tdy" hidden></div>
   <div class="sec" id="qbox" style="margin-top:20px" hidden><h3>Logg med ett trykk</h3><div class="quick" id="qk"></div></div>
   <div class="rules" id="week" style="margin-top:20px" hidden></div>
+  <div class="sec" id="news" hidden></div>
   <h3 class="sec" id="bh" hidden>Stillingen</h3>
   <ol id="board"></ol>
   <div class="sec" id="weekbox" hidden><h3>Økter per uke</h3><div id="weeks"></div></div>
@@ -201,6 +235,10 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 .foot button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--field);font-weight:600;display:flex;align-items:center;gap:7px}
 .foot button[aria-pressed=true]{background:var(--flame);color:#0c2340}
+.hj{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}[aria-pressed=true]>.hj{fill:currentColor;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4)}}
+#news ul{list-style:none;margin:8px 0 0;padding:0}#news li{display:flex;gap:10px;align-items:center;border-top:1.5px solid var(--line);padding:8px 0}#news li:first-child{border-top:0}
+.nw{flex:1;display:flex;gap:11px;align-items:center;text-align:left;min-height:48px;padding:0}.nw>span:last-child{display:grid;line-height:1.3}#news .foot{margin:0}
+.pv{display:flex;align-items:center;gap:16px}.pv>div:first-child{flex:none;width:52px}.pv svg{display:block;width:52px;overflow:visible}
 .why{margin-top:10px;font-size:14px;font-weight:600;color:var(--warn)}
 .empty{background:var(--field);border-radius:16px;padding:26px 20px;margin-top:18px;display:grid;gap:12px;justify-items:start}
 </style>
@@ -253,7 +291,7 @@ table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:t
 th{text-align:right;font-weight:500;font-size:14px;color:var(--soft);padding:6px 0}td{text-align:right;padding:10px 0;border-top:1.5px solid var(--line)}
 th+th,td+td{padding-left:10px}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}
 td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
-#tests table{margin:0}#tests th,#tests td{border-color:var(--line)}#tests td button{font-weight:650;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}#tests td{padding:2px 0 2px 6px}#tests td:first-child{padding-left:0}#tests em{font-style:normal;font-weight:700;font-size:13px;background:var(--flame);color:#0c2340;border-radius:6px;padding:1px 6px;margin-left:5px}
+#tests table{margin:0}#tests th,#tests td{border-color:var(--line)}#tests td button{font-weight:650;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}#tests td{padding:2px 0 2px 6px}#tests td:first-child,#tests th:first-child{padding-left:0}#tests td button{padding:0}#tests em{font-style:normal;font-weight:700;font-size:13px;background:var(--flame);color:#0c2340;border-radius:6px;padding:1px 6px;margin-left:5px}
 #mine{list-style:none;margin:8px 0 0;padding:0}
 #mine li{display:flex;align-items:center;gap:12px;border-top:1.5px solid var(--line);min-height:52px}
 #mine span{flex:1}#mine button{min-height:44px;padding:0 10px;color:var(--soft);font-weight:600}
@@ -307,7 +345,7 @@ td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin
 <style>
 nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-top:1.5px solid var(--line);background:var(--bg);padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,calc(var(--sb) - 6px)) max(6px,env(safe-area-inset-left,0px))}
 nav button{min-height:52px;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;align-content:center;gap:2px;position:relative;border-radius:12px}
-nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg{stroke-width:2.6}
+nav button[aria-current=page]{color:var(--ink)}nav button[data-tab]::before{content:'';position:absolute;top:0;left:50%;width:26px;height:4px;margin-left:-13px;border-radius:2px;background:var(--flame);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}nav button[aria-current=page]::before{transform:none}nav button[aria-current=page] svg{stroke-width:2.6}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav .add{background:var(--flame);color:#0c2340;justify-self:center;width:min(56px,100%);height:52px;border-radius:16px}
 nav .add svg{stroke-width:2.8}nav .add span{display:none}
@@ -318,10 +356,10 @@ nav .dot{position:absolute;top:4px;left:calc(50% + 6px);background:var(--flame);
 nav{grid-row:1;grid-column:2;border-top:0;border-bottom:1.5px solid var(--line);grid-template-columns:repeat(5,auto) 1fr;gap:4px;padding:10px 20px}
 nav button{display:flex;align-items:center;gap:8px;padding:0 13px;min-height:46px;font-size:15px}
 nav .add{order:9;justify-self:end;width:auto;height:46px;padding:0 18px;font-size:15px}nav .add span{display:inline}
-nav .dot{position:static}
+nav .dot{position:static}nav button[data-tab]::before{top:auto;bottom:0}
 main{grid-row:2;grid-column:2;overflow:hidden}.view{padding:28px 28px 40px}#msgs,#say{padding-inline:28px}.chips{margin-inline:-28px;padding-inline:28px}
 }
-@media(min-width:900px) and (max-width:1120px){nav button:not(.add) svg,nav .add span{display:none}nav button{padding:0 9px}nav .add{padding:0 14px}}
+@media(min-width:900px){nav .add{white-space:nowrap}}@media(min-width:900px) and (max-width:1380px){nav button:not(.add) svg,nav .add span{display:none}nav button{padding:0 9px}nav .add{padding:0 14px}}
 </style>
 <nav aria-label="Hovedmeny">
   <button data-tab="rakett"><svg viewBox="0 0 24 24"><path d="M12 2c4 3.5 4.6 9 3.6 14H8.400c-1-5-.4-10.500 3.600-14zM8.200 11 5 15v4l3.600-2M15.800 11l3.200 4v4l-3.600-2M12 19v3"/><circle cx="12" cy="9.500" r="1.600"/></svg><span>Raketten</span></button>
@@ -365,6 +403,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
 .bar{position:sticky;bottom:0;background:var(--bg);padding:12px 20px max(16px,var(--sb));border-top:1.5px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar p{flex:1 1 180px;font-size:14px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);background:var(--btn);color:var(--btnt);border-radius:14px;padding:12px 18px;font-weight:600;z-index:20;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+#toast:not([hidden]){animation:tst .28s cubic-bezier(.2,.8,.2,1)}@keyframes tst{from{opacity:0;transform:translate(-50%,16px)}}
 #toast button{text-decoration:underline;font-weight:700;min-height:32px}
 </style>
 <dialog id="wd" aria-labelledby="w-h"><form id="wf" novalidate>
@@ -390,7 +429,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
 <dialog id="sd" aria-labelledby="s-h"><form id="sf">
   <div class="dh"><h2 id="s-h">Innstillinger</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <div class="df">
-    <div id="s-me"><label>Navnet ditt<input id="s-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><div class="cols" id="s-cols" role="radiogroup" aria-label="Farge på raketten" style="margin-top:12px"></div></div>
+    <div id="s-me"><label>Navnet ditt<input id="s-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><div class="pv" style="margin-top:14px"><div id="s-pv"></div><div class="cols" id="s-cols" role="radiogroup" aria-label="Farge på raketten"></div></div></div>
     <div class="g2"><label>Første dag<input id="s-start" type="date" required></label><label>Siste dag<input id="s-end" type="date" required></label></div>
     <label>Poeng for å nå månen<input id="s-goal" type="number" min="10" max="500" required></label>
     <div class="g2"><label>Maks tellende per uke<input id="s-week" type="number" min="1" max="14" required></label><label>Økter for ukebonus<input id="s-need" type="number" min="1" max="14" required></label></div>
@@ -478,46 +517,67 @@ function tally(){
     T[p.id]=t;
   }
 }
-const ship=(c,ini,ghost)=>ghost?`<svg viewBox="0 0 64 104"><path d="M32 2c16 14 18 42 14 90l-2 0 14 6c2-14 0-28-12-36M18 62C6 70 4 84 6 98l12-6C14 44 16 16 32 2M18 92h28" fill="#ffffff55" stroke="#0c2340" stroke-width="2" stroke-dasharray="5 4"/></svg>`
-:`<svg viewBox="0 0 64 104" aria-hidden="true"><path d="M18 60C6 68 4 84 6 99l15-11zM46 60c12 8 14 24 12 39L43 88z" fill="${c}"/><path d="M46 60c12 8 14 24 12 39L43 88z" fill="#0c2340" opacity=".28"/><path d="M23 90h18l3 11H20z" fill="#43525e"/><path d="M32 2c16 14 18 46 14 90H18C14 48 16 16 32 2z" fill="#fffdf6"/><path d="M32 2c8 7 12.800 17 14.700 29H17.300C19.200 19 24 9 32 2zM17 72h30.200c-.2 3-.4 6.500-.7 10H17.500z" fill="${c}"/><path d="M32 2c16 14 18 46 14 90h-9c5-40 4-74-5-90z" fill="#0c2340" opacity=".17"/><path d="M21 34c.4-8 2.600-15 6-20" stroke="#fff" stroke-width="2.500" stroke-linecap="round" fill="none" opacity=".7"/><circle cx="32" cy="50" r="11" fill="#0c3a5e" stroke="${c}" stroke-width="3"/><text x="32" y="55" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-size="14" font-weight="750" fill="#fff">${h(ini)}</text><path d="M30 76h4v24h-4z" fill="${c}"/></svg>`;
-const fire='<svg class="fire" viewBox="0 0 28 40" aria-hidden="true"><path d="M4 0h20c3 14-4 26-10 40C8 26 1 14 4 0z" fill="#ff7a2b"/><path d="M9 0h10c2 10-2 18-5 26C11 18 7 10 9 0z" fill="#ffe07a"/></svg>';
+const ship=(c,ini,ghost,lv=0)=>ghost?`<svg viewBox="0 0 64 104"><path d="M32 2c16 14 18 42 14 90l-2 0 14 6c2-14 0-28-12-36M18 62C6 70 4 84 6 98l12-6C14 44 16 16 32 2M18 92h28" fill="#ffffff55" stroke="#0c2340" stroke-width="2" stroke-dasharray="5 4"/></svg>`
+:`<svg viewBox="0 0 64 104" aria-hidden="true"><path d="M18 58C5 67 3 84 5 101l16-13zM46 58c13 9 15 26 13 43L43 88z" fill="${c}"/><path d="M46 58c13 9 15 26 13 43L43 88z" fill="#0c2340" opacity=".28"/><path d="M15 66c-5 6-7 13-7.500 21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".45"/>${lv>0?[0,47].map(x=>`<g transform="translate(${x})"><path d="M5.500 96h6l-3 12z" fill="#ffb01f" class="bf"/><path d="M4.500 91h8l1 6h-10z" fill="#33414d"/><path d="M3 64h11v28H3z" fill="url(#gb)"/><path d="M8.500 46C12 51 14 57 14 64v2H3v-2c0-7 2-13 5.500-18zM3 78h11v5H3z" fill="${c}"/><path d="M8.500 46C12 51 14 57 14 64v28H3V64c0-7 2-13 5.500-18z" fill="url(#gs)"/></g>`).join(''):''}<path d="M23 90h18l4 12H19z" fill="#33414d"/><path d="M22 94h20l1 3H21z" fill="#5a6b78"/><path d="M32 2c16 14 18 46 14 90H18C14 48 16 16 32 2z" fill="url(#gb)"/><path d="M32 2c8 7 12.800 17 14.700 29H17.300C19.200 19 24 9 32 2zM17 72h30.200c-.2 3-.4 6.500-.7 10H17.500z" fill="${c}"/><path d="M32 2c16 14 18 46 14 90H18C14 48 16 16 32 2z" fill="url(#gs)"/>${lv>1?'<path d="M17.200 30.500h29.600l.5 4H16.700zM17.200 70h29.900l-.2 3.500H17.300zM17.700 82h28.700l-.4 3.500H17.900z" fill="#ffc93c"/>':'<path d="M17.100 32h29.800l.2 1.500H16.900z" fill="#0c2340" opacity=".25"/>'}<circle cx="32" cy="51" r="12.500" fill="${lv>1?'#ffc93c':c}"/><circle cx="32" cy="51" r="9.800" fill="#0c3a5e"/><path d="M24.500 48a8 8 0 0 1 6-5" stroke="#8fd6f0" stroke-width="2" stroke-linecap="round" fill="none"/><text x="32" y="56" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-size="14" font-weight="750" fill="#fff">${h(ini)}</text>${lv>2?'<path d="M32 73.500l1.500 3 3.400.5-2.500 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.500-2.300 3.400-.5z" fill="#ffe07a"/><path d="M32 -7v11" stroke="#ffc93c" stroke-width="2.500" stroke-linecap="round"/><circle cx="32" cy="-8" r="3" fill="#ffe07a"/>':''}<path d="M30.500 87h3v15h-3z" fill="${c}"/></svg>`;
+const LV=[[.2,'sideraketter'],[.4,'gullringer'],[.75,'stjernespiss']],lvl=n=>LV.filter(l=>n>=Math.ceil(l[0]*cfg.goal)).length;
+const fire='<svg class="fire" viewBox="0 0 28 46" aria-hidden="true"><path d="M3 0h22c4 16-4 30-11 46C7 30-1 16 3 0z" fill="#ff6a24"/><path d="M6 0h16c3 13-3 24-8 35C9 24 3 13 6 0z" fill="#ffa62b"/><path class="in" d="M9.500 0h9c2 9-1.500 16-4.500 23C11 16 7.500 9 9.500 0z" fill="#fff3c0"/></svg>';
 
 /* Scenen */
 const S=$('scene'),WD=$('world'),nodes={};
-$('trees').innerHTML=[470,498,522,560,590,610,696,712,1000,1024,1052,1090,1126,1160,340,380,1230,1290].map((x,i)=>{const s=.8+(i*37%50)/90,y=158+(i%3)*5;return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-52 13-26H7l12 20H-19L-7-26h-6z" fill="#1f5f3d"/><path d="M0-52 13-26H7l12 20H2z" fill="#174a30"/><path d="M-2-6h4V2h-4z" fill="#5b4030"/></g>`}).join('');
-const things=[[.075,'12%',92,'<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/><path d="M14 38a13 13 0 0 1-9-6h81a10 10 0 0 1-8 6z" fill="#cfe6ee"/></svg>'],[.13,'66%',120,'<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/><path d="M14 38a13 13 0 0 1-9-6h81a10 10 0 0 1-8 6z" fill="#cfe6ee"/></svg>'],[.17,'18%',76,'<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/></svg>'],
-[.215,'66%',110,'<svg viewBox="0 0 110 40"><path d="M6 22c10-7 60-9 82-7 10 1 18 5 18 8s-6 5-16 5H22z" fill="#fff"/><path d="M22 28h68c10 0 16-2 16-5H12z" fill="#c3d3de"/><path d="M8 22 2 4h9l12 14zM46 24 30 39h10l26-15z" fill="#c4281a"/><path d="M40 20h38" stroke="#1f6cb5" stroke-width="2.500" stroke-dasharray="3 4"/></svg>'],
-[.405,'0',0,'<svg viewBox="0 0 800 150" preserveAspectRatio="none" class="wide" style="display:block;width:100%"><defs><linearGradient id="au" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#7df0b5" stop-opacity=".85"/><stop offset="1" stop-color="#7df0b5" stop-opacity="0"/></linearGradient></defs><path d="M0 120c120-60 200 20 320-20s200-40 280 6 140 10 200-20V0H0z" fill="url(#au)"/><path d="M0 146c160-40 240 10 380-24s260-10 420 8V40H0z" fill="url(#au)" opacity=".55"/></svg>'],
-[.565,'60%',124,'<svg viewBox="0 0 124 60"><path d="M4 6h22v48H4zM98 6h22v48H98z" fill="#e0a52c"/><path d="M15 6v48M109 6v48M4 22h22M4 38h22M98 22h22M98 38h22" stroke="#8a5f0c" stroke-width="1.500"/><path d="M26 28h72v4H26z" fill="#cfd9df"/><rect x="44" y="20" width="36" height="20" rx="6" fill="#f3f6f7"/><path d="M44 32h36v2a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6z" fill="#aebcc6"/><rect x="56" y="8" width="12" height="44" rx="5" fill="#dfe7eb"/></svg>'],
-[.765,'22%',74,'<svg viewBox="0 0 74 40"><path d="M2 12h22v16H2zM50 12h22v16H50z" fill="#4f8fd6"/><path d="M13 12v16M61 12v16M24 20h26" stroke="#cfe2f5" stroke-width="1.500"/><rect x="29" y="10" width="16" height="20" rx="3" fill="#ecd9a0"/><path d="M32 30h10l-5 7z" fill="#fff"/></svg>']];
+$('trees').innerHTML=[470,498,522,560,590,610,696,712,1000,1024,1052,1090,1126,1160,340,380,1230,1290].map((x,i)=>{const s=.8+(i*37%50)/90,y=158+(i%3)*5;return `<g transform="translate(${x} ${y}) scale(${s})"><path data-f style="--f:#1f5f3d" d="M0-52 13-26H7l12 20H-19L-7-26h-6z"/><path data-f style="--f:#174a30" d="M0-52 13-26H7l12 20H2z"/><path data-f style="--f:#5b4030" d="M-2-6h4V2h-4z"/><path class="snow" data-f style="--f:#fff" d="M0-54 8-37 3-40 0-36-4-41-8-37zM-13-25l7-1 5 5-7 1zM-19-5l9-3 7 4-8 2zM19-5l-8-4-6 3 7 3z"/></g>`}).join('');
+const things=[[.075,'60%',92,'fl','<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/><path d="M14 38a13 13 0 0 1-9-6h81a10 10 0 0 1-8 6z" fill="#cfe6ee"/></svg>'],[.13,'10%',120,'fl','<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/><path d="M14 38a13 13 0 0 1-9-6h81a10 10 0 0 1-8 6z" fill="#cfe6ee"/></svg>'],[.17,'62%',76,'fl','<svg viewBox="0 0 92 40"><path d="M14 38a13 13 0 0 1 2-26 19 19 0 0 1 35-3 14 14 0 0 1 25 9 10 10 0 0 1 2 20z" fill="#fff"/></svg>'],
+[.215,'66%',110,'fly','<svg viewBox="0 0 110 40"><path d="M6 22c10-7 60-9 82-7 10 1 18 5 18 8s-6 5-16 5H22z" fill="#fff"/><path d="M22 28h68c10 0 16-2 16-5H12z" fill="#c3d3de"/><path d="M8 22 2 4h9l12 14zM46 24 30 39h10l26-15z" fill="#c4281a"/><path d="M40 20h38" stroke="#1f6cb5" stroke-width="2.500" stroke-dasharray="3 4"/></svg>'],
+[.405,'0',0,'aur','<svg viewBox="0 0 800 150" preserveAspectRatio="none" class="wide" style="display:block;width:100%"><defs><linearGradient id="au" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#7df0b5" stop-opacity=".85"/><stop offset="1" stop-color="#7df0b5" stop-opacity="0"/></linearGradient></defs><path d="M0 120c120-60 200 20 320-20s200-40 280 6 140 10 200-20V0H0z" fill="url(#au)"/><path d="M0 146c160-40 240 10 380-24s260-10 420 8V40H0z" fill="url(#au)" opacity=".55"/></svg>'],
+[.565,'66%',124,'iss','<svg viewBox="0 0 124 60"><path d="M4 6h22v48H4zM98 6h22v48H98z" fill="#e0a52c"/><path d="M15 6v48M109 6v48M4 22h22M4 38h22M98 22h22M98 38h22" stroke="#8a5f0c" stroke-width="1.500"/><path d="M26 28h72v4H26z" fill="#cfd9df"/><rect x="44" y="20" width="36" height="20" rx="6" fill="#f3f6f7"/><path d="M44 32h36v2a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6z" fill="#aebcc6"/><rect x="56" y="8" width="12" height="44" rx="5" fill="#dfe7eb"/></svg>'],
+[.765,'22%',74,'sway','<svg viewBox="0 0 74 40"><path d="M2 12h22v16H2zM50 12h22v16H50z" fill="#4f8fd6"/><path d="M13 12v16M61 12v16M24 20h26" stroke="#cfe2f5" stroke-width="1.500"/><rect x="29" y="10" width="16" height="20" rx="3" fill="#ecd9a0"/><path d="M32 30h10l-5 7z" fill="#fff"/></svg>'],
+[.035,'70%',60,'fl','<svg viewBox="0 0 60 26"><path d="M2 12c5-6 10-6 13 0 3-6 8-6 13 0M34 22c4-5 8-5 10 0 2-5 6-5 10 0" fill="none" stroke="#0c2340" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>'],
+[.33,'74%',46,'sway','<svg viewBox="0 0 46 84"><path d="M23 2c13 0 21 10 21 21 0 12-11 19-17 27h-8C13 42 2 35 2 23 2 12 10 2 23 2z" fill="#fff"/><path d="M23 2c13 0 21 10 21 21 0 12-11 19-17 27h-4c9-12 11-30 0-48z" fill="#c9dbe6"/><path d="M23 50v18" stroke="#fff" stroke-width="1.500"/><path d="M16 68h14v13H16z" fill="#ff7a2b"/><path d="M23 68h7v13h-7z" fill="#d85a12"/></svg>'],
+[.49,'74%',70,'shoot','<svg viewBox="0 0 70 36"><path d="M2 34 68 2" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".9"/><circle cx="3" cy="33.500" r="3" fill="#fff"/></svg>'],
+[.665,'70%',62,'sway','<svg viewBox="0 0 62 74"><path d="M31 44C20 60 6 52 2 72" fill="none" stroke="#dfe7eb" stroke-width="2"/><rect x="15" y="26" width="32" height="28" rx="9" fill="#b9c8d2"/><path d="M12 32c-6 2-9 8-8 14M50 32c6 0 9-6 8-13M25 52l-3 16M38 52l4 15" stroke="#f3f6f7" stroke-width="9" stroke-linecap="round" fill="none"/><rect x="18" y="28" width="26" height="27" rx="9" fill="#f3f6f7"/><path d="M25 42h12v7H25z" fill="#ff7a2b"/><circle cx="31" cy="17" r="15" fill="#f3f6f7"/><path d="M20 17c0-7 5-10 11-10s11 3 11 10-5 9-11 9-11-2-11-9z" fill="#0c3a5e"/><path d="M24 14c1-3 3-4 6-4" stroke="#8fd6f0" stroke-width="2.500" stroke-linecap="round" fill="none"/></svg>'],
+[.84,'70%',70,'shoot','<svg viewBox="0 0 70 36"><path d="M2 34 68 2" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".9"/><circle cx="3" cy="33.500" r="3" fill="#fff"/></svg>'],
+[.88,'16%',84,'fl','<svg viewBox="0 0 84 60"><circle cx="42" cy="30" r="20" fill="#e8a15c"/><path d="M23.500 22h37M22 32h40M26 42h32" stroke="#c97b38" stroke-width="4" opacity=".7"/><path d="M42 10a20 20 0 0 1 0 40c10-10 10-30 0-40z" fill="#0c2340" opacity=".22"/><path d="M24 35C8 42 0 46 3 49c4 5 36-4 58-16S86 10 80 9c-4-1-11 2-20 6" fill="none" stroke="#f3dcb4" stroke-width="4" stroke-linecap="round"/></svg>']];
 const plus_=document.createElement('button');plus_.id='plus';plus_.dataset.act='invite';plus_.setAttribute('aria-label','Inviter flere');plus_.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';WD.append(plus_);
-for(const[f,l,w,s]of things){const e=document.createElement('div');e.className='thing';e._f=f;e.style.left=l;if(w)e.style.width=w+'px';else e.style.right=0;e.innerHTML=s;e.setAttribute('aria-hidden','true');WD.append(e)}
-const moon=document.createElement('div');moon.className='thing';moon._f=1;moon.style.cssText='right:7%;transition:bottom 1.3s,width 1.3s';moon.innerHTML='<svg viewBox="0 0 200 200" style="display:block;width:100%"><defs><clipPath id="mc"><circle cx="100" cy="100" r="98"/></clipPath></defs><g clip-path="url(#mc)"><path d="M0 0h200v200H0z" fill="#f4eed6"/><path d="M130-10c60 60 50 170-30 220h110V-10z" fill="#cdc6ab"/><g fill="#ddd5b9"><circle cx="66" cy="66" r="21"/><circle cx="52" cy="128" r="14"/><circle cx="104" cy="106" r="17"/><circle cx="110" cy="40" r="10"/><circle cx="92" cy="164" r="18"/></g><g fill="#b8b094"><circle cx="150" cy="80" r="14"/><circle cx="158" cy="136" r="11"/></g></g></svg>';WD.append(moon);
+for(const[f,l,w,k,s]of things){const e=document.createElement('div');e.className='thing '+k;e._f=f;e.style.left=l;if(w)e.style.width=w+'px';else e.style.right=0;e.innerHTML=s;e.setAttribute('aria-hidden','true');WD.append(e)}
+const flk=document.createElement('div');flk.id='flakes';flk.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37+5)%100}%;scale:${.6+i%4*.22};animation-duration:${8+i*5%7}s;animation-delay:-${i*3%14}s"></i>`).join('');WD.append(flk);
+/* Døgn og årstid: lys og snø følger klokka og kalenderen */
+const SOL=[[9,15.6],[8,17.2],[6.6,18.4],[6,20.4],[4.8,21.6],[4,22.5],[4.4,22.2],[5.600,20.9],[6.8,19.4],[7.9,17.8],[8.2,16],[9.2,15.2]];
+function light(){const d=new Date(),x=d.getHours()+d.getMinutes()/60,m=d.getMonth(),[a,b]=SOL[m],k=x<a-.8||x>b+.8?'natt':x<a+.7||x>b-.7?'skumring':'dag';for(const c of['natt','skumring'])S.classList.toggle(c,k===c);S.classList.toggle('vinter',m>10||m<3)}
+/* Avgang: røyk, poeng og konfetti når en rakett stiger */
+let warm=false;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const fx=(cls,left,bottom,html,t)=>{const e=document.createElement('div');e.className=cls;e.style.left=left;e.style.bottom=bottom+'px';e.innerHTML=html;e.setAttribute('aria-hidden','true');WD.append(e);setTimeout(()=>e.remove(),t)};
+function lift(r,left,b0,b1,gain,party){
+  if(calm.matches)return;
+  fx('smoke',left,b0,Array.from({length:11},(_,i)=>`<i style="--x:${(i-5)*17}px;--y:${-6-(i*7%5)*7}px;animation-delay:${i%4*60}ms"></i>`).join(''),2100);
+  const g=document.createElement('div');g.className='gain';g.textContent='+'+gain;r.append(g);setTimeout(()=>g.remove(),2300);
+  if(party)setTimeout(()=>fx('conf',left,b1+60,Array.from({length:26},(_,i)=>`<i style="background:${['#ffc93c','#ff7a2b','#17b89c','#fff','#7d5be0'][i%5]};--x:${Math.round(Math.cos(i*2.4)*(60+i*5))}px;--y:${Math.round(Math.sin(i*2.4)*90+70)}px;--r:${i*97}deg"></i>`).join(''),2600),900);
+}
+const moon=document.createElement('div');moon.className='thing moon';moon._f=1;moon.style.cssText='right:7%;transition:bottom 1.3s,width 1.3s';moon.innerHTML='<svg viewBox="0 0 200 200" style="display:block;width:100%"><defs><clipPath id="mc"><circle cx="100" cy="100" r="98"/></clipPath></defs><g clip-path="url(#mc)"><path d="M0 0h200v200H0z" fill="#f4eed6"/><path d="M130-10c60 60 50 170-30 220h110V-10z" fill="#cdc6ab"/><g fill="#ddd5b9"><circle cx="66" cy="66" r="21"/><circle cx="52" cy="128" r="14"/><circle cx="104" cy="106" r="17"/><circle cx="110" cy="40" r="10"/><circle cx="92" cy="164" r="18"/></g><g fill="#b8b094"><circle cx="150" cy="80" r="14"/><circle cx="158" cy="136" r="11"/></g></g></svg>';WD.append(moon);
 const marks=MARK.map(([f,m,n],i)=>{const e=document.createElement('div');e.className='mark'+(f>=.38?' hi':'');e._f=f;e._i=i;e.innerHTML='<span></span>';WD.append(e);return e});
 function scene(){
-  const H=S.clientHeight;if(!H)return;
-  const G=104,goal=cfg.goal,own=!!window.BRapp?.owner,V=P.length>6?[...P].sort((a,b)=>(b.id===me)-(a.id===me)||T[b.id].n-T[a.id].n).slice(0,6).sort((a,b)=>(a.joined||0)-(b.joined||0)):P,many=V.length>3,N=V.length+(own?1:0),rh=(full?60:94)*(many?.75:1),head=$('top').offsetHeight+4,R=full?head+44:270+head-88;
+  const H=S.clientHeight;if(!H)return;light();S.style.setProperty('--W',S.clientWidth+'px');
+  const G=104,goal=cfg.goal,own=!!window.BRapp?.owner,V=P.length>6?[...P].sort((a,b)=>(b.id===me)-(a.id===me)||(T[b.id]?.n||0)-(T[a.id]?.n||0)).slice(0,6).sort((a,b)=>(a.joined||0)-(b.joined||0)):P,many=V.length>3,N=V.length+(own?1:0),rh=(full?60:94)*(many?.75:1),head=$('top').offsetHeight+4,R=full?head+44:270+head-88;
   const at=id=>Math.min(goal,T[id]?.n||0),c=V.map(p=>at(p.id)),lo=c.length?Math.min(...c):0,hi=c.length?Math.max(...c):0;
   const fp=(H-G-head-44)/goal,room=H*.74-head-rh;
   const px=full?fp:Math.max(fp,hi>lo?Math.min(34,room/(hi-lo)):34),y=s=>G+s*px,WH=y(goal)+R;
   let cam=full?0:y(lo)-H*.26;if(!full&&hi>0)cam=Math.max(cam,y(hi)+rh+head-H);cam=Math.max(0,Math.min(cam,WH-H));
   S.classList.toggle('full',full);S.classList.toggle('many',many);
   WD.style.height=WH+'px';WD.style.transform=`translateY(${cam}px)`;
-  $('sky').style.cssText=`bottom:${G}px;height:${goal*px+1}px`;$('space').style.height=R+'px';$('stars').style.height=R+goal*px*.6+'px';
-  document.querySelectorAll('.thing').forEach(e=>{e.style.bottom=y(e._f*goal)+(e===moon?8:0)+'px';if(e!==moon)e.style.visibility=full&&e._f!==.405?'hidden':''});
-  moon.style.width=full?'74px':'190px';document.querySelectorAll('.wide').forEach(e=>e.style.height=(full?44:150)+'px');
-  marks.forEach(e=>{const[f,m,n]=MARK[e._i];e.style.bottom=y(f*goal)+'px';e.hidden=full?f<.15:f<.09&&px*goal*.05<44;e.style.opacity=!full&&y(f*goal)-cam>H-head-8?0:1;const s=Math.ceil(f*goal);put(e.firstChild,full?`<b>${n}</b>`:`<b>${n}</b>${altT(m)}, ${s} poeng`)});
-  const L0=many?34:44,lane=i=>(N<2?60:L0+i*((90-L0)/(N-1)))+'%';
+  $('sky').style.cssText=`bottom:${G}px;height:${goal*px+1}px`;$('space').style.height=R+'px';$('stars').style.height=$('tw').style.height=R+goal*px*(S.classList.contains('natt')?.97:.6)+'px';
+  document.querySelectorAll('.thing').forEach(e=>{e.style.bottom=y(e._f*goal)+(e===moon?8:0)+'px';if(e!==moon)e.style.visibility=(full||px<3.5)&&!e.classList.contains('aur')?'hidden':''});
+  moon.style.width=full?'74px':'190px';moon.style.right=full?'24%':'7%';flk.style.visibility=full?'hidden':'';const top1=Math.max(0,...V.map(p=>T[p.id]?.n||0)),solo=V.filter(p=>(T[p.id]?.n||0)===top1).length===1;document.querySelectorAll('.wide').forEach(e=>e.style.height=(full?44:150)+'px');
+  let last=1e9;[...marks].reverse().forEach(e=>{const[f,m,n]=MARK[e._i],b=y(f*goal),sm=full||many||px<5;e.style.bottom=b+'px';e.hidden=full?f<.15:last-b<(sm?24:42)||f<.09&&px*goal*.05<44;if(!e.hidden)last=b;e.style.opacity=!full&&b-cam>H-head-8?0:1;put(e.firstChild,sm?`<b>${n}</b>`:`<b>${n}</b>${altT(m)}, ${Math.ceil(f*goal)} poeng`)});
+  const L0=many?34:46,lane=i=>(N<2?60:L0+i*((90-L0)/(N-1)))+'%';
   $('plus').hidden=!own;$('plus').style.left=lane(N-1);$('plus').style.bottom=y(lo)+(V.length?18:0)+'px';
   const ids=V.map(p=>p.id);
   for(const k in nodes)if(!ids.includes(k)){nodes[k].forEach(e=>e.remove());delete nodes[k]}
   ids.forEach((id,i)=>{
     const p=V[i],g=!p;
     if(!nodes[id]){nodes[id]=['rk','trail','pad'].map(k=>{const e=document.createElement('div');e.className=k;e.style.bottom=G+'px';WD.append(e);return e});nodes[id][0].innerHTML='<div class="ship"></div><div class="tag"></div>'}
-    const[r,t,d]=nodes[id],n=g?0:T[id].n,s=g?0:at(id);
+    const[r,t,d]=nodes[id],n=g?0:T[id]?.n||0,s=g?0:at(id),was=nodes[id].s;
     for(const e of nodes[id])e.style.left=lane(i);
-    put(r.children[0],(g?'':fire)+ship(col(p).b,(p?.name||'?')[0].toUpperCase(),g));r.children[1].textContent=many?String(n):`${p.name} ${n}`;
-    r.className='rk'+(g?' ghost':'')+(n?'':' idle')+(boost===id?' boost':'');
+    put(r.children[0],(g?'':fire)+ship(col(p).b,(p?.name||'?')[0].toUpperCase(),g,lvl(n)));const gap=N>1?(90-L0)/(N-1)/100*S.clientWidth:999,cr=!many&&!full&&V.some((q,j)=>j!==i&&Math.abs(j-i)*gap<104&&Math.abs(y(at(q.id))-y(s))<40),tg=r.children[1];put(tg,many||full?String(n):!n?h(p.name):`${h(p.name)} ${n}`);tg.hidden=many&&!full&&!n;tg.style.maxWidth=cr?gap*2-6+'px':'';tg.style.marginTop=cr&&i%2?'25px':'';
+    if(warm&&s>was)lift(r,lane(i),y(was),y(s),s-was,MARK.some(m=>{const q=Math.ceil(m[0]*goal);return q>was&&q<=s}));nodes[id].s=s;
+    r.className='rk'+(g?' ghost':'')+(n?'':' idle')+(cr?' tight':'')+(boost===id?' boost':'')+(n&&solo&&n===top1&&V.length>1?' first':'');
     r.style.bottom=y(s)+'px';t.style.bottom=G+'px';t.style.height=s*px+'px';d.style.bottom=G-12+'px';
   });
   $('top').classList.toggle('hi',full||(cam+H-G-60)/(goal*px)>.35);
@@ -532,16 +592,23 @@ function vRakett(){
   const r=[...P].sort((a,b)=>T[b.id].n-T[a.id].n||T[b.id].sec-T[a.id].sec||(a.joined||0)-(b.joined||0)),top=r[0]&&T[r[0].id].n,lead=r.filter(p=>T[p.id].n===top);
   $('lead').textContent=!top?'Rakettene står klare':lead.length>1?`${list(lead.map(p=>p.name))} ligger likt`:r.length>1?`${r[0].name} leder med ${top-T[r[1].id].n} poeng`:`${r[0].name} er i lufta`;
   const m=my(),mn=m?T[me].n:0,nx=MARK.find(k=>Math.ceil(k[0]*cfg.goal)>mn);
-  $('next').textContent=!m?'':nx?`Du trenger ${Math.ceil(nx[0]*cfg.goal)-mn} poeng til for å nå ${nx[2]==='Over tretoppene'?'over tretoppene':nx[2][0]==='N'||nx[2][0]==='M'||nx[2][0]==='O'||nx[2][0]==='R'?nx[2].replace(/^./,c=>c.toLowerCase()).replace('rutefly','høyden til rutefly'):nx[2]}.`:'Du har nådd månen.';
+  $('next').textContent=!m?'':nx?`Du trenger ${Math.ceil(nx[0]*cfg.goal)-mn} poeng til for å nå ${nx[2]==='Over tretoppene'?'over tretoppene':nx[2][0]==='N'||nx[2][0]==='M'||nx[2][0]==='O'||nx[2][0]==='R'?nx[2].replace(/^./,c=>c.toLowerCase()).replace('rutefly','høyden til rutefly'):nx[2]}.${(l=>l?` Raketten får ${l[1]} ved ${Math.ceil(l[0]*cfg.goal)} poeng.`:'')(LV[lvl(mn)])}`:'Du har nådd månen.';
   const wk=monday(t);
-  put($('board'),r.map(p=>{const x=T[p.id];return `<li><span class="num soft" style="font-size:20px">${r.findIndex(q=>T[q.id].n===x.n)+1}</span>${ship(col(p).b,p.name[0].toUpperCase())}<div><b>${h(p.name)}</b><div class="small soft">${okt(x.ses)}${x.sec?', '+dur(Math.round(x.sec/60)*60):''}, ${altT(alt(x.n))} opp</div></div><div class="r"><span class="num">${x.n}</span><div class="small soft">poeng</div></div></li>`}).join('')+(window.BRapp?.owner?'<li style="grid-template-columns:minmax(0,1fr)"><button class="alt" data-act="invite">+ Inviter flere til gruppa</button></li>':''));
+  put($('board'),r.map(p=>{const x=T[p.id];return `<li><span class="num soft" style="font-size:20px">${r.findIndex(q=>T[q.id].n===x.n)+1}</span>${ship(col(p).b,p.name[0].toUpperCase(),0,lvl(x.n))}<div><b>${h(p.name)}</b><div class="small soft">${okt(x.ses)}${x.sec?', '+dur(Math.round(x.sec/60)*60):''}, ${altT(alt(x.n))} opp${row(p)>1?`, ${row(p)} uker på rad`:''}</div><div class="pg" title="${Math.min(100,Math.round(x.n/cfg.goal*100))} % av veien til månen"><i style="width:${Math.min(100,x.n/cfg.goal*100)}%;background:${col(p).l}"></i></div></div><div class="r"><span class="num">${x.n}</span><div class="small soft">poeng</div></div></li>`}).join('')+(window.BRapp?.owner?'<li style="grid-template-columns:minmax(0,1fr)"><button class="alt" data-act="invite">+ Inviter flere til gruppa</button></li>':''));
   $('weekbox').hidden=!P.length;
   let s0=monday(cfg.start);const past=Math.floor(days(s0,wk)/7);if(past>9)s0=plus(s0,(past-9)*7);
   const ws=Array.from({length:10},(_,i)=>plus(s0,i*7)),mx=Math.max(4,...P.flatMap(p=>ws.map(w=>T[p.id].wk[w]||0)));
   put($('weeks'),r.map(p=>`<div class="wk"><b>${h(p.name)}</b>${ws.map(w=>{const v=T[p.id].wk[w]||0;return `<div title="${h(p.name)}, uke ${weekNo(w)}: ${okt(v)}">${v||''}<i style="height:${v?v/mx*28:0}px;background:${col(p).l}"></i></div>`}).join('')}</div>`).join('')+`<div class="wk ax"><b class="soft" style="font-weight:500">Uke</b>${ws.map(w=>`<div>${weekNo(w)}</div>`).join('')}</div>`);
 vDag();$('bh').hidden=!P.length;
   put($('rules'),[`Sesongen går fra ${long(cfg.start)} til ${long(cfg.end)}.`,`Én økt på minst ${cfg.minMin} minutter gir 1 poeng. Type, fart og kilo spiller ingen rolle.`,`Inntil ${cfg.maxWeek} økter teller per uke, og ${cfg.maxDay} per dag.`,`${cfg.need} økter eller mer på en uke gir 1 bonuspoeng.`,`Formtest hver måned: 1 poeng for hver ny personlig rekord i 5 km, push-ups og knebøy på 1 minutt.`,`${FREE} friuker hver. En friuke gir ${FREEP} poeng uten trening.`,`${cfg.goal} poeng tar deg til månen.`].map(x=>`<li>${x}</li>`).join(''));
-  vUke();
+  vUke();vNytt();
+}
+/* Siste fra de andre, med Heia rett fra forsida */
+const heia=(id)=>{const on=!!L[me]?.[id];return `<button data-act="like" data-id="${h(id)}" aria-pressed="${on}"><svg class="hj" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/></svg>Heia</button>`};
+function vNytt(){
+  const from=plus(iso(new Date()),-6),a=[...allW().filter(w=>w.u!==me).map(w=>({id:w.id,p:w.p,day:w.day,k:w.day+w.time,t:`${spName(w).toLowerCase()}, ${w.km?nf(w.km,1)+' km':dur(w.sec)}`,go:'goto'})),...P.filter(p=>p.id!==me).flatMap(p=>(F[p.id]||[]).map(x=>({id:x.id,p,day:x.day,k:x.day+'19:00',t:'delte middagen',go:'tomat'})))].filter(x=>x.day>=from).sort((x,y)=>y.k.localeCompare(x.k)).slice(0,3);
+  $('news').hidden=!my()||!a.length;
+  put($('news'),'<h3>Siste fra gruppa</h3><ul>'+a.map(x=>`<li><button class="nw" data-act="${x.go}" data-id="${h(x.id)}"><span class="av" style="background:${col(x.p).l}">${h(x.p.name[0].toUpperCase())}</span><span><b>${h(x.p.name)}</b><span class="small soft">${when(x.day)}: ${h(x.t)}</span></span></button><span class="foot">${ro?'':heia(x.id)}</span></li>`).join('')+'</ul>');
 }
 /* Middag og dagens status */
 const ate=(id,d)=>(F[id]||[]).some(x=>x.day===d);
@@ -557,7 +624,7 @@ function vMiddag(){
   $('dform').hidden=!my()||ro;$('d-shot').hidden=!!dpic;$('d-ready').hidden=!dpic;$('dweek').hidden=!P.length;
   put($('dweek'),`<h3>Delt i uke ${weekNo(w)}</h3><div class="dw"><b></b>${['M','T','O','T','F','L','S'].map(x=>`<span>${x}</span>`).join('')}</div>`+P.map(p=>`<div class="dw"><b>${h(p.name)}</b>${ds.map(d=>`<i${ate(p.id,d)?` style="background:${col(p).l};border-color:${col(p).l}"`:''}></i>`).join('')}</div>`).join(''));
   const a=P.flatMap(p=>(F[p.id]||[]).map(x=>({...x,u:p.id,p}))).sort((x,y)=>y.day.localeCompare(x.day)||y.created-x.created);
-  put($('dfeed'),a.length?a.slice(0,shown).map(x=>{const lk=P.filter(p=>L[p.id]?.[x.id]),cs=comm(x.id);return `<article class="act"><div class="who"><span class="av" style="background:${col(x.p).l};color:#fff">${h(x.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(x.p.name)}</b><span>${when(x.day)}</span></div></div><img class="food" data-blob="${x.photo}" alt="Middagen til ${h(x.p.name)}" loading="lazy"><div class="foot">${x.u===me?'':`<button data-act="like" data-id="${h(x.id)}" aria-pressed="${!!L[me]?.[x.id]}">Heia</button>`}<button data-act="kom" data-id="${h(x.id)}">Kommenter</button>${x.u===me?`<button data-act="ddel" data-id="${h(x.id)}">Slett</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div>${cs.length?`<ul class="cm">${cs.slice(-4).map(c=>`<li><b>${h(c.p.name)}</b>${h(c.text)}</li>`).join('')}</ul>${cs.length>4?`<button class="soft" style="min-height:44px;font-weight:600" data-act="kom" data-id="${h(x.id)}">Se alle ${cs.length} kommentarene</button>`:''}`:''}</article>`}).join('')+(a.length>shown?'<button class="alt" data-act="more">Vis flere middager</button>':''):'<div class="empty" style="margin-top:0"><h3>Ingen middager ennå</h3><p>Del et bilde av det du spiser, så kan de andre kommentere.</p></div>');
+  put($('dfeed'),a.length?a.slice(0,shown).map(x=>{const lk=P.filter(p=>L[p.id]?.[x.id]),cs=comm(x.id);return `<article class="act"><div class="who"><span class="av" style="background:${col(x.p).l};color:#fff">${h(x.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(x.p.name)}</b><span>${when(x.day)}</span></div></div><img class="food" data-blob="${x.photo}" alt="Middagen til ${h(x.p.name)}" loading="lazy"><div class="foot">${x.u===me?'':heia(x.id)}<button data-act="kom" data-id="${h(x.id)}">Kommenter</button>${x.u===me?`<button data-act="ddel" data-id="${h(x.id)}">Slett</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div>${cs.length?`<ul class="cm">${cs.slice(-4).map(c=>`<li><b>${h(c.p.name)}</b>${h(c.text)}</li>`).join('')}</ul>${cs.length>4?`<button class="soft" style="min-height:44px;font-weight:600" data-act="kom" data-id="${h(x.id)}">Se alle ${cs.length} kommentarene</button>`:''}`:''}</article>`}).join('')+(a.length>shown?'<button class="alt" data-act="more">Vis flere middager</button>':''):'<div class="empty" style="margin-top:0"><h3>Ingen middager ennå</h3><p>Del et bilde av det du spiser, så kan de andre kommentere.</p></div>');
 }
 let rm=null;function vInv(){if(!window.BRapp?.owner)return;$('v-code').textContent=BRapp.code||'';put($('v-list'),P.map(p=>`<li><span><b>${h(p.name)}</b>${p.id===me?'du':''}</span>${p.id===me?'':`<button type="button" data-act="rmp" data-id="${h(p.id)}">${rm===p.id?'Trykk igjen for å fjerne':'Fjern'}</button>`}</li>`).join(''))}
 function vKom(){if(!kid)return;const c=comm(kid);put($('k-list'),c.length?c.map(x=>`<li><span><b>${h(x.p.name)}</b>${h(x.text)}</span>${x.u===me?`<button type="button" data-act="kdel" data-id="${h(x.id)}">Slett</button>`:''}</li>`).join(''):'<li class="soft">Ingen kommentarer ennå.</li>')}
@@ -567,6 +634,7 @@ const okW=(p,w)=>(T[p.id].wk[w]||0)>=cfg.need||T[p.id].free.includes(w);
 const whole=w=>w>=cfg.start&&plus(w,6)<=cfg.end;
 const curW=()=>{const a=monday(iso(new Date())),b=monday(cfg.start);return a<b?b:a};
 function streak(){const all=k=>{const q=P.filter(p=>iso(new Date(p.joined||0))<=plus(k,6));return q.length>1&&q.every(p=>okW(p,k))},w=curW();let n=all(w)?1:0;for(let k=plus(w,-7);whole(k)&&all(k);k=plus(k,-7))n++;return n}
+const row=p=>{const w=curW();let n=okW(p,w)?1:0;for(let k=plus(w,-7);whole(k)&&okW(p,k);k=plus(k,-7))n++;return n};
 const leftT=w=>{const n=days(iso(new Date()),plus(w,6));return n>6?`starter ${dt(w).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})}`:n<=0?'siste dag':n===1?'1 dag igjen':`${n} dager igjen`};
 function vUke(){
   const m=my(),t=iso(new Date()),w=curW(),on=P.length&&w<=cfg.end;$('week').hidden=!on;$('qbox').hidden=!m||ro;
@@ -586,7 +654,7 @@ function report(){
 }
 function vTest(){
   const mo=iso(new Date()).slice(0,7);$('tests').hidden=!P.length;
-  put($('tests'),`<h3>Formtest i ${dt(mo+'-01').toLocaleDateString('nb-NO',{month:'long'})}</h3><table><thead><tr><th>Beste</th>${P.map(p=>`<th>${h(p.name)}</th>`).join('')}</tr></thead><tbody>${TEST.map(k=>`<tr><td><button data-act="met" data-id="${k}">${MET[k].n}</button></td>${P.map(p=>{const v=T[p.id].rec[k];return `<td>${v===null||v===undefined?'<span class="soft" aria-label="Ikke tatt">–</span>':mfmt(k,v)}${T[p.id].rec[mo+k]?'<em>+1</em>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="small">Første test setter grunnlaget. Fra måneden etter gir hver ny personlig rekord 1 poeng. Målinger bare du ser, teller ikke.</p>`);
+  put($('tests'),`<h3>Formtest i ${dt(mo+'-01').toLocaleDateString('nb-NO',{month:'long'})}</h3><table><thead><tr><th>Beste</th>${P.map(p=>`<th>${h(p.name)}</th>`).join('')}</tr></thead><tbody>${TEST.map(k=>`<tr><td><button data-act="met" data-id="${k}">${MET[k].n.replace("-","\u2011")}</button></td>${P.map(p=>{const v=T[p.id].rec[k];return `<td>${v===null||v===undefined?'<span class="soft" aria-label="Ikke tatt">–</span>':mfmt(k,v)}${T[p.id].rec[mo+k]?'<em>+1</em>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="small">Første test setter grunnlaget. Fra måneden etter gir hver ny personlig rekord 1 poeng. Målinger bare du ser, teller ikke.</p>`);
 }
 function pace(w){const s=sp(w.sport);if(!w.km||!w.sec||!s.pace)return'';return s.pace==='km'?['Tempo',ms(w.sec/w.km)+' /km']:s.pace==='100'?['Tempo',ms(w.sec/w.km/10)+' /100 m']:['Snitt',nf(w.km/w.sec*3600,1)+' km/t']}
 const EFF=['Veldig lett','Lett','Lett','Moderat','Moderat','Ganske hardt','Hardt','Hardt','Veldig hardt','Alt jeg hadde'];
@@ -594,10 +662,10 @@ function card(w){
   const st=[];if(w.km)st.push(['Distanse',nf(w.km,2)+' km']);st.push(['Tid',dur(w.sec)]);const pc=pace(w);if(pc)st.push(pc);if(w.elev)st.push(['Høydemeter',nf(w.elev)+' m']);
   const ex=Array.isArray(w.ex)?w.ex:[],vol=ex.reduce((a,e)=>a+(+e.s||0)*(+e.r||0)*(+e.k||0),0);if(vol)st.push(['Løftet',nf(vol)+' kg']);
   if(w.eff)st.push(['Anstrengelse',EFF[w.eff-1]||'']);
-  const lk=P.filter(p=>L[p.id]?.[w.id]),mine=!!L[me]?.[w.id];
+  const lk=P.filter(p=>L[p.id]?.[w.id]);
   const rt=/^[\d., -]{5,6000}$/.test(w.route||'')?`<svg viewBox="-3 -3 106 106" role="img" aria-label="Ruta"><polyline points="${w.route}" fill="none" stroke="${col(w.p).l}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>`:'';
   const im=/^[\w.-]{4,120}$/.test(w.photo||'')?`<img data-blob="${w.photo}" alt="Bilde fra økta" loading="lazy">`:'';
-  return `<article class="act" id="a-${h(w.id)}"><div class="who"><span class="av" style="background:${col(w.p).l};color:#fff">${h(w.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(w.p.name)}</b><span>${when(w.day)} kl. ${h(w.time)}, ${h(spName(w).toLowerCase())}</span></div>${ic(w.sport)}</div><h3>${h(w.title)}</h3>${w.note?`<p class="txt">${h(w.note)}</p>`:''}<div class="stats">${st.map(([a,b])=>`<div>${a}<b>${h(b)}</b></div>`).join('')}</div>${ex.length?`<ul class="lifts">${ex.map(e=>`<li><span>${h(e.n||'Øvelse')}</span><b>${[e.s&&e.r?`${+e.s} × ${+e.r}`:e.r?`${+e.r} reps`:e.s?`${+e.s} sett`:'',e.k?nf(+e.k,1)+' kg':''].filter(Boolean).join(', ')}</b></li>`).join('')}</ul>`:''}${rt||im?`<div class="media">${rt}${im}</div>`:''}${T[w.u].why[w.id]?`<p class="why">${T[w.u].why[w.id]}</p>`:''}<div class="foot">${w.u===me?'':`<button data-act="like" data-id="${h(w.id)}" aria-pressed="${mine}">Heia</button>`}<button data-act="talk" data-id="${h(w.id)}">Kommenter</button>${w.u===me?`<button data-act="edit" data-id="${h(w.id)}">Rediger</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div></article>`;
+  return `<article class="act" id="a-${h(w.id)}"><div class="who"><span class="av" style="background:${col(w.p).l};color:#fff">${h(w.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(w.p.name)}</b><span>${when(w.day)} kl. ${h(w.time)}, ${h(spName(w).toLowerCase())}</span></div>${ic(w.sport)}</div><h3>${h(w.title)}</h3>${w.note?`<p class="txt">${h(w.note)}</p>`:''}<div class="stats">${st.map(([a,b])=>`<div>${a}<b>${h(b)}</b></div>`).join('')}</div>${ex.length?`<ul class="lifts">${ex.map(e=>`<li><span>${h(e.n||'Øvelse')}</span><b>${[e.s&&e.r?`${+e.s} × ${+e.r}`:e.r?`${+e.r} reps`:e.s?`${+e.s} sett`:'',e.k?nf(+e.k,1)+' kg':''].filter(Boolean).join(', ')}</b></li>`).join('')}</ul>`:''}${rt||im?`<div class="media">${rt}${im}</div>`:''}${T[w.u].why[w.id]?`<p class="why">${T[w.u].why[w.id]}</p>`:''}<div class="foot">${w.u===me?'':heia(w.id)}<button data-act="talk" data-id="${h(w.id)}">Kommenter</button>${w.u===me?`<button data-act="edit" data-id="${h(w.id)}">Rediger</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div></article>`;
 }
 function vOkter(){
   put($('who'),[['alle','Alle'],...P.map(p=>[p.id,p.name])].map(([k,n])=>`<button data-act="who" data-id="${h(k)}" aria-pressed="${who===k}">${h(n)}</button>`).join(''));
@@ -667,14 +735,16 @@ function paint(force){
   if(tab==='rakett')vRakett();else{vRakett();({okter:vOkter,middag:vMiddag,kropp:vKropp,chat:()=>vChat(force)})[tab]()}
   unread();swatch('j');vKom();vInv();
 }
-function setTab(t,force=true){tab=['rakett','okter','middag','kropp','chat'].includes(t)?t:'rakett';$('app').dataset.tab=tab;$('pane').scrollTop=0;document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab==='kropp'&&mstamp)$('m-day').value=iso(new Date());paint(force)}
+function setTab(t,force=true){tab=['rakett','okter','middag','kropp','chat'].includes(t)?t:'rakett';if($('app').dataset.tab!==tab){const m=document.querySelector('main');m.classList.remove('sw');void m.offsetWidth;m.classList.add('sw')}$('app').dataset.tab=tab;$('pane').scrollTop=0;document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab==='kropp'&&mstamp)$('m-day').value=iso(new Date());paint(force)}
 const nav=t=>{if(location.hash.slice(1)===t)setTab(t);else location.hash=t;if(tab!==t)setTab(t)};
 addEventListener('hashchange',()=>{const t=location.hash.slice(1)||'rakett';if(t!==tab)setTab(t)});
 function swatch(k,sel){
   const u0=P.filter(p=>p.id!==me).map(p=>p.color),used=Object.keys(COL).some(c=>!u0.includes(c))?u0:[],cur=sel||document.querySelector(`[name=${k}-c]:checked`)?.value||Object.keys(COL).find(c=>!used.includes(c));
   put($(k+'-cols'),Object.entries(COL).map(([c,v])=>`<label title="${v.n}"><input type="radio" name="${k}-c" id="${k}-c-${c}" value="${c}" aria-label="${v.n}"${used.includes(c)?' disabled':''}><i style="background:${v.b}"></i></label>`).join(''));
-  const r=$(`${k}-c-${cur}`);if(r&&!r.disabled)r.checked=true;
+  const r=$(`${k}-c-${cur}`);if(r&&!r.disabled)r.checked=true;pv(k);
 }
+const pv=k=>put($(k+'-pv'),ship(COL[document.querySelector(`[name=${k}-c]:checked`)?.value||'rod'].b,($(k+'-name').value.trim()||'?')[0].toUpperCase(),0,k==='s'?lvl(T[me]?.n||0):0));
+for(const[f,k]of[['join','j'],['sf','s']])$(f).addEventListener('input',()=>pv(k));
 
 /* Lagring */
 let tt;
@@ -890,10 +960,10 @@ async function start(st){
   ro=(await u.can?.('data.write'))===false;
   sub('cfg',db.doc('config/season'),s=>{const c=s.exists?s.data():{};cfg={start:okDay(c.start)?c.start:DEF.start,end:okDay(c.end)?c.end:DEF.end,goal:Math.max(10,+c.goal||DEF.goal),minMin:isFinite(c.minMin)?+c.minMin:DEF.minMin,maxDay:Math.max(1,+c.maxDay||DEF.maxDay),maxWeek:Math.max(1,Math.min(14,+c.maxWeek||DEF.maxWeek)),need:Math.max(1,Math.min(14,+c.need||DEF.need))}});
   sub('mine',db.collection('data/users/'+me),s=>{PB=rows(s)});
-  sub('players',db.collection('players'),s=>{P=rows(s).filter(p=>p.name).map(p=>({...p,name:String(p.name).slice(0,14),fri:(Array.isArray(p.fri)?p.fri:[]).filter(okDay).slice(0,FREE)})).sort((a,b)=>(a.joined||0)-(b.joined||0));people();if(!s.metadata?.fromCache){ready=true;clearTimeout(late);say(ro?'Du har lesetilgang. ':'')}});
+  sub('players',db.collection('players'),s=>{P=rows(s).filter(p=>p.name).map(p=>({...p,name:String(p.name).slice(0,14),fri:(Array.isArray(p.fri)?p.fri:[]).filter(okDay).slice(0,FREE)})).sort((a,b)=>(a.joined||0)-(b.joined||0));people();if(!s.metadata?.fromCache){ready=true;setTimeout(()=>warm=true,2500);clearTimeout(late);say(ro?'Du har lesetilgang. ':'')}});
 }
-const ro1=new ResizeObserver(()=>{scene();if(tab==='kropp')vKropp()});ro1.observe($('app'));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){people();draw()}});
+const ro1=new ResizeObserver(()=>{tally();scene();if(tab==='kropp')vKropp()});ro1.observe($('app'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){people();draw()}});setInterval(()=>{if(document.visibilityState==='visible')light()},3e5);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,met,exs,edit,route,keepPic,stamp,ref,wd:$('wd').open,f:Object.fromEntries([...document.querySelectorAll('input[id],textarea[id]')].filter(e=>e.type!=='file'&&!/^(ex-|[js]-)/.test(e.id)||e.id==='j-name').map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]))}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
