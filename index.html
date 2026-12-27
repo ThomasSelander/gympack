@@ -5,24 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GymPack</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a2045">
+<meta name="theme-color" content="#00695e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GymPack">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#fff;--field:#dff1f3;--ink:#0c2340;--soft:#48607a;--line:#c3dbe0;--btn:#0c2340;--btnt:#fff;--warn:#a62412;--flame:#ff7a2b;--rod:#c4281a;--gul:#c98500;--turkis:#0f9e86;--lilla:#6a48c7;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f2a3d;--field:#18405a;--ink:#f1f7f8;--soft:#a9c3cf;--line:#2b5873;--btn:#f1f7f8;--btnt:#0c2340;--warn:#ff9d88;--rod:#e2482f;--gul:#cc9716;--turkis:#22a08a;--lilla:#8f76e0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2a3d;--field:#18405a;--ink:#f1f7f8;--soft:#a9c3cf;--line:#2b5873;--btn:#f1f7f8;--btnt:#0c2340;--warn:#ff9d88;--rod:#e2482f;--gul:#cc9716;--turkis:#22a08a;--lilla:#8f76e0}}
+:root{color-scheme:light;--bg:#f4f6f3;--surface:#fff;--field:#e2eee9;--ink:#122e30;--soft:#536664;--line:#d3dfda;--btn:#00695e;--btnt:#fff;--warn:#a62412;--flame:#ff7a2b;--rod:#c4281a;--gul:#c98500;--turkis:#0f9e86;--lilla:#6a48c7;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1518;--surface:#192629;--field:#193632;--ink:#f3f8f7;--soft:#afc3c1;--line:#304448;--btn:#69e4cb;--btnt:#062720;--warn:#ff9d88;--rod:#e2482f;--gul:#cc9716;--turkis:#22a08a;--lilla:#8f76e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1518;--surface:#192629;--field:#193632;--ink:#f3f8f7;--soft:#afc3c1;--line:#304448;--btn:#69e4cb;--btnt:#062720;--warn:#ff9d88;--rod:#e2482f;--gul:#cc9716;--turkis:#22a08a;--lilla:#8f76e0}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 /* iOS 26: siden må være like høy som skjermen, ellers blir visningen en statuslinje for kort (WebKit 301108) */
 @media(display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));background:var(--bg)}}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
-h1,h2,h3,.num{font-family:Anybody,"Instrument Sans",system-ui,sans-serif;font-stretch:115%;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.num{font-family:-apple-system,system-ui,sans-serif;letter-spacing:-.025em;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:26px}h3{font-size:18px}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;-webkit-user-select:none;user-select:none}
@@ -45,10 +43,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gb"><stop stop-color="#d3dee5"/><stop offset=".28" stop-color="#fffefb"/><stop offset=".6" stop-color="#fbf9f2"/><stop offset="1" stop-color="#aebdc8"/></linearGradient><linearGradient id="gs"><stop stop-color="#0c2340" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c2340" stop-opacity=".38"/></linearGradient></defs></svg>
 <div id="app" data-tab="rakett">
 <div id="pane">
+<div id="offline" role="status" hidden>Frakoblet · Endringer kan ikke lagres</div>
 
 <style>
 #scene{position:relative;overflow:hidden;height:62cqh;min-height:340px;background:#ffdca8;color:#0c2340;isolation:isolate}
-#app:not([data-tab=rakett]) #scene{display:none}
+
 #world{position:absolute;inset:auto 0 0;transition:transform 1.3s cubic-bezier(.3,.7,.2,1),height 1.3s cubic-bezier(.3,.7,.2,1)}
 #world>*{position:absolute}
 #scene{--n:0%;--g1:#4b9a68;--g2:#2f7d50;--g3:#276b45;--wa:#2f8fb8;--wl:#a9dcea;--k0:#ffdca8;--k1:#ffeccb;--k2:#bfe6ec;--k3:#7fcbe4;--k4:#56aede;--k5:#1f6cb5;--k6:#17518f}
@@ -80,7 +79,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .rk .ship>.fire{position:absolute;left:50%;top:96%;width:40%;margin-left:-20%;transform-origin:50% 0;animation:burn .28s ease-in-out infinite alternate;overflow:visible}
 .fire .in{transform-origin:14px 0;animation:burn .17s ease-in-out infinite alternate-reverse}
 .rk .ship::before{content:'';position:absolute;left:50%;top:82%;width:130%;aspect-ratio:1;margin-left:-65%;border-radius:50%;background:radial-gradient(closest-side,#ffb45e8c,#ffb45e00);z-index:-1}.rk.idle .ship::before{display:none}
-.bf{transform-box:fill-box;transform-origin:50% 0;animation:burn .22s ease-in-out infinite alternate}.rk.idle .bf,#board .bf,.pv .bf{display:none}
+.bf{transform-box:fill-box;transform-origin:50% 0;animation:burn .22s ease-in-out infinite alternate}.rk.idle .bf,#board .bf,:is(#j-pv,#s-pv) .bf{display:none}
 .rk.boost .ship{animation:shake .09s linear infinite}@keyframes shake{0%{transform:translate(-51.500%,1px)}50%{transform:translate(-48.500%,-1px)}100%{transform:translate(-50.500%,0)}}
 .rk:has(.gain){z-index:5}.rk .gain{position:absolute;left:46px;top:-84px;z-index:2;transform:translateX(-50%);font:800 30px/1 Anybody,sans-serif;color:#fff;-webkit-text-stroke:5px #0c2340;paint-order:stroke fill;animation:gain 2.2s ease-out forwards;white-space:nowrap}@keyframes gain{0%{opacity:0;transform:translate(-50%,24px) scale(.6)}18%{opacity:1;transform:translate(-50%,0) scale(1.12)}30%{transform:translate(-50%,-4px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 .smoke{width:0;height:0;z-index:2}.smoke i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fffffff0;animation:puff 1.7s cubic-bezier(.1,.7,.3,1) forwards}@keyframes puff{from{transform:scale(.3)}to{transform:translate(var(--x),var(--y)) scale(1.9);opacity:0}}
@@ -113,7 +112,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .round{width:44px;height:44px;border-radius:12px;background:#ffffffd9;color:#0c2340;display:grid;place-items:center;flex:none}
 #zoom{position:absolute;left:var(--gl);bottom:34px;z-index:5;background:#ffffffe6;color:#0c2340;border-radius:12px;min-height:44px;padding:0 14px;font-weight:650;font-size:14px}
 </style>
-<section id="scene" aria-label="Rakettene">
+<dialog id="race" aria-label="Kappløpet"><section id="scene" aria-label="Rakettene">
   <div id="world">
     <div id="space"></div><div id="sky"></div>
     <svg id="stars" aria-hidden="true"><defs><pattern id="st" width="260" height="260" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="22" cy="31" r="1.4"/><circle cx="88" cy="12" r="1"/><circle cx="141" cy="66" r="1.9"/><circle cx="203" cy="28" r="1.1"/><circle cx="240" cy="98" r="1.5"/><circle cx="54" cy="112" r="1"/><circle cx="112" cy="139" r="1.3"/><circle cx="181" cy="158" r="1"/><circle cx="30" cy="190" r="1.7"/><circle cx="92" cy="221" r="1.1"/><circle cx="158" cy="236" r="1.5"/><circle cx="226" cy="205" r="1"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>
@@ -133,26 +132,41 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
     </svg>
   </div>
   <header id="top">
-    <div><h1>GymPack</h1><p id="left"></p></div>
-    <button class="round" id="cog" data-act="settings" aria-label="Innstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+    <div><h1>Kappløpet</h1><p id="left"></p></div>
+    <button class="round" data-act="close" autofocus aria-label="Lukk kappløpet">×</button>
   </header>
   <button id="zoom" data-act="zoom">Se hele reisen</button>
-</section>
+</section></dialog>
 
 <style>
 #pane{overflow:hidden;position:relative}main{height:100%;position:relative;background:var(--bg)}
 .view{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px var(--gr) 28px var(--gl);display:none}
-@media(max-width:899px){
-#pane{padding-top:var(--st)}[data-tab=rakett] #pane{padding-top:0;overflow-y:auto;overscroll-behavior:none;background:#0a2045}
-[data-tab=rakett] #scene{position:sticky;top:0}
-[data-tab=rakett] main{height:auto;min-height:40%;margin-top:-22px;border-radius:22px 22px 0 0;z-index:6}
-[data-tab=rakett] .view{height:auto;overflow:visible;padding-top:24px}
-}
+#pane{padding-top:var(--st)}
 [data-tab=rakett] #v-rakett,[data-tab=okter] #v-okter,[data-tab=kropp] #v-kropp,[data-tab=middag] #v-middag{display:block}
 [data-tab=chat] #v-chat{display:flex}
 .in{max-width:680px;margin:0 auto}.sw .view>.in{animation:inn .26s ease-out}@keyframes inn{from{opacity:0;transform:translateY(8px)}}
 #note{background:var(--field);padding:12px 16px;font-weight:550}
-#join{background:var(--field);border-radius:16px;padding:18px;margin-bottom:22px;display:grid;gap:14px}
+#join{margin:0 auto 22px;max-width:500px;display:grid;gap:16px}
+#s-me,#s-rules{display:grid;gap:16px;border:none;padding:0;margin:0}
+#j-pv,#s-pv{height:152px;display:grid;place-items:center;border-radius:20px;overflow:hidden}
+#j-pv svg,#s-pv svg{height:112px;z-index:1}
+#j-cols label,#s-cols label{width:44px;height:44px;border:0;border-radius:50%}
+#j-cols i,#s-cols i{width:100%;height:100%}
+:is(#j-cols,#s-cols) label:has(:checked)::after{content:'✓';position:absolute;background:white;color:black;font-weight:bold;line-height:22px;width:22px;border-radius:50%;text-align:center}
+.s-list{display:grid;background:var(--surface);border-radius:16px;padding-inline:16px}
+.s-list button,.s-list summary{display:flex;align-items:center;gap:12px;min-height:52px;text-align:left;padding:10px 0;cursor:pointer}
+.s-list button+button,.s-list details+button{border-top:1px solid var(--line)}
+.s-list button[data-act=editS]::after,.s-list button[data-act=helse]::after,.s-list button[data-act=invite]::after,.s-list summary::after{content:'›';font-size:22px;margin-left:auto;color:var(--soft)}
+.s-list details[open] summary::after{transform:rotate(90deg)}
+.s-list p{font-size:.94rem;padding-bottom:14px}
+#s-avatar{display:grid;place-items:center;border:2px solid;border-radius:50%;width:44px;height:44px;font-weight:700}
+#s-reminder span{margin-left:auto;width:48px;height:28px;border-radius:18px;padding:3px;background:var(--soft);flex:none}
+#s-reminder span::after{display:block;content:'';width:22px;height:22px;border-radius:50%;background:var(--bg);transition:transform .2s}
+#s-reminder[aria-checked=true] span{background:var(--btn)}
+#s-reminder[aria-checked=true] span::after{transform:translateX(20px)}
+[data-act=deleteAccount]{color:var(--warn)}
+#delete-form .go{background:var(--warn);color:var(--bg)}
+#delete-form .opt{display:flex;gap:10px;align-items:center;min-height:44px}
 .cols{display:flex;gap:10px;flex-wrap:wrap}
 .cols label{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--bg);border:2px solid var(--line);cursor:pointer}
 .cols label:has(:checked){border-color:var(--ink)}.cols label:has(:disabled){opacity:.3;cursor:default}
@@ -181,8 +195,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 #tdy a{grid-column:1/-1;min-height:44px;display:flex;align-items:center;color:inherit;font-weight:600;text-underline-offset:3px}
 #rules{margin:0;padding-left:20px;display:grid;gap:6px}
 #board{margin-top:12px}
-#qk{margin-inline:calc(var(--gl)*-1) calc(var(--gr)*-1);padding-inline:var(--gl) var(--gr)}
-#qk button{display:flex;align-items:center;gap:8px;min-height:50px}
 #week{gap:14px}#week>div{width:100%}
 .wr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:3px 10px;align-items:center}
 .wr>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -197,25 +209,47 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 <section class="view" id="v-rakett"><div class="in">
   <p id="note" class="sec" style="margin:0 0 18px;border-radius:12px" hidden></p>
   <form id="join" hidden>
-    <div><h2>Bygg raketten din</h2><p class="soft" style="margin-top:6px">Velg navn og farge. Begge deler kan endres senere.</p></div>
-    <label>Navn<input id="j-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" required></label>
-    <div class="pv"><div id="j-pv"></div><div role="radiogroup" aria-label="Farge på raketten" class="cols" id="j-cols"></div></div>
-    <button class="go">Bli med</button>
+    <h2>Din rakett</h2>
+    <div id="j-pv" class="night-sky"></div>
+    <label>Hva skal gruppa kalle deg?<input id="j-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" required></label>
+    <div><span class="lab">Velg rakettfarge</span><div role="radiogroup" aria-label="Farge på raketten" class="cols" id="j-cols" style="margin-top:10px"></div></div>
+    <button class="go">Start reisen</button>
+    <div class="s-list"><button type="button" data-act="logout">Logg ut</button><button type="button" data-act="deleteAccount">Slett konto</button></div>
   </form>
-  <h2 id="lead">Rakettene står klare</h2>
-  <p id="next" class="soft"></p>
+  <div id="dashboard" hidden>
+  <div class="screen-head"><h1>GymPack</h1><button id="cog" data-act="settings" aria-label="Innstillinger"></button></div>
+  <div class="home-grid"><div>
+  <button class="night-sky" data-act="race" id="mission" aria-label="Vis kappløpet" aria-describedby="score goal next">
+    <span class="mission-label">Din rakett</span>
+    <span class="total"><strong id="score"></strong> <span id="goal"></span></span>
+    <span class="gauge"><i id="distance"></i></span>
+    <span id="next"></span><span id="craft" aria-hidden="true"></span>
+  </button>
   <div id="tdy" hidden></div>
+  <button id="daily" data-act="helse" hidden></button>
+  <div id="summary" hidden></div>
   <div id="gask" hidden></div>
-  <div class="sec" id="qbox" style="margin-top:20px" hidden><h3>Logg med ett trykk</h3><div class="quick" id="qk"></div></div>
-  <div class="rules" id="week" style="margin-top:20px" hidden></div>
-  <div class="sec" id="news" hidden></div>
-  <h3 class="sec" id="bh" hidden>Stillingen</h3>
-  <ol id="board"></ol>
-  <div class="sec" id="weekbox" hidden><h3>Økter per uke</h3><div id="weeks"></div></div>
-  <div class="sec rules"><h3>Samme regler for alle</h3><ul id="rules"></ul><button class="alt" data-act="settings">Endre regler eller profil</button></div>
+  </div>
+  <div>
+    <div class="screen-head" id="bh"><h2>Stillingen</h2><button data-act="stats">Se utvikling</button></div>
+    <ol id="board"></ol>
+    <div class="links"><button data-act="share">Del stillingen</button><button data-act="rules">Slik får du poeng</button></div>
+    <div class="sec" id="news" hidden></div>
+  </div></div></div>
 </div></section>
 
 <style>
+#qbox{margin-top:20px}
+#qbox h3{font-size:1.0625rem}
+#qk{margin:8px 0 0;padding:4px;gap:10px;overscroll-behavior-x:contain}
+#qk button{display:flex;align-items:center;gap:10px;min-height:68px;padding:10px 14px;background:var(--surface,var(--field));border-radius:16px;text-align:left;line-height:1.3}
+#qk button:disabled{opacity:.55}
+#qstatus:not(:empty){display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;overflow-wrap:anywhere}
+#qstatus button{color:var(--btn);font-weight:650;min-height:44px;flex:none}
+#qk .ic{color:var(--btn)}
+#qk span{display:grid;max-width:12em;overflow-wrap:anywhere}
+#qk small{font-size:.875rem;font-weight:400;color:var(--soft)}
+#v-okter .log-head{margin-top:24px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:3px 16px 6px;scrollbar-width:none;overscroll-behavior-x:contain}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:44px;border-radius:12px;padding:0 15px;font-weight:600;border:1.5px solid var(--line)}
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
@@ -242,14 +276,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .hj{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}[aria-pressed=true]>.hj{fill:currentColor;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4)}}
 #news ul{list-style:none;margin:8px 0 0;padding:0}#news li{display:flex;gap:10px;align-items:center;border-top:1.5px solid var(--line);padding:8px 0}#news li:first-child{border-top:0}
 .nw{flex:1;display:flex;gap:11px;align-items:center;text-align:left;min-height:48px;padding:0}.nw>span:last-child{display:grid;line-height:1.3}#news .foot{margin:0}
-.pv{display:flex;align-items:center;gap:16px}.pv>div:first-child{flex:none;width:52px}.pv svg{display:block;width:52px;overflow:visible}
 .why{margin-top:10px;font-size:14px;font-weight:600;color:var(--warn)}
 .ga{background:var(--field);border-radius:16px;padding:16px;margin-top:16px;display:grid;gap:12px}.ga .two{gap:8px}.gr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.gr button{flex:none}
 .empty{background:var(--field);border-radius:16px;padding:26px 20px;margin-top:18px;display:grid;gap:12px;justify-items:start}
 </style>
 <section class="view" id="v-okter"><div class="in">
-  <h2>Økter</h2>
+  <div class="screen-head"><h2>Økter</h2><button class="add" data-act="new" aria-label="Legg til økt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Legg til økt</span></button></div>
+  <div id="qbox" hidden><h3>Hurtiglogg</h3><div class="quick" id="qk" role="group" aria-label="Logg økt med ett trykk"></div><div id="qstatus" role="status"></div></div>
   <div id="gauto" hidden></div>
+  <h3 class="log-head">Treningslogg</h3>
   <div class="chips" id="who" aria-label="Vis økter fra"></div>
   <div id="feed"></div>
 </div></section>
@@ -274,38 +309,70 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 <section class="view" id="v-middag"><div class="in">
   <h2>Middag</h2>
   <form id="dform">
-    <label class="shot" id="d-shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg>Ta bilde av middagen<input type="file" id="d-pic" accept="image/*"></label>
+    <label class="shot" id="d-shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg>Del middag<input type="file" id="d-pic" accept="image/*"></label>
     <div id="d-ready" hidden><img id="d-prev" alt="Bildet du skal dele">
       <div id="d-when" role="radiogroup" aria-label="Når spiste du" style="margin:12px 0"><label><input type="radio" name="d-w" id="d-w0" checked>I dag</label><label><input type="radio" name="d-w" id="d-w1">I går</label></div>
       <label style="display:block;font-weight:600;margin-bottom:12px">Overskrift<input id="d-title" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="For eksempel taco (valgfritt)"></label>
       <div class="two"><button class="go" id="d-go">Del middagen</button><button type="button" class="alt" data-act="dcancel">Avbryt</button></div></div>
   </form>
+  <details id="meal-week"><summary id="meal-count"></summary><div id="dweek"></div></details>
   <div id="dfeed" style="margin-top:18px"></div>
-  <div class="sec" id="dweek" hidden></div>
+
 </div></section>
 
 <style>
-#mform{background:var(--field);border-radius:16px;padding:16px;margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#mform label{font-weight:600;font-size:15px}
-#mform .chk{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+#v-kropp .health-head,#hcard .health-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.health-head h2,.health-head h3{flex:1}
+.health-head button{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--btn);gap:6px;font-weight:600}
+.health-head .ic{width:22px;height:22px}
+#hcard{margin-top:16px;background:var(--surface);align-content:start;gap:10px}
+#hcard .health-head{color:var(--btn)}
+#hcard .seg{background:var(--field);padding:3px;border-radius:12px}
+#hcard .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0002}
+#hcard .gx .on,#hcard .gd button[aria-pressed=true]{background:color-mix(in srgb,var(--btn) 10%,transparent)}
+#hcard .gd{gap:1px}#hcard .gd button{gap:1px;padding-inline:1px}
+#hcard .gd i{min-width:0}
+#hcard .gn b{text-align:center;font-size:15px}
+#hcard .gl em,#plot text{font-family:system-ui,sans-serif}
+.hday summary,.metrics button{display:flex;align-items:center;min-height:52px;gap:10px;cursor:pointer;list-style:none;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.hday summary::-webkit-details-marker{display:none}
+.hday summary::after,.metrics button::after{content:"";width:7px;height:7px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);margin-right:3px}
+.hday[open] summary::after{transform:rotate(45deg)}
+.hday:not(:first-child),.metrics button+button{border-top:1px solid var(--line)}
+.hday i{width:10px;height:10px;border-radius:50%}
+.hday b,.metrics b{flex:1;overflow-wrap:anywhere;font-weight:550}
+.hday strong{color:var(--btn)}.hday dl{margin:0 0 12px;display:grid;grid-template-columns:auto auto;gap:6px;font-size:14px}
+.hday dt{color:var(--soft)}.hday dd{margin:0;text-align:right}
+#mets h3{margin:24px 0 10px;font-size:21px}
+.metrics{background:var(--surface);padding:0 16px;border-radius:16px;margin-bottom:8px}
+.metrics button{width:100%;padding:8px 0;text-align:left}
+.metrics button>span{color:var(--soft);font-size:14px}
+.metrics .ic{width:20px;height:20px;color:var(--btn)}
+.metrics:first-of-type .ic{color:var(--flame)}
+.metrics em,#tests em{background:var(--field);color:var(--btn);border-radius:10px;font-size:13px;font-weight:650;padding:2px 6px;font-style:normal}
+#mform .chk{display:flex;gap:10px;align-items:center;min-height:44px}
+#mform .chk input{accent-color:var(--btn)}
+#md .df{padding-bottom:calc(20px + var(--sb))}
+#mtable,#tests{overflow-x:auto}
+#mtable table,#tests table{margin-top:4px;font-size:14px}
+#mtable th,#mtable td,#tests th,#tests td{white-space:nowrap}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
 #mform .go{grid-column:1/-1}
 #plot{position:relative;margin-top:22px}
 #plot svg{display:block;width:100%;height:260px;overflow:visible;touch-action:pan-y}
-#plot text{font:13px "Instrument Sans",sans-serif;fill:var(--soft)}#plot .nm{fill:var(--ink);font-weight:650}
+#plot text{font:13px system-ui,sans-serif;fill:var(--soft)}#plot .nm{fill:var(--ink);font-weight:650}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:9px;padding:6px 10px;font-size:14px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
 table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
 th{text-align:right;font-weight:500;font-size:14px;color:var(--soft);padding:6px 0}td{text-align:right;padding:10px 0;border-top:1.5px solid var(--line)}
 th+th,td+td{padding-left:10px}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}
 td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
-#tests table{margin:0}#tests th,#tests td{border-color:var(--line)}#tests td button{font-weight:650;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}#tests td{padding:2px 0 2px 6px}#tests td:first-child,#tests th:first-child{padding-left:0}#tests td button{padding:0}#tests em{font-style:normal;font-weight:700;font-size:13px;background:var(--flame);color:#0c2340;border-radius:6px;padding:1px 6px;margin-left:5px}
 #hcard>*{width:100%}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}.seg button{min-height:44px;border-radius:10px;font-weight:650;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 .seg button{font-size:15px;padding:0 4px}
 .gn{display:flex;align-items:center;justify-content:space-between;margin:-4px 0}.gn button{width:44px;height:44px;font-size:28px;line-height:1;border-radius:12px}.gn button:disabled{opacity:.25}
 .gc{position:relative;margin-top:8px}.gl{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}.gl em{position:absolute;left:0;bottom:1px;font:13px/1 "Instrument Sans",sans-serif;color:var(--soft)}
 .gd,.gx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-left:46px}.gd{position:absolute;inset:0;border-bottom:1.5px solid var(--soft)}.gd button{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;padding:0 2px;border-radius:8px 8px 0 0}.gd button[aria-pressed=true]{background:var(--bg)}.gd i{flex:1;max-width:14px;border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.3,.7,.2,1)}
 .gx{margin-top:-12px}.gx button{min-height:44px;font-size:13px;line-height:1.25;color:var(--soft);border-radius:0 0 8px 8px;padding:0}.gx b{display:block;color:var(--ink);font-weight:600}.gx .on{background:var(--bg);color:var(--ink)}
-#hcard h4{margin:2px 0 -8px;font-size:17px;font-weight:700}.ht{overflow-x:auto}.ht table{margin:0;font-size:14px}.ht.fx table{table-layout:fixed}.ht.fx tr>:first-child{width:62px;white-space:normal}.ht.fx th,.ht.fx td{min-width:0;padding-left:4px}.ht.fx thead th{overflow:hidden;text-overflow:ellipsis}.ht th,.ht td{white-space:nowrap;padding:8px 0 8px 8px;border-color:var(--line)}.ht tr>:first-child{padding-left:0;text-align:left;font-weight:500;color:var(--soft);font-size:14px;border-top:1.5px solid var(--line)}.ht thead tr>:first-child{border-top:0}.ht thead th{font-weight:650;font-size:14px;color:var(--ink)}.ht thead i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}.ht td{font-weight:500!important;min-width:74px}.ht small{display:block;font-size:13px;color:var(--soft);font-weight:500}.ht .big td{font:800 21px/1.2 Anybody,sans-serif!important}.ht .big small{font:500 13px/1.4 "Instrument Sans",sans-serif}.ht .mid td{font-weight:750!important}.ht .sum>*{border-top-width:3px!important}
+#hcard h4{margin:2px 0 -8px;font-size:17px;font-weight:700}
 .opt{display:flex;gap:12px;align-items:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}.opt input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0}.opt:has(:checked){border-color:var(--ink);background:var(--field)}.df .opt{font-weight:500}
 .kb{border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}.kb>button,.kb .two{justify-self:start}.kb ol{margin:0;padding-left:22px;display:grid;gap:9px}.kb summary{font-weight:650;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}.kb summary::-webkit-details-marker{display:none}.kb summary::after{content:'';width:9px;height:9px;margin-right:6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}.kb details[open] summary::after{transform:rotate(-135deg)}.kb code{font:600 14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--field);border-radius:6px;padding:2px 6px}.kb a{color:inherit;font-weight:650;text-underline-offset:3px}
 .cpy{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--field);border-radius:12px;padding:8px 8px 8px 14px}.cpy span{overflow-wrap:anywhere;font-size:14px}.cpy button{flex:none;background:var(--bg)}
@@ -314,19 +381,12 @@ td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin
 #mine span{flex:1}#mine button{min-height:44px;padding:0 10px;color:var(--soft);font-weight:600}
 </style>
 <section class="view" id="v-kropp"><div class="in">
-  <h2>Kropp og form</h2>
-  <div class="rules" id="hcard" style="margin-top:16px" hidden></div>
-  <div class="rules" id="tests" style="margin-top:16px" hidden></div>
-  <div class="chips" id="mets" aria-label="Velg måling"></div>
-  <form id="mform">
-    <label><span id="mlab">Vekt (kg)</span><input id="m-val" inputmode="decimal" autocomplete="off" required></label>
-    <label>Dato<input id="m-day" type="date" required></label>
-    <label class="chk"><input id="m-priv" type="checkbox">Bare jeg skal se denne målingen</label>
-    <button class="go" id="m-go">Lagre måling</button>
-  </form>
-  <div id="plot"><svg id="chart" role="img" aria-label="Utvikling over tid"></svg><div id="tip" hidden></div></div>
-  <div id="mtable"></div>
-  <div class="sec" id="mbox" hidden><h3>Dine målinger</h3><ul id="mine"></ul></div>
+  <div class="health-head"><h2>Kropp</h2>
+    <button data-act="helse" aria-label="Helseinnstillinger"><svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h4m4 0h10"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/></svg></button>
+    <button id="m-add" data-act="madd"><svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Ny måling</button>
+  </div>
+  <div class="rules" id="hcard" hidden></div>
+  <div id="mets"></div><details class="sec" id="tests"><summary>Gruppas månedsrekorder</summary><div id="monthly"></div></details>
 </div></section>
 
 <style>
@@ -353,6 +413,7 @@ td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin
 #ref button{min-height:44px;font-weight:600}
 </style>
 <section class="view" id="v-chat">
+  <h2 class="chat-title">Chat</h2>
   <div id="msgs"><div class="in" id="ml"></div></div>
   <form id="say"><div id="ref" hidden><span></span><button type="button" data-act="unref">Fjern</button></div>
   <div><textarea id="c-text" rows="1" enterkeyhint="send" maxlength="2000" placeholder="Skriv til gruppa" aria-label="Melding"></textarea><button class="go">Send</button></div></form>
@@ -361,28 +422,22 @@ td i,.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin
 </div>
 
 <style>
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-top:1.5px solid var(--line);background:var(--bg);padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,calc(var(--sb) - 6px)) max(6px,env(safe-area-inset-left,0px))}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-top:1.5px solid var(--line);background:var(--bg);padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,calc(var(--sb) - 6px)) max(6px,env(safe-area-inset-left,0px))}
 nav button{min-height:52px;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;align-content:center;gap:2px;position:relative;border-radius:12px}
 nav button[aria-current=page]{color:var(--ink)}nav button[data-tab]::before{content:'';position:absolute;top:0;left:50%;width:26px;height:4px;margin-left:-13px;border-radius:2px;background:var(--flame);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}nav button[aria-current=page]::before{transform:none}nav button[aria-current=page] svg{stroke-width:2.6}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav .add{background:var(--flame);color:#0c2340;justify-self:center;width:min(56px,100%);height:52px;border-radius:16px}
-nav .add svg{stroke-width:2.8}nav .add span{display:none}
 nav .dot{position:absolute;top:4px;left:calc(50% + 6px);background:var(--flame);color:#0c2340;border-radius:9px;min-width:18px;padding:0 5px;font-size:13px;line-height:18px;font-weight:700}
 @media(min-width:900px){
-#app{grid-template:auto minmax(0,1fr)/minmax(400px,46%) minmax(0,1fr)}#pane{display:contents}#zoom{bottom:14px}
-#app #scene,#app:not([data-tab=rakett]) #scene{display:block;grid-row:1/3;height:auto}
-nav{grid-row:1;grid-column:2;border-top:0;border-bottom:1.5px solid var(--line);grid-template-columns:repeat(5,auto) 1fr;gap:4px;padding:10px 20px}
-nav button{display:flex;align-items:center;gap:8px;padding:0 13px;min-height:46px;font-size:15px}
-nav .add{order:9;justify-self:end;width:auto;height:46px;padding:0 18px;font-size:15px}nav .add span{display:inline}
-nav .dot{position:static}nav button[data-tab]::before{top:auto;bottom:0}
-main{grid-row:2;grid-column:2;overflow:hidden}.view{padding:28px 28px 40px}#msgs,#say{padding-inline:28px}.chips{margin-inline:-28px;padding-inline:28px}
+#app{grid-template-rows:auto minmax(0,1fr)}
+nav{grid-row:1;border:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,minmax(0,175px));justify-content:center;padding:10px}
+nav button{display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px}
+nav .dot{position:static}
+.view{padding:32px 32px 52px}
 }
-@media(min-width:900px){nav .add{white-space:nowrap}}@media(min-width:900px) and (max-width:1380px){nav button:not(.add) svg,nav .add span{display:none}nav button{padding:0 9px}nav .add{padding:0 14px}}
 </style>
 <nav aria-label="Hovedmeny">
   <button data-tab="rakett"><svg viewBox="0 0 24 24"><path d="M12 2c4 3.5 4.6 9 3.6 14H8.400c-1-5-.4-10.500 3.600-14zM8.200 11 5 15v4l3.600-2M15.800 11l3.200 4v4l-3.600-2M12 19v3"/><circle cx="12" cy="9.500" r="1.600"/></svg><span>Raketten</span></button>
   <button data-tab="okter"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Økter</span></button>
-  <button class="add" data-act="new" aria-label="Legg til økt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Legg til økt</span></button>
   <button data-tab="middag"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-6 8.500H9A9 9 0 0 1 3 12zM8 8.500c-1.500-1.500 1-2.500 0-4.500M12.500 8.500c-1.500-1.500 1-2.500 0-4.500M17 8.500c-1.500-1.500 1-2.500 0-4.500"/></svg><span>Middag</span><b class="dot" id="mdot" hidden>1</b></button>
   <button data-tab="kropp"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9M15 5h5v5"/></svg><span>Kropp</span></button>
   <button data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.500 4v-4H4z"/></svg><span>Chat</span><b class="dot" id="unread" hidden></b></button>
@@ -444,28 +499,87 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
 </form></dialog>
 <datalist id="lifts"><option>Benkpress<option>Knebøy<option>Markløft<option>Militærpress<option>Pull-ups<option>Nedtrekk<option>Roing<option>Beinpress<option>Utfall<option>Hip thrust<option>Bicepscurl<option>Triceps pushdown<option>Dips<option>Push-ups<option>Planke</datalist>
 
-<dialog id="sd" aria-labelledby="s-h"><form id="sf">
+<dialog id="sd" aria-labelledby="s-h">
   <div class="dh"><h2 id="s-h">Innstillinger</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <div class="df">
-    <div id="s-me"><label>Navnet ditt<input id="s-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><div class="pv" style="margin-top:14px"><div id="s-pv"></div><div class="cols" id="s-cols" role="radiogroup" aria-label="Farge på raketten"></div></div></div>
+    <div class="s-list">
+      <button id="s-profile" data-act="editS" data-id="profile"><span id="s-avatar" aria-hidden="true"></span><span><b id="s-who"></b><br><span class="small soft">Navn og rakettfarge</span></span></button>
+      <button data-act="helse">Helse og Garmin</button>
+    </div>
+    <div class="s-list">
+      <button data-act="editS" data-id="season">Sesong og regler</button>
+      <button data-act="invite" id="s-invite">Inviter og administrer</button>
+    </div>
+    <div class="s-list">
+      <button id="s-reminder" role="switch" aria-checked="false" data-act="reminder">Påminnelse kl. 20<span aria-hidden="true"></span></button>
+      <p class="soft">Varsle på denne enheten hvis trening eller middag mangler. Gjelder norsk tid i sesongen.</p>
+    </div>
+    <div class="s-list">
+      <details><summary>Personvern</summary>
+        <p>Gruppa ser navnet ditt, økter, bilder, meldinger, reaksjoner og delte målinger. Eieren kan invitere og fjerne medlemmer.</p>
+        <p>Private målinger er bare synlige for deg. Du velger selv om du vil dele søvn og skritt. Importerte Garmin-økter er synlige for gruppa.</p>
+        <p>Supabase lagrer kontoen og innholdet ditt. Nettleseren husker innloggingen til du logger ut. En kryptert kopi av de siste 100 egne øktene kan leses i opptil sju dager uten nett. Logg ut for å fjerne kopien. Du kan slette enkeltinnlegg eller hele kontoen din.</p>
+      </details>
+      <button data-act="logout">Logg ut</button>
+      <button data-act="deleteAccount">Slett konto</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <div class="dh"><h2 id="delete-title">Slett konto</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
+  <form class="df" id="delete-form">
+    <p>Kontoen, profilen, helsedataene, bildene og innleggene dine slettes permanent. Kopier andre har lagret kan fortsatt finnes.</p>
+    <p id="s-transfer">Eierskapet overføres til neste medlem hvis det finnes flere.</p>
+    <label>Bekreft passord<input type="password" id="s-password" required autocomplete="current-password"></label>
+    <label class="opt"><input type="checkbox" required id="s-confirm">Jeg forstår at slettingen ikke kan angres.</label>
+    <p role="status" id="s-delete-msg"></p>
+    <button class="go" disabled>Slett kontoen min</button>
+  </form>
+</dialog>
+<dialog id="s-editor" aria-labelledby="s-title"><form id="sf">
+  <div class="dh"><h2 id="s-title">Profil</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
+  <div class="df">
+    <fieldset id="s-me"><div id="s-pv" class="night-sky"></div>
+    <label>Hva skal gruppa kalle deg?<input id="s-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" required></label>
+    <div><span class="lab">Velg rakettfarge</span><div role="radiogroup" aria-label="Farge på raketten" class="cols" id="s-cols" style="margin-top:10px"></div></div></fieldset>
+    <fieldset id="s-rules">
     <div class="g2"><label>Første dag<input id="s-start" type="date" required></label><label>Siste dag<input id="s-end" type="date" required></label></div>
     <label>Poeng for å nå månen<input id="s-goal" type="number" min="10" max="500" required></label>
     <div class="g2"><label>Maks tellende per uke<input id="s-week" type="number" min="1" max="14" required></label><label>Økter for ukebonus<input id="s-need" type="number" min="1" max="14" required></label></div>
     <div class="g2"><label>Minste varighet (min)<input id="s-min" type="number" min="0" max="180" required></label><label>Maks tellende per dag<input id="s-max" type="number" min="1" max="5" required></label></div>
-    <div class="imp"><p class="small">Den som startet gruppa, inviterer med pluss-knappen på raketten.</p><button type="button" class="alt" data-act="logout">Logg ut</button></div>
+    <p class="small soft">Reglene gjelder hele gruppa og påvirker også poeng for tidligere økter. Endringer vises i chatten.</p>
+    </fieldset>
   </div>
-  <div class="bar"><p id="s-msg" role="status">Endrer du reglene, får gruppa beskjed i chatten.</p><button class="go">Lagre</button></div>
+  <div class="bar"><p id="s-msg" role="status"></p><button class="go">Lagre</button></div>
 </form></dialog>
 <dialog id="kd" aria-labelledby="k-h"><form id="kf">
   <div class="dh"><h2 id="k-h">Kommentarer</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <div class="df"><ul class="cm" id="k-list" style="margin:0"></ul></div>
   <div class="bar"><input id="k-text" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Skriv en kommentar" aria-label="Kommentar"><button class="go">Send</button></div>
 </form></dialog>
+<dialog id="md" aria-labelledby="m-title">
+  <div class="dh"><h2 id="m-title">Ny måling</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
+  <form id="mform" class="df" autocomplete="off">
+    <label>Måling<select id="m-type"></select></label>
+    <label><span id="mlab">Vekt (kg)</span><input id="m-val" inputmode="decimal" aria-describedby="m-hint" required></label>
+    <span class="small soft" id="m-hint"></span>
+    <label>Dato<input id="m-day" type="date" required></label>
+    <div><label class="chk"><input id="m-share" type="checkbox">Del med gruppa</label><p class="small soft" id="m-privacy" aria-live="polite"></p></div>
+    <button class="go" id="m-go">Lagre måling</button>
+  </form>
+  <div class="df" id="m-detail" hidden>
+    <button class="go" data-act="madd">Registrer måling</button>
+    <div id="plot"><svg id="chart" role="img" aria-label="Utvikling over tid"></svg><div id="tip" hidden></div></div>
+    <div id="mtable"></div>
+    <div id="mbox" hidden><h3>Dine målinger</h3><ul id="mine"></ul></div>
+  </div>
+</dialog>
 <dialog id="hd" aria-labelledby="h-h"><div class="dh"><h2 id="h-h">Søvn og skritt</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <div class="df">
     <div id="h-share" role="radiogroup" aria-label="Hvem kan se tallene dine" style="display:grid;gap:8px"><span class="lab">Hvem kan se tallene dine?</span>
       <label class="opt"><input type="radio" name="h-s" value="1">Alle i gruppa</label><label class="opt"><input type="radio" name="h-s" value="0">Bare meg</label></div>
     <p class="small soft" style="margin-top:-8px">Søvn og skritt gir ikke poeng. Du kan ombestemme deg når som helst.</p>
+    <form class="kb" id="hm"><h3>Skriv inn selv</h3><div class="g2"><label>Dag<input id="hm-d" type="date" required></label><label>Skritt<input id="hm-s" inputmode="numeric" autocomplete="off"></label></div><div class="g2"><label>Søvn, timer<input id="hm-t" inputmode="numeric" autocomplete="off"></label><label>Søvn, minutter<input id="hm-m" inputmode="numeric" autocomplete="off"></label></div><button class="alt">Lagre tallene</button></form>
     <div class="kb"><h3>Garmin-klokke</h3><p id="h-gs" class="small"></p>
       <form id="gf" style="display:grid;gap:12px"><ol class="small"><li>Åpne <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Personal API Key hos Garmin</a> og logg inn. Det er lettest på en PC.</li><li>Trykk <b>Create Key</b>, les og godta vilkårene, og velg ett år.</li><li>Kopier nøkkelen med en gang. Garmin viser den bare én gang.</li><li>Lim den inn her. Den er som et passord, så ikke send den til noen.</li></ol>
         <label>Nøkkel fra Garmin<input id="g-key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="small" id="g-msg" role="status" hidden></p><button class="go" id="g-go">Koble til Garmin</button></form>
@@ -482,7 +596,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
         <li><b>Show Result</b> med svaret, så ser du at det virker. Kjør snarveien, og gi den tilgang til Helse.</li>
         <li>Vil du slippe å huske det, lager du en automatisering hver kveld kl. 22. Telefonen må være låst opp for at Snarveier skal få lese Helse.</li></ol><p class="small" style="margin-top:10px">Ikke del snarveien med andre, for nøkkelen din ligger i den.</p></details>
       <div class="two" id="h-aon" hidden><a class="go" id="h-run" href="shortcuts://run-shortcut?name=GymPack" style="display:grid;place-items:center;text-decoration:none;color:var(--btnt)">Kjør snarveien nå</a><button type="button" class="alt" data-act="hoff" data-id="apple">Koble fra</button></div></div>
-    <form class="kb" id="hm"><h3>Skriv inn selv</h3><div class="g2"><label>Dag<input id="hm-d" type="date" required></label><label>Skritt<input id="hm-s" inputmode="numeric" autocomplete="off"></label></div><div class="g2"><label>Søvn, timer<input id="hm-t" inputmode="numeric" autocomplete="off"></label><label>Søvn, minutter<input id="hm-m" inputmode="numeric" autocomplete="off"></label></div><button class="alt">Lagre tallene</button></form>
+
     <button type="button" class="alt" id="h-del" data-act="hdel" style="justify-self:start;color:var(--warn)" hidden>Slett alle mine søvn- og skrittall</button>
   </div></dialog>
 <dialog id="vd" aria-labelledby="v-h"><div class="dh"><h2 id="v-h">Inviter til gruppa</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
@@ -491,8 +605,128 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
     <p class="small soft">Gruppekode: <b id="v-code"></b></p>
     <div><h3>I gruppa</h3><ul class="cm" id="v-list" style="margin:8px 0 0"></ul></div>
     <button class="alt" data-act="freshl">Lag ny lenke og stopp den gamle</button></div></dialog>
+<dialog id="stats" aria-labelledby="stats-title">
+  <div class="dh"><h2 id="stats-title">Utvikling</h2><button data-act="close">Ferdig</button></div>
+  <div class="sheet-body">
+    <p id="lead"></p>
+    <div id="weekbox">
+      <div class="screen-head"><h3>Økter per uke</h3><select id="stats-player" aria-label="Deltaker"></select></div>
+      <div id="weeks"></div>
+      <div id="season-total"></div>
+      <details><summary>Sammenlign alle</summary><div id="compare"></div></details>
+    </div>
+    <div class="rules" id="week"></div>
+  </div>
+</dialog>
+<dialog id="rulebook" aria-labelledby="rules-title">
+  <div class="dh"><h2 id="rules-title">Poengregler</h2><button data-act="close">Ferdig</button></div>
+  <div class="sheet-body"><ul id="rules"></ul><button class="alt" data-act="settings">Endre regler eller profil</button></div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
+<style>
+/* Felles visuell stil med iPhone-appen */
+.night-sky{
+  background:
+    radial-gradient(circle at 89% 18%,#edd39b 0 3px,transparent 4px),
+    radial-gradient(circle at 87% 25%,#f3ddaf 0 5px,transparent 6px),
+    radial-gradient(circle at 89% 21%,#fff3cc 0 21px,#ffebad40 22px,transparent 52px),
+    radial-gradient(circle at 19px 23px,#fffd 0 .75px,transparent 1px) 0 0/137px 81px,
+    radial-gradient(circle at 8px 12px,#fffa 0 .6px,transparent 1px) 0 0/71px 63px,
+    linear-gradient(120deg,#082639,#10555e 52%,#469f99);
+  isolation:isolate;position:relative;overflow:hidden;color:white;border-radius:24px
+}
+.night-sky::before,.night-sky::after{content:"";position:absolute;inset:auto 0 0;height:47%;z-index:-1;background:linear-gradient(115deg,#0c3445,#368888);clip-path:polygon(0 42%,14% 62%,30% 48%,41% 61%,56% 38%,65% 55%,82% 25%,87% 33%,100% 3%,100% 100%,0 100%)}
+.night-sky::after{height:34%;background:linear-gradient(120deg,#061d30,#0c414a);clip-path:polygon(0 60%,15% 43%,29% 65%,40% 49%,53% 73%,72% 25%,84% 48%,100% 12%,100% 100%,0 100%)}
+.view>.in>h2,.screen-head h1,#v-okter .screen-head h2{font-size:2rem;letter-spacing:-.04em}
+.screen-head,.links{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.screen-head{margin-bottom:18px}
+.screen-head button,.links button,#daily,#stats .dh button,#rulebook .dh button{color:var(--btn);font-weight:650;font-size:.925rem;min-height:44px}
+.screen-head .add{display:flex;align-items:center;gap:6px}
+.add svg{width:23px;height:23px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#cog,.initial{display:grid;place-items:center;width:38px;aspect-ratio:1;border-radius:50%;color:var(--ink);background:color-mix(in srgb,var(--person) 15%,var(--surface));border:2px solid var(--person);font-weight:700}
+#cog{width:44px}
+.home-grid{display:grid;gap:20px}
+#mission{display:grid;justify-items:start;align-content:center;gap:8px;text-align:left;width:100%;min-height:205px;padding:24px 40% 24px 21px}
+.mission-label{font-size:.775rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b3f5e6}
+.total{font-weight:650;font-size:1.05rem;line-height:1.2}
+.total strong{font-size:2.3rem;letter-spacing:-.04em}
+.gauge{height:6px;width:min(100%,154px);background:#ffffff38;border-radius:12px;margin:4px 0}
+.gauge i{display:block;height:100%;background:#75f5d1;border-radius:inherit;transition:width .5s}
+#next{margin:0;font-size:.95rem;line-height:1.3;text-shadow:0 1px 4px #062138}
+#craft{position:absolute;width:clamp(52px,16%,75px);left:73%;top:52%;transform:translate(-50%,-50%) rotate(22deg);filter:drop-shadow(0 6px 9px #061e3433)}
+#craft svg{width:100%;overflow:visible;display:block}
+#craft .fire{position:absolute;top:90%;width:35%;left:32.5%;transform-origin:top;animation:burn .35s infinite alternate}
+#tdy{margin-top:16px;gap:12px}
+#tdy button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:650;min-height:52px;border:0;padding:10px 6px}
+#tdy button:last-child{color:var(--btn);background:var(--field)}
+#tdy svg,.shot svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#daily{margin-top:12px;text-align:left;width:100%}
+#daily::after{content:'›';float:right}
+#summary{margin-top:16px}
+#summary button{background:var(--surface);width:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;text-align:left;border-radius:19px;padding:16px}
+#summary button>span:first-child{font-weight:700}
+#summary .slots{width:100%}
+#summary .slots i{border:0;height:9px;background:var(--field)}
+#summary .slots .filled{background:var(--btn)}
+.bonus{font-size:.925rem;font-weight:600;color:var(--btn)}
+#bh{margin:0}#bh h2{font-size:1.5rem}
+#board{margin:0}
+#board li{grid-template-columns:18px 38px minmax(0,1fr) auto;gap:9px;border-width:1px}
+#board li:first-child{border:0}
+#board .num{font-size:1.28rem;color:var(--btn)}
+#board .small{font-size:.82rem}
+#board .r{align-self:start}
+.links{margin-top:6px;flex-wrap:wrap}
+#race{width:min(100%,860px)}
+#race #scene{overflow:clip;height:min(75dvh,780px);container-type:size}
+#race .round{font-size:1.6rem}
+.sheet-body{padding:12px 20px calc(24px + var(--sb));display:grid;gap:20px}
+#stats .dh button,#rulebook .dh button{width:auto}
+#stats-player{max-width:46%;min-height:44px;padding:6px;color:var(--btn)}
+#weeks{display:flex;gap:5px;justify-content:space-around;align-items:end;border-bottom:1px solid var(--line);min-height:148px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 33px)}
+#weeks div{display:grid;gap:4px;justify-items:center;flex:1;max-width:46px;font-size:.8rem;font-variant-numeric:tabular-nums}
+#weeks i{width:90%;border-radius:5px 5px 0 0;background:var(--btn)}
+#season-total{font-size:.92rem;line-height:1.65;margin:14px 0;white-space:pre-line}
+#weekbox summary{color:var(--btn);cursor:pointer;font-weight:600;padding:10px 0}
+#weekbox,#week,#rules{background:var(--surface);border-radius:18px;padding:16px}
+#rules{list-style:none;gap:12px}
+#rules li+li{border-top:1px solid var(--line);padding-top:12px}
+#week .slots{gap:3px}
+#week .slots i{border:0;height:10px}
+#week .slots em{padding:0 4px}
+#week .wr{grid-template-columns:minmax(0,25%) 1fr}
+nav button[aria-current=page]{color:var(--btn);background:var(--field)}
+nav button[data-tab]::before{display:none}
+nav .dot{background:#cc392f;color:#fff}
+nav{background:var(--surface)}
+.shot{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:1.05rem;border-radius:14px}
+#meal-week{margin-top:16px;padding:0 12px;border-radius:16px;background:var(--surface)}
+#meal-count{cursor:pointer;color:var(--btn);font-weight:600;padding:12px 2px}
+#dweek{padding:6px 0 14px}
+#dfeed .act:first-child{border:0;padding-top:4px}
+#offline{text-align:center;background:var(--field);padding:6px;font-weight:600;font-size:.9rem}
+#pane:has(#offline:not([hidden])){display:flex;flex-direction:column}
+#pane:has(#offline:not([hidden])) main{min-height:0}
+.chat-title{text-align:center;padding:12px 0;font-size:1.15rem;border-bottom:1px solid var(--line)}
+.ev,.bub{background:var(--surface)}
+.ev{padding:12px 15px;border-radius:16px;overflow-wrap:anywhere}
+#say textarea{border:0;border-radius:22px;background:var(--surface);padding:12px 16px}
+#say button.go{border-radius:26px;min-width:48px;padding:0 15px}
+@media(min-width:900px){
+  #v-rakett>.in{max-width:1060px}
+  .home-grid{grid-template-columns:1.1fr 1fr;gap:clamp(32px,5vw,76px)}
+  #mission{min-height:266px;padding-left:30px}
+  .total strong{font-size:3.3rem}
+  #craft{width:84px}
+}
+@media(max-width:480px){
+  nav button{font-size:.72rem}
+  .add span{display:none}
+  .screen-head .add{width:44px;justify-content:center}
+  #board li{gap:7px}
+}
+</style>
 <script src="config.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
 <script type="module">
 import { DEF, FREE, FREEP, TEST, p2, iso, dt, okDay, monday, score } from './scoring.js';
@@ -578,6 +812,7 @@ function lift(r,left,b0,b1,gain,party){
 const moon=document.createElement('div');moon.className='thing moon';moon._f=1;moon.style.cssText='right:7%;transition:bottom 1.3s,width 1.3s';moon.innerHTML='<svg viewBox="0 0 200 200" style="display:block;width:100%"><defs><clipPath id="mc"><circle cx="100" cy="100" r="98"/></clipPath></defs><g clip-path="url(#mc)"><path d="M0 0h200v200H0z" fill="#f4eed6"/><path d="M130-10c60 60 50 170-30 220h110V-10z" fill="#cdc6ab"/><g fill="#ddd5b9"><circle cx="66" cy="66" r="21"/><circle cx="52" cy="128" r="14"/><circle cx="104" cy="106" r="17"/><circle cx="110" cy="40" r="10"/><circle cx="92" cy="164" r="18"/></g><g fill="#b8b094"><circle cx="150" cy="80" r="14"/><circle cx="158" cy="136" r="11"/></g></g></svg>';WD.append(moon);
 const marks=MARK.map(([f],i)=>{const e=document.createElement('div');e.className='mark'+(f>=.38?' hi':'');e._f=f;e._i=i;e.innerHTML='<span></span>';WD.append(e);return e});
 function scene(){
+  if(!$('race').open)return;
   const H=S.clientHeight;if(!H)return;light();S.style.setProperty('--W',S.clientWidth+'px');
   const G=104,goal=cfg.goal,own=!!window.BRapp?.owner,V=P.length>6?[...P].sort((a,b)=>(b.id===me)-(a.id===me)||(T[b.id]?.n||0)-(T[a.id]?.n||0)).slice(0,6).sort((a,b)=>(a.joined||0)-(b.joined||0)):P,many=V.length>3,N=V.length+(own?1:0),rh=(full?60:94)*(many?.75:1),head=$('top').offsetHeight+4,R=full?head+44:270+head-88;
   const at=id=>Math.min(goal,T[id]?.n||0),c=V.map(p=>at(p.id)),lo=c.length?Math.min(...c):0,hi=c.length?Math.max(...c):0;
@@ -615,37 +850,69 @@ function vRakett(){
   $('left').textContent=b>0?`${b} ${b===1?'dag':'dager'} til start`:n>0?`${n} ${n===1?'dag':'dager'} til ${long(cfg.end)}`:n===0?'Siste dag i dag':'Sesongen er ferdig';
   const r=[...P].sort((a,b)=>T[b.id].n-T[a.id].n||T[b.id].sec-T[a.id].sec||(a.joined||0)-(b.joined||0)),top=r[0]&&T[r[0].id].n,lead=r.filter(p=>T[p.id].n===top);
   $('lead').textContent=!top?'Rakettene står klare':lead.length>1?`${list(lead.map(p=>p.name))} ligger likt`:r.length>1?`${r[0].name} leder med ${top-T[r[1].id].n} poeng`:`${r[0].name} er i lufta`;
-  const m=my(),mn=m?T[me].n:0,nx=MARK.find(k=>Math.ceil(k[0]*cfg.goal)>mn);
-  $('next').textContent=!m?'':nx?`Du trenger ${Math.ceil(nx[0]*cfg.goal)-mn} poeng til for å nå ${nx[2]==='Over tretoppene'?'over tretoppene':nx[2][0]==='N'||nx[2][0]==='M'||nx[2][0]==='O'||nx[2][0]==='R'?nx[2].replace(/^./,c=>c.toLowerCase()).replace('rutefly','høyden til rutefly'):nx[2]}.${(l=>l?` Raketten får ${l[1]} ved ${Math.ceil(l[0]*cfg.goal)} poeng.`:'')(LV[lvl(mn)])}`:'Du har nådd månen.';
-  const wk=monday(t);
-  put($('board'),r.map(p=>{const x=T[p.id];return `<li><span class="num soft" style="font-size:20px">${r.findIndex(q=>T[q.id].n===x.n)+1}</span>${ship(col(p).b,p.name[0].toUpperCase(),0,lvl(x.n))}<div><b>${h(p.name)}</b><div class="small soft">${okt(x.ses)}${x.sec?', '+dur(Math.round(x.sec/60)*60):''}, ${altT(alt(x.n))} opp${row(p)>1?`, ${row(p)} uker på rad`:''}</div><div class="pg" title="${Math.min(100,Math.round(x.n/cfg.goal*100))} % av veien til månen"><i style="width:${Math.min(100,x.n/cfg.goal*100)}%;background:${col(p).l}"></i></div></div><div class="r"><span class="num">${x.n}</span><div class="small soft">poeng</div></div></li>`}).join('')+(window.BRapp?.owner?'<li style="grid-template-columns:minmax(0,1fr)"><button class="alt" data-act="invite">+ Inviter flere til gruppa</button></li>':''));
-  $('weekbox').hidden=!P.length;
-  let s0=monday(cfg.start);const past=Math.floor(days(s0,wk)/7);if(past>9)s0=plus(s0,(past-9)*7);
-  const ws=Array.from({length:10},(_,i)=>plus(s0,i*7)),mx=Math.max(4,...P.flatMap(p=>ws.map(w=>T[p.id].wk[w]||0)));
-  put($('weeks'),r.map(p=>`<div class="wk"><b>${h(p.name)}</b>${ws.map(w=>{const v=T[p.id].wk[w]||0;return `<div title="${h(p.name)}, uke ${weekNo(w)}: ${okt(v)}">${v||''}<i style="height:${v?v/mx*28:0}px;background:${col(p).l}"></i></div>`}).join('')}</div>`).join('')+`<div class="wk ax"><b class="soft" style="font-weight:500">Uke</b>${ws.map(w=>`<div>${weekNo(w)}</div>`).join('')}</div>`);
-vDag();$('bh').hidden=!P.length;
+  const m=my();
+  $('dashboard').hidden=!m&&!ro;
+  const pilot=m||r[0];
+  if(pilot){
+    const pts=T[pilot.id].n;
+    const target=MARK.find(k=>Math.ceil(k[0]*cfg.goal)>pts);
+    const label=target?.[2].replace('Over tretoppene','tretoppene').replace('Rutefly','flyhøyde');
+    $('mission').querySelector('.mission-label').textContent=m?'Din rakett':pilot.name;
+    $('score').textContent=pts;
+    $('goal').textContent='av '+cfg.goal;
+    $('distance').style.width=Math.min(100,pts/cfg.goal*100)+'%';
+    $('next').textContent=target?(Math.ceil(target[0]*cfg.goal)-pts)+' poeng til '+label:'Månen er nådd!';
+    put($('craft'),fire+ship(col(pilot).b,pilot.name[0].toUpperCase(),false,lvl(pts)));
+    $('cog').textContent=m?m.name[0].toUpperCase():'⚙';
+    $('cog').style.setProperty('--person',col(pilot).b);
+  }
+  put($('board'),r.map(p=>{const x=T[p.id];return `<li><span class="num soft" style="font-size:20px">${r.findIndex(q=>T[q.id].n===x.n)+1}</span><span class="initial" style="--person:${col(p).b}">${h(p.name[0].toUpperCase())}</span><div><b>${h(p.name)}</b><div class="small soft">${okt(x.ses)}${x.sec?', '+dur(Math.round(x.sec/60)*60):''}, ${altT(alt(x.n))} opp${row(p)>1?`, ${row(p)} uker på rad`:''}</div><div class="pg" title="${Math.min(100,Math.round(x.n/cfg.goal*100))} % av veien til månen"><i style="width:${Math.min(100,x.n/cfg.goal*100)}%;background:${col(p).l}"></i></div></div><div class="r"><span class="num">${x.n}</span><div class="small soft">poeng</div></div></li>`}).join('')+(window.BRapp?.owner?'<li style="grid-template-columns:minmax(0,1fr)"><button class="alt" data-act="invite">+ Inviter flere til gruppa</button></li>':''));
+  if($('stats').open)renderStats();
+  vDag();$('bh').hidden=!P.length;
   put($('rules'),[`Sesongen går fra ${long(cfg.start)} til ${long(cfg.end)}.`,`Én økt på minst ${cfg.minMin} minutter gir 1 poeng. Type, fart og kilo spiller ingen rolle.`,`Inntil ${cfg.maxWeek} økter teller per uke, og ${cfg.maxDay} per dag.`,`${cfg.need} økter eller mer på en uke gir 1 bonuspoeng.`,`Formtest hver måned: 1 poeng for hver ny personlig rekord i 5 km, push-ups og knebøy på 1 minutt.`,`${FREE} friuker hver. En friuke gir ${FREEP} poeng uten trening.`,`${cfg.goal} poeng tar deg til månen.`].map(x=>`<li>${x}</li>`).join(''));
   vUke();vNytt();
 }
 /* Søvn og skritt */
+const healthDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const hrs=s=>`${s<3600?'':Math.floor(s/3600)+' t '}${Math.floor(s%3600/60)} min`,clock=t=>{const d=new Date(t);return `${iso(d)===iso(new Date())?'i dag':when(iso(d)).toLowerCase()} kl. ${hm(d).replace(':','.')}`};
 const SCO=n=>n>=90?'Utmerket':n>=80?'Bra':n>=60?'Middels':'Dårlig';
 let hoff=0,hday=null;
 function vHelse(){
   $('hcard').hidden=!my()||ro;if(!my())return;
-  const t=iso(new Date()),end=plus(t,-hoff*7),ds=Array.from({length:7},(_,i)=>plus(end,i-6)),st=hv==='skritt',f=st?'steps':'score',conn=hst?.garmin||hst?.apple,L7=['søn','man','tir','ons','tor','fre','lør'],
-    who=P.filter(p=>(HS[p.id]||[]).some(x=>x.steps||x.sleep)),at=(p,d)=>(HS[p.id]||[]).find(x=>x.day===d)||{},avg=l=>{l=l.filter(Boolean);return l.length?l.reduce((x,y)=>x+y,0)/l.length:0},
-    any=d=>who.some(p=>at(p,d)[f]||!st&&at(p,d).sleep),sel=ds.includes(hday)?hday:ds.findLast(any)||ds[6],first=who.flatMap(p=>HS[p.id].map(x=>x.day)).sort()[0],
-    top=Math.max(0,...who.flatMap(p=>ds.map(d=>at(p,d)[f]||0))),step=st?top>24000?1e4:top>9000?5e3:2500:f==='score'?25:7200,max=f==='score'?100:Math.max(step*2,Math.ceil(top/step)*step),
-    lines=Array.from({length:Math.floor(max/step)},(_,i)=>(i+1)*step),lab=v=>st?nf(v):f==='score'?v:v/3600+' t',H=136;
-  const chart=()=>`<div class="gc" style="height:${H}px">${lines.map(v=>`<span class="gl" style="bottom:${v/max*100}%"><em>${lab(v)}</em></span>`).join('')}<div class="gd">${ds.map(d=>`<button data-act="hday" data-id="${d}" aria-pressed="${d===sel}" aria-label="${dt(d).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})}: ${who.map(p=>`${h(p.name)} ${at(p,d)[f]?st?nf(at(p,d).steps)+' skritt':f==='score'?'score '+at(p,d).score:hrs(at(p,d).sleep):'ingen tall'}`).join(', ')}">${who.map(p=>{const n=at(p,d)[f];return `<i class="${n?'':'no'}" style="height:${n?Math.max(2,n/max*100):0}%;background:${col(p).l}"></i>`}).join('')}</button>`).join('')}</div></div><div class="gx">${ds.map(d=>`<button data-act="hday" data-id="${d}" tabindex="-1" aria-hidden="true" class="${d===sel?'on':''}">${L7[dt(d).getDay()]}<b>${dt(d).getDate()}.</b></button>`).join('')}</div>`;
-  const cell=(k,fn,c='')=>{const v=who.map(p=>fn(at(p,sel),p));return v.some(Boolean)?`<tr${c?` class="${c}"`:''}><th scope="row">${k}</th>${v.map(x=>`<td>${x||'–'}</td>`).join('')}</tr>`:''},wk=(p,k)=>ds.filter(d=>k!=='steps'||d!==t).map(d=>at(p,d)[k]);
-  const rows=st?cell('Skritt',x=>x.steps&&nf(x.steps),'big')+cell('Av målet',x=>x.steps&&x.goal&&`${Math.round(x.steps/x.goal*100)} %<small>mål ${nf(x.goal)}</small>`)+cell('Distanse',x=>x.dist&&nf(x.dist/1e3,1)+' km')+cell('Snitt',(x,p)=>{const v=avg(wk(p,'steps'));return v&&nf(Math.round(v))},'sum')+cell('Beste dag',(x,p)=>{const v=Math.max(0,...ds.map(d=>at(p,d).steps||0));return v&&nf(v)})+cell('Totalt',(x,p)=>{const v=ds.reduce((n,d)=>n+(at(p,d).steps||0),0);return v&&nf(v)})
-    :cell('Score',x=>x.score&&`${x.score}<small>${SCO(x.score)}</small>`,'big')+cell('Søvn',x=>x.sleep&&hrs(x.sleep),'')+cell('La seg',x=>x.bed)+cell('Sto opp',x=>x.up)+cell('Dyp',x=>x.deep&&hrs(x.deep))+cell('REM',x=>x.rem&&hrs(x.rem))+cell('Lett',x=>x.light&&hrs(x.light))+cell('Våken',x=>x.awake&&hrs(x.awake))+cell('Snitt score',(x,p)=>{const v=avg(wk(p,'score'));return v&&String(Math.round(v))},'sum')+cell('Snitt søvn',(x,p)=>{const v=avg(wk(p,'sleep'));return v&&hrs(v)});
-  const dn=dt(sel).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
-  put($('hcard'),`<h3>Søvn og skritt</h3>${who.length?`<div class="seg"><button data-act="hv" data-id="skritt" aria-pressed="${st}">Skritt</button><button data-act="hv" data-id="score" aria-pressed="${hv==='score'}">Søvnscore</button></div>
-    <div class="gn"><button data-act="hw" data-id="1" aria-label="Forrige sju dager"${first&&first<ds[0]?'':' disabled'}>‹</button><b>${dt(ds[0]).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} til ${dt(ds[6]).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})}</b><button data-act="hw" data-id="-1" aria-label="Neste sju dager"${hoff?'':' disabled'}>›</button></div>
-    ${chart()}<h4>${st?dn[0].toUpperCase()+dn.slice(1):'Natt til '+dn}</h4><div class="ht${who.length<4?" fx":""}"><table><thead><tr><th></th>${who.map(p=>`<th><i style="background:${col(p).l}"></i>${h(p.name)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><th scope="row">Ingen tall</th>${who.map(()=>'<td>–</td>').join('')}</tr>`}</tbody></table></div><p class="small soft">Trykk på en dag for å se tallene. Snitt gjelder de sju dagene${st?', uten i dag':''}. Gir ikke poeng.</p>`:`<p>${conn?'Ingen tall ennå. Synkroniser klokka i Garmin Connect, så kommer de.':'Koble til Garmin-klokka eller iPhone, så ser dere søvn og skritt her. Det gir ikke poeng.'}</p>`}${hst?.garmin_err?`<p class="small" style="color:var(--warn);font-weight:600">${h(hst.garmin_err)}</p>`:''}<div class="bt"><button class="${conn||who.some(p=>p.id===me)?'alt':'go'}" data-act="helse">${conn?'Innstillinger for søvn og skritt':'Koble til'}</button></div>`);
+  const t=healthDay(),end=plus(t,-hoff*7),ds=Array.from({length:7},(_,i)=>plus(end,i-6)),st=hv==='skritt',f=st?'steps':'sleep';
+  const who=P.filter(p=>HS[p.id]?.length),at=(p,d)=>HS[p.id].find(x=>x.day===d)||{};
+  const first=who.flatMap(p=>HS[p.id].map(x=>x.day)).sort()[0];
+  const sel=ds.includes(hday)?hday:ds.findLast(d=>who.some(p=>at(p,d)[f]!=null))||end;
+  const max=Math.max(0,...who.flatMap(p=>ds.map(d=>at(p,d)[f]||0)));
+  const label=(d,long=false)=>dt(d).toLocaleDateString('nb-NO',{day:'numeric',month:long?'long':'short'});
+  const value=x=>x[f]==null?'–':st?nf(x.steps):hrs(x.sleep);
+  const chart=`<div class="gc" style="height:132px"><span class="gl" style="bottom:100%"><em>${st?nf(max):max?hrs(max):'–'}</em></span>
+    <div class="gd">${ds.map(d=>`<button data-act="hday" data-id="${d}" aria-pressed="${d===sel}" aria-label="${label(d,true)}, ${who.map(p=>h(p.name)+' '+value(at(p,d))).join(', ')}">
+      ${who.map(p=>`<i style="height:${(at(p,d)[f]||0)/(max||1)*100}%;background:${col(p).l}"></i>`).join('')}</button>`).join('')}</div></div>
+    <div class="gx">${ds.map(d=>`<button data-act="hday" data-id="${d}" tabindex="-1" aria-hidden="true" class="${d===sel?'on':''}">${dt(d).toLocaleDateString('nb-NO',{weekday:'narrow'})}<b>${dt(d).getDate()}.</b></button>`).join('')}</div>`;
+  const breakdown=p=>{
+    const x=at(p,sel),week=ds.map(d=>at(p,d));
+    const values=k=>week.filter(row=>row[k]!=null&&(k!=='steps'||row.day!==t)).map(row=>row[k]);
+    const avg=(a,fmt)=>a.length?fmt(Math.round(a.reduce((n,v)=>n+v,0)/a.length)):null;
+    const steps=week.map(row=>row.steps).filter(v=>v!=null);
+    const info=st?[
+      ['Av målet',x.steps!=null&&x.goal>0?`${nf(Math.round(x.steps/x.goal*100))} % av ${nf(x.goal)}`:null],
+      ['Distanse',x.dist?nf(x.dist/1000,1)+' km':null],['Snitt uten i dag',avg(values('steps'),nf)],
+      ['Beste dag',steps.length?nf(Math.max(...steps)):null],['Totalt',steps.length?nf(steps.reduce((a,b)=>a+b,0)):null]
+    ]:[
+      ['Søvnscore',x.score?`${x.score} · ${SCO(x.score)}`:null],['La seg',x.bed],['Sto opp',x.up],
+      ['Dyp',x.deep&&hrs(x.deep)],['REM',x.rem&&hrs(x.rem)],['Lett',x.light&&hrs(x.light)],['Våken',x.awake&&hrs(x.awake)],
+      ['Snittscore',avg(values('score').filter(Boolean),nf)],['Snittsøvn',avg(values('sleep'),hrs)]
+    ];
+    const details=info.filter(([,v])=>v).map(([k,v])=>`<dt>${k}</dt><dd>${h(v)}</dd>`).join('');
+    return `<details class="hday"><summary><i style="background:${col(p).l}"></i><b>${h(p.name)}</b><strong>${value(x)}</strong></summary>${details?`<dl>${details}</dl>`:'<p class="small soft">Ingen flere tall denne uka.</p>'}</details>`;
+  };
+  put($('hcard'),`<div class="health-head"><h3>Søvn og skritt</h3><button data-act="helse" aria-label="Registrer søvn og skritt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button></div>
+    ${who.length?`<div class="seg"><button data-act="hv" data-id="skritt" aria-pressed="${st}">Skritt</button><button data-act="hv" data-id="sleep" aria-pressed="${!st}">Søvn</button></div>
+    <div class="gn"><button data-act="hw" data-id="1" aria-label="Forrige sju dager"${first<ds[0]?'':' disabled'}>‹</button><b>${label(ds[0])} – ${label(end)}</b><button data-act="hw" data-id="-1" aria-label="Neste sju dager"${hoff?'':' disabled'}>›</button></div>
+    ${chart}<h4>${st?'':'Natt til '}${label(sel,true)}</h4><div>${who.map(breakdown).join('')}</div><p class="small soft">${st?'Snittet utelater dagens skritt. Skritt':'Søvn'} gir ikke poeng.</p>`:
+    '<p class="small soft">Følg utviklingen din fra dag til dag. Du velger selv om gruppa får se tallene.</p><button class="alt" data-act="helse">Koble til Garmin eller iPhone</button>'}
+    ${hst?.garmin_err?`<button class="small" style="color:var(--warn)" data-act="helse">${h(hst.garmin_err)}</button>`:''}`);
 }
 function vHd(){
   const x=hst||{};$('h-gs').textContent=x.garmin?x.garmin_err||(x.garmin_at?`Koblet til. Sist hentet ${clock(x.garmin_at)}. Hentes av seg selv gjennom dagen.`:'Koblet til.'):'Henter søvn og skritt av seg selv gjennom dagen.';
@@ -661,7 +928,7 @@ function vGarmin(){
   put($('gauto'),!g?'<div class="gr"><p class="small soft">Har du Garmin-klokke? Da kan øktene komme inn av seg selv.</p><button class="alt" data-act="helse">Koble til</button></div>':a?`<div class="gr"><p class="small soft">${hst.garmin_err?h(hst.garmin_err):`Øktene fra Garmin kommer av seg selv.${hst.garmin_at?' Sist hentet '+clock(hst.garmin_at)+'.':''}`}</p><button class="alt" data-act="hsync">Hent nå</button></div>`:gask());
 }
 const hload=async()=>{try{hst=await BRapp.health.status()}catch{}vHd();draw()};
-const hshare=async()=>{const v=document.querySelector('[name=h-s]:checked')?.value;if(!v){toast('Velg først hvem som kan se tallene dine.');$('h-share').scrollIntoView({block:'center',behavior:'smooth'});return false}await BRapp.health.share(v==='1');return true};
+const hshare=async()=>{const v=document.querySelector('[name=h-s]:checked')?.value;if(!v){toast('Velg først hvem som kan se tallene dine.');$('h-share').scrollIntoView({block:'center',behavior:'smooth'});return false}if(!await BRapp.health.share(v==='1'))throw Error();return true};
 let hs0=0;const hauto=()=>{if(!hst?.garmin||hst.garmin_err||Date.now()-hs0<3e5||hst.garmin_at&&Date.now()-new Date(hst.garmin_at)<3e5)return;hs0=Date.now();BRapp.health.sync().then(hload).catch(()=>{})};
 /* Siste fra de andre, med Heia rett fra forsida */
 const heia=(id)=>{const on=!!L[me]?.[id];return `<button data-act="like" data-id="${h(id)}" aria-pressed="${on}"><svg class="hj" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/></svg>Heia</button>`};
@@ -672,16 +939,32 @@ function vNytt(){
 }
 /* Middag og dagens status */
 const ate=(id,d)=>(F[id]||[]).some(x=>x.day===d);
-let pushOn=true;window.claude?.use('db').then(()=>BRapp.push.on()).then(v=>{pushOn=v;draw()}).catch(()=>{});
+let pushOn=false;window.claude?.use('db').then(()=>BRapp.push.on()).then(v=>{pushOn=v;draw()}).catch(()=>{});
 function vDag(){
   const m=my(),t=iso(new Date()),w=(W[me]||[]).filter(x=>x.day===t),d=(F[me]||[]).filter(x=>x.day===t);
-  $('tdy').hidden=!m||ro;$('mdot').hidden=!m||ro||new Date().getHours()<17||!!d.length;if(!m)return;
-  put($('tdy'),`<button data-act="new"${w.length?' class="ok"':''}><span class="small soft">Trening i dag</span><b>${w.length?h(w.map(spName).join(', ')):'Ikke logget'}</b></button><button data-act="tomat"${d.length?' class="ok"':''}><span class="small soft">Middag i dag</span><b>${d.length?'Bilde delt':'Ikke delt'}</b></button>${pushOn?'':'<button data-act="push" style="grid-column:1/-1;min-height:48px;font-weight:650">Slå på varsel kl. 20</button>'}`);
+  $('tdy').hidden=!m||ro;
+  $('mdot').hidden=!m||ro||new Date().getHours()<17||!!d.length;
+  $('daily').hidden=!m||!hst?.on;
+  $('summary').hidden=!m||curW()>cfg.end;
+  if(!m)return;
+  put($('tdy'),`<button data-act="new" class="go"><span aria-hidden="true">＋</span> Logg økt${w.length?' ✓':''}</button>
+    <button data-act="tomat">${$('d-shot').querySelector('svg').outerHTML} Middag${d.length?' ✓':''}</button>`);
+  if(hst?.on){
+    const day=(HS[me]||[]).find(x=>x.day===healthDay());
+    $('daily').textContent=(day?.steps!=null?nf(day.steps)+' skritt':'Skritt')+'   ·   '+(day?.sleep?hrs(day.sleep)+' søvn':'Søvn');
+  }
+  const week=curW(),count=T[me].wk[week]||0,free=T[me].free.includes(week);
+  const status=free?'Friuke':count>=cfg.need?'Ukebonus sikret · +1':okt(cfg.need-count)+' til ukebonus';
+  put($('summary'),`<button data-act="stats"><span>Uke ${weekNo(week)}</span><span class="small soft">${count} av ${okt(cfg.maxWeek)} ›</span>
+    <span class="slots">${Array.from({length:cfg.maxWeek},(_,i)=>'<i class="'+(i<count?'filled':'')+'"></i>').join('')}</span>
+    <span class="bonus">${status}</span></button>`);
+
 }
 const comm=id=>P.flatMap(p=>(K[p.id]||[]).filter(c=>c.meal===id).map(c=>({...c,u:p.id,p}))).sort((a,b)=>a.t-b.t);
 function vMiddag(){
   const w=monday(iso(new Date())),ds=Array.from({length:7},(_,i)=>plus(w,i));
-  $('dform').hidden=!my()||ro;$('d-shot').hidden=!!dpic;$('d-ready').hidden=!dpic;$('dweek').hidden=!P.length;
+  $('dform').hidden=!my()||ro;$('d-shot').hidden=!!dpic;$('d-ready').hidden=!dpic;$('meal-week').hidden=!P.length;
+  $('meal-count').textContent=P.filter(p=>ate(p.id,iso(new Date()))).length+' av '+P.length+' har delt i dag';
   put($('dweek'),`<h3>Delt i uke ${weekNo(w)}</h3><div class="dw"><b></b>${['M','T','O','T','F','L','S'].map(x=>`<span>${x}</span>`).join('')}</div>`+P.map(p=>`<div class="dw"><b>${h(p.name)}</b>${ds.map(d=>`<i${ate(p.id,d)?` style="background:${col(p).l};border-color:${col(p).l}"`:''}></i>`).join('')}</div>`).join(''));
   const a=P.flatMap(p=>(F[p.id]||[]).map(x=>({...x,u:p.id,p}))).sort((x,y)=>y.day.localeCompare(x.day)||y.created-x.created);
   put($('dfeed'),a.length?a.slice(0,shown).map(x=>{const lk=P.filter(p=>L[p.id]?.[x.id]),cs=comm(x.id);return `<article class="act"><div class="who"><span class="av" style="background:${col(x.p).l};color:#fff">${h(x.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(x.p.name)}</b><span>${when(x.day)}</span></div></div>${tid===x.id?`<form class="tf" id="tf"><input id="t-in" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Overskrift" placeholder="Hva er det?" value="${h(x.title||'')}"><button class="go">Lagre</button></form>`:x.title?`<h3>${h(x.title)}</h3>`:''}<img class="food" data-blob="${x.photo}" alt="${h(x.title||'Middagen')} til ${h(x.p.name)}" loading="lazy"><div class="foot">${x.u===me?'':heia(x.id)}<button data-act="kom" data-id="${h(x.id)}">Kommenter</button>${x.u===me?`<button data-act="dtit" data-id="${h(x.id)}">${tid===x.id?'Avbryt':x.title?'Endre overskrift':'Legg til overskrift'}</button><button data-act="ddel" data-id="${h(x.id)}">Slett</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div>${cs.length?`<ul class="cm">${cs.slice(-4).map(c=>`<li><b>${h(c.p.name)}</b>${h(c.text)}</li>`).join('')}</ul>${cs.length>4?`<button class="soft" style="min-height:44px;font-weight:600" data-act="kom" data-id="${h(x.id)}">Se alle ${cs.length} kommentarene</button>`:''}`:''}</article>`}).join('')+(a.length>shown?'<button class="alt" data-act="more">Vis flere middager</button>':''):'<div class="empty" style="margin-top:0"><h3>Ingen middager ennå</h3><p>Del et bilde av det du spiser, så kan de andre kommentere.</p></div>');
@@ -697,9 +980,7 @@ function streak(){const all=k=>{const q=P.filter(p=>iso(new Date(p.joined||0))<=
 const row=p=>{const w=curW();let n=okW(p,w)?1:0;for(let k=plus(w,-7);whole(k)&&okW(p,k);k=plus(k,-7))n++;return n};
 const leftT=w=>{const n=days(iso(new Date()),plus(w,6));return n>6?`starter ${dt(w).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})}`:n<=0?'siste dag':n===1?'1 dag igjen':`${n} dager igjen`};
 function vUke(){
-  const m=my(),t=iso(new Date()),w=curW(),on=P.length&&w<=cfg.end;$('week').hidden=!on;$('qbox').hidden=!m||ro;
-  if(m){const seen=new Set(),a=[];for(const x of [...[...(W[me]||[])].sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time)).map(x=>[x.sport,x.own||'',Math.max(5,Math.round(x.sec/300)*5)]),['tur','',30],['lop','',30],['styrke','',45],['yoga','',20]]){const k=x.join('|');if(!seen.has(k)&&a.length<6){seen.add(k);a.push(x)}}
-    put($('qk'),a.map(([k,o,n])=>`<button data-act="qlog" data-id="${h(k+'|'+n+'|'+o)}">${ic(k)}${h(o||sp(k).n)} ${n} min</button>`).join(''))}
+  const m=my(),t=iso(new Date()),w=curW(),on=P.length&&w<=cfg.end;$('week').hidden=!on;
   if(!on)return;
   const full=whole(w),st=streak(),mf=m?T[me].free:[];
   let o=`<h3>Uke ${weekNo(w)}, ${leftT(w)}</h3>`+P.map(p=>{const c=T[p.id].wk[w]||0,f=T[p.id].free.includes(w),k=col(p).l;
@@ -708,13 +989,34 @@ function vUke(){
   o+=`<div class="bt"><button class="go" data-act="copy">Kopier stillingen</button>${m&&!ro&&full?mf.includes(w)?'<button class="alt" data-act="free">Angre friuka</button>':mf.length<FREE&&w>=monday(t)&&!okW(m,w)?`<button class="alt" data-act="free">Ta friuke (${FREE-mf.length} igjen)</button>`:'':''}</div>`;
   put($('week'),o);
 }
+function renderStats(){
+  const select=$('stats-player');
+  const who=P.find(p=>p.id===select.value)||my()||P[0];
+  $('weekbox').hidden=!who;
+  if(!who)return;
+  put(select,P.map(p=>`<option value="${h(p.id)}">${h(p.name)}</option>`).join(''));
+  select.value=who.id;
+  const x=T[who.id],start=monday(cfg.start),end=monday(cfg.end);
+  const last=curW()>end?end:curW();
+  const weeks=Array.from({length:10},(_,i)=>plus(last,(i-9)*7)).filter(w=>w>=start);
+  const bar=(p,w,height)=>{
+    const n=T[p.id].wk[w]||0;
+    const label=`${p.name}, uke ${weekNo(w)}, ${okt(n)}`;
+    return `<div role="img" title="${h(label)}" aria-label="${h(label)}">${n||'–'}<i style="height:${n/cfg.maxWeek*height}px;background:${col(p).l}"></i>${height>30?weekNo(w):''}</div>`;
+  };
+  put($('weeks'),weeks.map(w=>bar(who,w,109)).join(''));
+  $('season-total').textContent=`${okt(x.ses)} · ${dur(x.sec)} · ${nf(x.km,1)} km\n${x.tp} poeng fra formtester · ${row(who)} ${row(who)===1?'uke':'uker'} på rad`;
+  put($('compare'),P.map(p=>`<div class="wk"><b>${h(p.name)}</b>${weeks.map(w=>bar(p,w,28)).join('')}</div>`).join('')+
+    `<div class="wk ax"><b>Uke</b>${weeks.map(w=>`<div>${weekNo(w)}</div>`).join('')}</div>`);
+}
+$('stats-player').addEventListener('change',renderStats);
 function report(){
   const w=curW(),r=[...P].sort((a,b)=>T[b.id].n-T[a.id].n),x=P.filter(p=>!okW(p,w)),st=streak();
   return [`GymPack, uke ${weekNo(w)} (${leftT(w)})`,...r.map(p=>`${r.findIndex(q=>T[q.id].n===T[p.id].n)+1}. ${p.name}: ${T[p.id].n} poeng, ${okt(T[p.id].wk[w]||0)} denne uka`),...x.map(p=>`${p.name} mangler ${okt(cfg.need-(T[p.id].wk[w]||0))} til bonus.`),x.length?'':'Alle har klart uka!',st>1?`${st} uker på rad for hele gruppa.`:'',new Date().getHours()>=17&&P.some(p=>!ate(p.id,iso(new Date())))?`Middag ikke delt i dag: ${list(P.filter(p=>!ate(p.id,iso(new Date()))).map(p=>p.name))}.`:'',LINK].filter(Boolean).join('\n');
 }
 function vTest(){
   const mo=iso(new Date()).slice(0,7);$('tests').hidden=!P.length;
-  put($('tests'),`<h3>Formtest i ${dt(mo+'-01').toLocaleDateString('nb-NO',{month:'long'})}</h3><table><thead><tr><th>Beste</th>${P.map(p=>`<th>${h(p.name)}</th>`).join('')}</tr></thead><tbody>${TEST.map(k=>`<tr><td><button data-act="met" data-id="${k}">${MET[k].n.replace("-","\u2011")}</button></td>${P.map(p=>{const v=T[p.id].rec[k];return `<td>${v===null||v===undefined?'<span class="soft" aria-label="Ikke tatt">–</span>':mfmt(k,v)}${T[p.id].rec[mo+k]?'<em>+1</em>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="small">Første test setter grunnlaget. Fra måneden etter gir hver ny personlig rekord 1 poeng. Målinger bare du ser, teller ikke.</p>`);
+  put($('monthly'),`<h3>Formtest i ${dt(mo+'-01').toLocaleDateString('nb-NO',{month:'long'})}</h3><table><thead><tr><th>Beste</th>${P.map(p=>`<th>${h(p.name)}</th>`).join('')}</tr></thead><tbody>${TEST.map(k=>`<tr><td><button data-act="met" data-id="${k}">${MET[k].n.replace("-","\u2011")}</button></td>${P.map(p=>{const v=T[p.id].rec[k];return `<td>${v===null||v===undefined?'<span class="soft" aria-label="Ikke tatt">–</span>':mfmt(k,v)}${T[p.id].rec[mo+k]?'<em>+1</em>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="small">Første test setter grunnlaget. Fra måneden etter gir hver ny personlig rekord 1 poeng. Målinger bare du ser, teller ikke.</p>`);
 }
 function pace(w){const s=sp(w.sport);if(!w.km||!w.sec||!s.pace)return'';return s.pace==='km'?['Tempo',ms(w.sec/w.km)+' /km']:s.pace==='100'?['Tempo',ms(w.sec/w.km/10)+' /100 m']:['Snitt',nf(w.km/w.sec*3600,1)+' km/t']}
 const EFF=['Veldig lett','Lett','Lett','Moderat','Moderat','Ganske hardt','Hardt','Hardt','Veldig hardt','Alt jeg hadde'];
@@ -725,40 +1027,77 @@ function card(w){
   const lk=P.filter(p=>L[p.id]?.[w.id]);
   const rt=/^[\d., -]{5,6000}$/.test(w.route||'')?`<svg viewBox="-3 -3 106 106" role="img" aria-label="Ruta"><polyline points="${w.route}" fill="none" stroke="${col(w.p).l}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>`:'';
   const im=/^[\w.-]{4,120}$/.test(w.photo||'')?`<img data-blob="${w.photo}" alt="Bilde fra økta" loading="lazy">`:'';
-  return `<article class="act" id="a-${h(w.id)}"><div class="who"><span class="av" style="background:${col(w.p).l};color:#fff">${h(w.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(w.p.name)}</b><span>${when(w.day)} kl. ${h(w.time)}, ${h(spName(w).toLowerCase())}${w.src==='garmin'?', fra Garmin':''}</span></div>${ic(w.sport)}</div><h3>${h(w.title)}</h3>${w.note?`<p class="txt">${h(w.note)}</p>`:''}<div class="stats">${st.map(([a,b])=>`<div>${a}<b>${h(b)}</b></div>`).join('')}</div>${ex.length?`<ul class="lifts">${ex.map(e=>`<li><span>${h(e.n||'Øvelse')}</span><b>${[e.s&&e.r?`${+e.s} × ${+e.r}`:e.r?`${+e.r} reps`:e.s?`${+e.s} sett`:'',e.k?nf(+e.k,1)+' kg':''].filter(Boolean).join(', ')}</b></li>`).join('')}</ul>`:''}${rt||im?`<div class="media">${rt}${im}</div>`:''}${T[w.u].why[w.id]?`<p class="why">${T[w.u].why[w.id]}</p>`:''}<div class="foot">${w.u===me?'':heia(w.id)}<button data-act="talk" data-id="${h(w.id)}">Kommenter</button>${w.u===me?`<button data-act="edit" data-id="${h(w.id)}">Rediger</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div></article>`;
+  return `<article class="act" id="a-${h(w.id)}"><div class="who"><span class="av" style="background:${col(w.p).l};color:#fff">${h(w.p.name[0].toUpperCase())}</span><div style="flex:1"><b>${h(w.p.name)}</b><span>${when(w.day)} kl. ${h(w.time)}, ${h(spName(w).toLowerCase())}${w.src==='garmin'?', fra Garmin':''}</span></div>${ic(w.sport)}</div><h3>${h(w.title)}</h3>${w.note?`<p class="txt">${h(w.note)}</p>`:''}<div class="stats">${st.map(([a,b])=>`<div>${a}<b>${h(b)}</b></div>`).join('')}</div>${ex.length?`<ul class="lifts">${ex.map(e=>`<li><span>${h(e.n||'Øvelse')}</span><b>${[e.s&&e.r?`${+e.s} × ${+e.r}`:e.r?`${+e.r} reps`:e.s?`${+e.s} sett`:'',e.k?nf(+e.k,1)+' kg':''].filter(Boolean).join(', ')}</b></li>`).join('')}</ul>`:''}${rt||im?`<div class="media">${rt}${im}</div>`:''}${T[w.u].why[w.id]?`<p class="why">${T[w.u].why[w.id]}</p>`:''}<div class="foot">${w.u===me?'':heia(w.id)}<button data-act="talk" data-id="${h(w.id)}">Kommenter</button>${w.u===me?`<button data-act="repeat" data-id="${h(w.id)}">Gjenta økt</button><button data-act="edit" data-id="${h(w.id)}">Rediger</button>`:''}${lk.length?`<span class="small soft">Heia fra ${h(list(lk.map(p=>p.name)))}</span>`:''}</div></article>`;
+}
+const recentFirst=(a,b)=>(b.day+b.time).localeCompare(a.day+a.time)||(b.created||0)-(a.created||0);
+let quickBusy=false,lastQuick=-Infinity,quickTimer;
+function quickStatus(text,undo){
+  clearTimeout(quickTimer);
+  const status=$('qstatus');
+  status.textContent=text;
+  if(undo){
+    const b=document.createElement('button');
+    b.textContent='Angre';b.onclick=undo;status.append(b);
+  }
+  if(text)quickTimer=setTimeout(()=>status.replaceChildren(),10000);
+}
+function quickLog(){
+  $('qbox').hidden=!my()||ro;
+  if($('qbox').hidden)return;
+  const recent=[...(W[me]||[])].sort(recentFirst).slice(0,30)
+    .filter(w=>Object.hasOwn(SP,w.sport)&&w.sec>0&&w.sec<=172800)
+    .map(w=>[w.sport,Math.max(5,Math.round(w.sec/300)*5),w.sport==='annet'?w.own||'':'']);
+  const buttons=new Map();
+  for(const [k,n,own=''] of [...recent,['tur',30],['lop',30],['styrke',45],['yoga',20]]){
+    const id=k+'|'+n+'|'+own;
+    buttons.set(id,`<button data-act="qlog" data-id="${h(id)}" title="Logg med ett trykk">${ic(k)}<span>${h(own||sp(k).n)}<small>${n} min</small></span></button>`);
+    if(buttons.size===6)break;
+  }
+  put($('qk'),[...buttons.values()].join(''));
+  for(const b of $('qk').children)b.disabled=quickBusy;
 }
 function vOkter(){
+  quickLog();
   put($('who'),[['alle','Alle'],...P.map(p=>[p.id,p.name])].map(([k,n])=>`<button data-act="who" data-id="${h(k)}" aria-pressed="${who===k}">${h(n)}</button>`).join(''));
-  const a=allW().filter(w=>who==='alle'||w.u===who).sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time)||(b.created||0)-(a.created||0));
+  const a=allW().filter(w=>who==='alle'||w.u===who).sort(recentFirst);
   put($('feed'),a.length?a.slice(0,shown).map(card).join('')+(a.length>shown?'<button class="alt" data-act="more">Vis flere økter</button>':''):`<div class="empty"><h3>Ingen økter ennå</h3><p>Den første økta løfter raketten fra bakken.</p><button class="go" data-act="new">Legg til økt</button></div>`);
 }
-const bodyOf=id=>[...(B[id]||[]),...(id===me?PB.map(x=>({...x,priv:1})):[])].filter(x=>x.m===met&&okDay(x.day)&&isFinite(x.v)).sort((a,b)=>a.day.localeCompare(b.day)||(a.created||0)-(b.created||0));
+const bodyOf=(id,key=met)=>[...(B[id]||[]),...(id===me?PB.map(x=>({...x,priv:1})):[])].filter(x=>x.m===key&&okDay(x.day)&&Number.isFinite(x.v)&&x.v>=0&&x.v<1e6).sort((a,b)=>a.day.localeCompare(b.day)||(a.created||0)-(b.created||0));
 let pts=[];
+const metricIcon={
+  k5:'M9 2h6M12 2v3M12 9v5l4 2M18 6l2-2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+  vekt:'M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M7 8q5-3 10 0M12 11l2-4',
+  puls:'M12 21 3 12C-3 5 7 0 12 7 17 0 27 5 21 12ZM5 12h4l2-3 2 6 2-3h4',
+  midje:'M2 7h20v10H2ZM6 7v5M10 7v3M14 7v5M18 7v3',
+  styrke:'M2 10v4M5 7v10M8 5v14M8 12h8M16 5v14M19 7v10M22 10v4'
+};
 function vKropp(){
   vHelse();vTest();
+  const group=ks=>`<div class="metrics">${ks.map(k=>{
+    const m=MET[k],x=bodyOf(me,k).at(-1),won=T[me]?.rec[iso(new Date()).slice(0,7)+k];
+    return `<button data-act="met" data-id="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${metricIcon[k]||metricIcon.styrke}"/></svg><b>${m.n}</b>${won?'<em>+1</em>':''}<span>${x?(x.priv?'Privat · ':'')+mfmt(k,x.v)+(m.t?'':' '+m.u):'–'}</span></button>`;
+  }).join('')}</div>`;
+  put($('mets'),`<h3>Formtester</h3>${group(TEST)}<p class="small soft">Første delte test setter utgangspunktet. Fra neste måned gir en ny personlig rekord ett poeng per test.</p><h3>Målinger</h3>${group(Object.keys(MET).filter(k=>!TEST.includes(k)))}`);
+  if(!$('md').open||$('m-detail').hidden)return;
   const M=MET[met];
-  put($('mets'),Object.entries(MET).map(([k,m])=>`<button data-act="met" data-id="${k}" aria-pressed="${k===met}">${m.n}</button>`).join(''));
-  $('mlab').textContent=`${M.n} (${M.u})`;$('m-val').placeholder=M.t?'25:30':'';
-  const se=P.map(p=>({p,d:bodyOf(p.id)})).filter(s=>s.d.length),svg=$('chart'),w=svg.clientWidth;
-  $('plot').hidden=!se.length;
+  const se=P.map(p=>({p,d:bodyOf(p.id)})).filter(s=>s.d.length),svg=$('chart');
+  $('plot').hidden=!se.length;const w=svg.clientWidth;
   put($('mtable'),se.length?`<table><thead><tr><th>${M.n}</th><th>Start</th><th>Nå</th><th>Endring</th><th>Sist målt</th></tr></thead><tbody>${se.map(({p,d})=>{const a=d[0].v,b=d.at(-1).v,x=b-a;return `<tr><td><i style="background:${col(p).l}"></i>${h(p.name)}</td><td>${mfmt(met,a)}</td><td>${mfmt(met,b)}</td><td>${d.length<2?'':(x>0?'+':x<0?'−':'')+mfmt(met,Math.abs(x))}</td><td>${when(d.at(-1).day)}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><h3>${M.n} er ikke målt ennå</h3><p>Mål til samme tid på dagen, gjerne én gang i uka, så blir tallene lette å sammenligne.</p></div>`);
   const mine=me?bodyOf(me).reverse():[];$('mbox').hidden=!mine.length;
-  put($('mine'),mine.slice(0,40).map(x=>`<li><b>${mfmt(met,x.v)}</b><span class="soft small">${when(x.day)}${x.priv?', bare synlig for deg':''}</span><button data-act="delm" data-id="${h(x.id)}">Slett</button></li>`).join(''));
+  put($('mine'),mine.map(x=>`<li><b>${mfmt(met,x.v)}</b><span class="soft small">${when(x.day)}${x.priv?', bare synlig for deg':''}</span><button data-act="delm" data-id="${h(x.id)}">Slett</button></li>`).join(''));
   if(!se.length||!w)return;
   const H=260,vs=se.flatMap(s=>s.d.map(x=>x.v)),ds=se.flatMap(s=>s.d.map(x=>x.day)).sort();
   let a=Math.min(...vs),b=Math.max(...vs);const pad=Math.max((b-a)*.15,M.t?20:met==='vekt'?1:2);a=Math.max(0,a-pad);b+=pad;
   const raw=(b-a)/4,st=M.t?[10,15,30,60,120,300,600].find(s=>s>=raw)||900:[1,2,2.5,5,10].map(k=>k*10**Math.floor(Math.log10(raw))).find(s=>s>=raw);
   a=Math.floor(a/st)*st;b=Math.ceil(b/st)*st;
   let d0=ds[0],d1=ds.at(-1);if(days(d0,d1)<14){d0=plus(d1,-14)}
-  const nameW=Math.min(110,Math.max(...se.map(s=>s.p.name.length))*8.5+16),x0=44,x1=w-nameW,X=d=>x0+days(d0,d)/days(d0,d1)*(x1-x0),Y=v=>H-26-(v-a)/(b-a)*(H-40);
+  const x0=57,x1=w-8,X=d=>x0+days(d0,d)/days(d0,d1)*(x1-x0),Y=v=>H-26-(v-a)/(b-a)*(H-40);
   let o='';for(let v=a;v<=b+st/9;v+=st)o+=`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)" stroke-width="1"/><text x="${x0-8}" y="${Y(v)+4}" text-anchor="end">${mfmt(met,Math.round(v*100)/100)}</text>`;
   const sd=s=>dt(s).toLocaleDateString('nb-NO',{day:'numeric',month:'short'});
   o+=`<text x="${x0}" y="${H-4}">${sd(d0)}</text><text x="${x1}" y="${H-4}" text-anchor="end">${sd(d1)}</text>`;
-  pts=[];const ends=[];
+  pts=[];
   for(const{p,d}of se){const q=d.map(x=>({x:X(x.day),y:Y(x.v),v:x.v,day:x.day,p}));pts.push(...q);
-    o+=`<path d="M${q.map(k=>k.x.toFixed(1)+' '+k.y.toFixed(1)).join('L')}" fill="none" stroke="${col(p).l}" stroke-width="2" stroke-linejoin="round"/>`+q.map(k=>`<circle cx="${k.x}" cy="${k.y}" r="4.500" fill="${col(p).l}" stroke="var(--bg)" stroke-width="2"/>`).join('');ends.push({x:q.at(-1).x,y:q.at(-1).y,n:p.name})}
-  ends.sort((a,b)=>a.y-b.y).forEach((e,i)=>{if(i&&e.y-ends[i-1].y<17)e.y=ends[i-1].y+17});
-  o+=ends.map(e=>`<text class="nm" x="${x1+10}" y="${e.y+4}">${h(e.n)}</text>`).join('');
+    o+=`<path d="M${q.map(k=>k.x.toFixed(1)+' '+k.y.toFixed(1)).join('L')}" fill="none" stroke="${col(p).l}" stroke-width="2" stroke-linejoin="round"/>`+q.map(k=>`<circle cx="${k.x}" cy="${k.y}" r="4.500" fill="${col(p).l}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
   svg.setAttribute('viewBox',`0 0 ${w} ${H}`);put(svg,o);
 }
 const tip=e=>{const r=$('chart').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b,m=60**2;for(const p of pts){const d=(p.x-x)**2+(p.y-y)**2;if(d<m){m=d;b=p}}$('tip').hidden=!b;if(b){$('tip').innerHTML=`<b>${mfmt(met,b.v)}</b> ${h(b.p.name)}<br>${when(b.day)}`;$('tip').style.left=Math.max(60,Math.min(r.width-60,b.x))+'px';$('tip').style.top=b.y+'px'}};
@@ -780,7 +1119,10 @@ function vChat(force){
     o+=`<div class="msg${mi?' me':''}">${head?`<span>${mi?'':`<b>${h(m.p.name)}</b> `}${hm(d)}</span>`:''}<div class="bub"${mi?` tabindex="0" role="button" data-act="mopen" data-id="${h(m.id)}" aria-label="Din melding: ${h(m.text)}"`:''}>${q?`<q>${h(q.p.name)}: ${h(q.title)}</q>`:''}${h(m.text).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)}</div>${openMsg===m.id?`<button class="del" data-act="delc" data-id="${h(m.id)}">Slett meldingen</button>`:''}</div>`;
   }
   if(!a.length)o='<div class="empty" style="margin:auto 0"><h3>Ingen meldinger ennå</h3><p>Her havner praten, og hver ny økt dukker opp automatisk.</p></div>';
-  if(put($('ml'),o)&&near||force)box.scrollTop=box.scrollHeight;
+  if((put($('ml'),o)&&near)||force){
+    box.scrollTop=box.scrollHeight;
+    if(force)requestAnimationFrame(()=>{if(tab==='chat')box.scrollTop=box.scrollHeight});
+  }
 }
 function unread(){
   const key='br-lest',newest=Math.max(0,...msgs().map(m=>m.t));
@@ -793,7 +1135,7 @@ function paint(force){
   tally();scene();
   $('join').hidden=!(ready&&me&&!ro&&!my());
   if(tab==='rakett')vRakett();else{vRakett();({okter:vOkter,middag:vMiddag,kropp:vKropp,chat:()=>vChat(force)})[tab]()}
-  unread();swatch('j');vKom();vInv();vGarmin();
+  unread();swatch('j');vKom();vInv();vGarmin();if($('sd').open)updateSettings();
 }
 function setTab(t,force=true){tab=['rakett','okter','middag','kropp','chat'].includes(t)?t:'rakett';if($('app').dataset.tab!==tab){const m=document.querySelector('main');m.classList.remove('sw');void m.offsetWidth;m.classList.add('sw')}$('app').dataset.tab=tab;$('pane').scrollTop=0;document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab==='kropp'&&mstamp)$('m-day').value=iso(new Date());paint(force)}
 const nav=t=>{if(location.hash.slice(1)===t)setTab(t);else location.hash=t;if(tab!==t)setTab(t)};
@@ -809,11 +1151,15 @@ for(const[f,k]of[['join','j'],['sf','s']])$(f).addEventListener('input',()=>pv(k
 /* Lagring */
 let tt;
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))});
-function toast(t,undo){clearTimeout(tt);(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').innerHTML=`<span>${h(t)}</span>${undo?'<button>Angre</button>':''}`;$('toast').hidden=false;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?7000:4200)}
+function toast(t,undo){clearTimeout(tt);(document.activeElement?.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').innerHTML=`<span>${h(t)}</span>${undo?'<button>Angre</button>':''}`;$('toast').hidden=false;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?7000:4200)}
 const oops=e=>e?.code==='invalid_argument'?'Du har ikke tilgang til å lagre dette.':e?.code==='quota_exceeded'?'Lagringsplassen er full. Slett noen gamle bilder eller meldinger.':'Det ble ikke lagret. Sjekk nettet og prøv igjen.';
 const chain={};
 const write=(k,f)=>chain[k]=(chain[k]||Promise.resolve()).catch(()=>{}).then(f);
-const can=()=>{if(!db||!me||ro){toast(ro?oops({code:'invalid_argument'}):'Appen har ikke kontakt med lagringen ennå.');return false}if(!my()){nav('rakett');toast('Bygg raketten din først.');return false}return true};
+function connection(){ $('offline').hidden=navigator.onLine }
+addEventListener('offline',connection);
+addEventListener('online',connection);
+connection();
+const can=()=>{if(!navigator.onLine){toast('Du er frakoblet. Koble til nettet for å lagre.');return false}if(!db||!me||ro){toast(ro?oops({code:'invalid_argument'}):'Appen har ikke kontakt med lagringen ennå.');return false}if(!my()){nav('rakett');toast('Bygg raketten din først.');return false}return true};
 
 /* Øktskjema */
 $('sports').innerHTML=Object.entries(SP).map(([k,s])=>`<label><input type="radio" name="w-sp" id="w-sp-${k}" value="${k}">${ic(k)}${s.n}</label>`).join('');
@@ -901,15 +1247,46 @@ $('w-file').addEventListener('change',async e=>{
 });
 
 /* Målinger, chat, profil, regler */
-$('m-priv').checked=store.get('br-priv')==='1';
+$('m-type').innerHTML=Object.entries(MET).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
+function metricPrivacy(){
+  $('m-privacy').textContent=$('m-share').checked?'Alle i gruppa kan se denne målingen.':'Bare du kan se denne målingen.'+(TEST.includes(met)?' Private målinger gir ikke poeng.':'');
+}
+function chooseMetric(){
+  met=$('m-type').value;
+  const m=MET[met];
+  $('mlab').textContent=`${m.n} (${m.u})`;
+  $('m-val').value='';$('m-val').placeholder=m.t?'25:30':'';
+  $('m-val').inputMode=m.d||m.t?'decimal':'numeric';
+  $('m-hint').textContent=m.t?'Skriv en tid fra 10:00 til 120:00, for eksempel 25:30.':`Skriv et ${m.d?'tall':'heltall'} fra ${m.lo} til ${m.hi}.`;
+  $('m-share').checked=false;metricPrivacy();
+}
+function openMetric(key,detail){
+  if(!detail&&!can())return;
+  met=key;$('m-type').value=key;
+  $('m-title').textContent=detail?MET[key].n:'Ny måling';
+  $('tip').hidden=true;$('m-detail').hidden=!detail;$('mform').hidden=detail;
+  if(!detail){chooseMetric();mstamp=true;$('m-day').value=$('m-day').max=iso(new Date())}
+  if(!$('md').open)$('md').showModal();
+  $('md').scrollTop=0;
+  if(detail)vKropp();else $('m-type').focus();
+}
+$('m-type').addEventListener('change',chooseMetric);
+$('m-share').addEventListener('change',metricPrivacy);
 $('m-day').addEventListener('input',()=>mstamp=false);
 $('mform').addEventListener('submit',async e=>{
   e.preventDefault();if(!can())return;const M=MET[met],s=$('m-val').value.trim();let v;
-  if(M.t){const m=s.match(/^(\d{1,3})[:.,](\d{2})$/);v=m?+m[1]*60+ +m[2]:NaN}else v=dec(s);
-  if(!(v>=M.lo&&v<=M.hi)){toast(M.t?'Skriv tiden som minutter og sekunder, for eksempel 25:30.':`Skriv et tall mellom ${M.lo} og ${M.hi}.`);$('m-val').focus();return}
+  if(M.t){const m=s.match(/^(\d{1,3})[:.,]([0-5]\d)$/);v=m?+m[1]*60+ +m[2]:NaN}
+  else v=/^\d+(?:[.,]\d+)?$/.test(s)?dec(s):NaN;
+  if(!(v>=M.lo&&v<=M.hi)||(!M.t&&!M.d&&!Number.isInteger(v))){toast($('m-hint').textContent);$('m-val').focus();return}
   if(mstamp)$('m-day').value=iso(new Date());const day=$('m-day').value;if(!okDay(day)||day>iso(new Date())){toast('Velg en dato som har vært.');return}
-  const priv=$('m-priv').checked;store.set('br-priv',priv?'1':'0');$('m-go').disabled=true;
-  try{await db.collection(priv?'data/users/'+me:`measures/${me}/items`).doc().set({m:met,v:Math.round(v*100)/100,day,created:Date.now()});$('m-val').value='';mstamp=true;$('m-day').value=iso(new Date());const b0=T[me]?.tp||0,tk=met;setTimeout(()=>{tally();toast(priv?TEST.includes(tk)?'Lagret. Bare du ser den, så den gir ikke testpoeng.':'Lagret. Bare du ser den.':(T[me]?.tp||0)>b0?'Ny rekord! 1 poeng til raketten.':'Målingen er lagret.')},250)}catch(x){toast(oops(x))}
+  if($('m-go').disabled)return;
+  const priv=!$('m-share').checked,b0=T[me]?.tp||0,tk=met;
+  $('m-go').disabled=true;
+  try{
+    await db.collection(priv?'data/users/'+me:`measures/${me}/items`).doc().set({m:tk,v:Math.round(v*100)/100,day,created:Date.now()});
+    $('md').close();$('m-val').value='';$('m-share').checked=false;
+    tally();toast(priv?'Lagret. Bare du ser målingen.':(T[me]?.tp||0)>b0?'Ny rekord! 1 poeng til raketten.':'Målingen er lagret.');
+  }catch(x){toast(oops(x))}
   $('m-go').disabled=false;
 });
 $('dfeed').addEventListener('submit',async e=>{e.preventDefault();const i=tid,v=$('t-in').value.trim();tid=null;try{await db.doc(`meals/${me}/items/${i}`).update({title:v});draw();toast(v?'Overskriften er lagret.':'Overskriften er fjernet.')}catch(x){tid=i;draw();toast(oops(x))}});
@@ -921,15 +1298,24 @@ $('dform').addEventListener('submit',async e=>{
 });
 document.querySelector('#kf .go').addEventListener('mousedown',e=>e.preventDefault());
 $('kf').addEventListener('submit',async e=>{e.preventDefault();const i=$('k-text'),t=i.value.trim();if(!t||!kid||!can())return;i.value='';try{await db.collection(`comments/${me}/items`).doc().set({meal:kid,text:t,t:Date.now()})}catch(x){i.value=t;toast(oops(x))}});
+$('hd').addEventListener('close',()=>{$('g-key').value='';$('h-tok').textContent='';$('h-ap').hidden=true});
 $('gf').addEventListener('submit',async e=>{e.preventDefault();const k=$('g-key').value.trim(),m=$('g-msg'),go=$('g-go');if(!k){m.hidden=false;m.textContent='Lim inn nøkkelen først.';return}
   go.disabled=true;go.textContent='Henter fra Garmin';m.hidden=true;
   try{if(await hshare()){const r=await BRapp.health.garmin(k);$('g-key').value='';toast(r.days?`Garmin er koblet til. Hentet ${r.days} ${r.days===1?'dag':'dager'}.`:'Garmin er koblet til, men sendte ingen tall ennå.');hs0=Date.now();await BRapp.health.load();await hload()}}catch(x){m.hidden=false;m.textContent=x?.message||'Det gikk ikke. Prøv igjen.'}
   go.disabled=false;go.textContent='Koble til Garmin'});
 $('h-auto').addEventListener('change',e=>ACT[e.target.checked?'gon':'goff'](e.target));
-$('h-share').addEventListener('change',async()=>{if(!hst?.on)return;try{await hshare();toast(document.querySelector('[name=h-s]:checked').value==='1'?'Gruppa kan se tallene dine.':'Bare du ser tallene dine.');hload()}catch{toast(oops())}});
+$('h-share').addEventListener('change',async()=>{
+  if(!hst?.on)return;
+  const buttons=document.querySelectorAll('[name=h-s]');
+  buttons.forEach(x=>x.disabled=true);
+  try{
+    if(await hshare()){hst.share=document.querySelector('[name=h-s]:checked').value==='1';toast(hst.share?'Gruppa kan se tallene dine.':'Bare du ser tallene dine.')}
+  }catch{buttons.forEach(x=>x.checked=x.value===(hst.share?'1':'0'));toast(oops())}
+  finally{buttons.forEach(x=>x.disabled=false)}
+});
 $('hm').addEventListener('submit',async e=>{e.preventDefault();const d=$('hm-d').value,s=$('hm-s').value.replace(/[\s.]/g,''),t=$('hm-t').value.trim(),m=$('hm-m').value.trim(),z=t||m?(+t||0)*3600+(+m||0)*60:null;
-  if(!okDay(d)||d>iso(new Date())){toast('Velg en dato som har vært.');return}if(!s&&z===null||s&&!(+s>=0&&+s<=150000)||z!==null&&!(z>0&&z<=86400)){toast('Skriv skritt eller søvn som tall.');return}
-  try{if(!await hshare())return;await BRapp.health.manual(d,s?Math.round(+s):null,z);for(const i of['hm-s','hm-t','hm-m'])$(i).value='';toast('Tallene er lagret.');await BRapp.health.load();hload()}catch{toast(oops())}});
+  if(!okDay(d)||d>healthDay()||d<plus(healthDay(),-40)){toast('Velg en dato fra de siste 41 dagene.');return}if(!s&&z===null||![s,t,m].every(v=>/^\d*$/.test(v))||+s>150000||+m>59||z!==null&&!(z>0&&z<=86400)){toast('Skriv skritt eller søvn som tall.');return}
+  try{if(!await hshare())return;if(!await BRapp.health.manual(d,s?+s:null,z))throw Error();for(const i of['hm-s','hm-t','hm-m'])$(i).value='';$('hd').close();hoff=Math.floor(days(d,healthDay())/7);hday=d;hv=s?'skritt':'sleep';toast('Tallene er lagret.');await BRapp.health.load();hload()}catch{toast(oops())}});
 const showRef=()=>{const w=ref&&allW().find(w=>w.id===ref);$('ref').hidden=!w;if(w)$('ref').firstChild.textContent=`Svar på ${w.p.name}: ${w.title}`};
 async function send(){
   const t=$('c-text').value.trim();if(!t||!can())return;const d=new Date(),k=mkey(d);chatSub(k);
@@ -954,7 +1340,7 @@ document.addEventListener('focusin',later);document.addEventListener('focusout',
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* Dra arket ned for å lukke */
 for(const d of document.querySelectorAll('dialog')){
-  const g=d.querySelector('.dh');let y0=null,dy=0;
+  const g=d.querySelector('.dh');if(!g)continue;let y0=null,dy=0;
   g.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!touch||innerWidth>=700)return;y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);d.style.transform=`translateY(${dy}px)`});
   const end=()=>{if(y0===null)return;y0=null;d.style.transform='';if(dy>110)d.close()};
@@ -963,27 +1349,92 @@ for(const d of document.querySelectorAll('dialog')){
 $('say').addEventListener('submit',e=>{e.preventDefault();send()});
 $('c-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 $('join').addEventListener('submit',async e=>{e.preventDefault();const n=$('j-name').value.trim(),c=document.querySelector('[name=j-c]:checked')?.value;if(!n||!c)return;try{await db.doc('players/'+me).set({name:n,color:c,joined:Date.now()});toast('Raketten er klar. Legg inn den første økta.')}catch(x){toast(oops(x))}});
-function openS(){const p=my();$('s-me').hidden=!p;if(p){$('s-name').value=p.name;swatch('s',p.color)}$('s-start').value=cfg.start;$('s-end').value=cfg.end;$('s-goal').value=cfg.goal;$('s-min').value=cfg.minMin;$('s-max').value=cfg.maxDay;$('s-week').value=cfg.maxWeek;$('s-need').value=cfg.need;$('sd').showModal()}
+function updateSettings(){
+  const p=my();
+  $('s-profile').hidden=!p;
+  if(p){
+    $('s-avatar').textContent=p.name[0].toUpperCase();
+    $('s-avatar').style.borderColor=col(p).b;
+    $('s-who').textContent=p.name;
+  }
+  $('s-invite').hidden=!BRapp.owner;
+  $('s-reminder').setAttribute('aria-checked',String(pushOn));
+}
+function openS(){updateSettings();$('sd').showModal()}
+function editS(b,view){
+  if(!can())return;
+  const profile=view==='profile',p=my();
+  $('s-me').hidden=$('s-me').disabled=!profile;
+  $('s-rules').hidden=$('s-rules').disabled=profile;
+  $('s-title').textContent=profile?'Profil':'Sesong og regler';
+  $('s-msg').textContent='';
+  if(profile){$('s-name').value=p.name;swatch('s',p.color)}
+  else{
+    $('s-start').value=cfg.start;$('s-end').value=cfg.end;$('s-goal').value=cfg.goal;
+    $('s-min').value=cfg.minMin;$('s-max').value=cfg.maxDay;$('s-week').value=cfg.maxWeek;$('s-need').value=cfg.need;
+  }
+  $('s-editor').showModal();
+}
 $('sf').addEventListener('submit',async e=>{
-  e.preventDefault();if(!can()){$('sd').close();return}
-  const c={start:$('s-start').value,end:$('s-end').value,goal:+$('s-goal').value,minMin:+$('s-min').value,maxDay:+$('s-max').value,maxWeek:+$('s-week').value,need:+$('s-need').value};
-  if(c.need>c.maxWeek){$('s-msg').textContent='Ukebonusen kan ikke kreve flere økter enn det som teller.';return}
-  if(!okDay(c.start)||!okDay(c.end)||c.end<=c.start){$('s-msg').textContent='Siste dag må komme etter første dag.';return}
-  try{const p=my(),n=$('s-name').value.trim()||p.name,co=document.querySelector('[name=s-c]:checked')?.value||p.color;
-    if(n!==p.name||co!==p.color)await db.doc('players/'+me).update({name:n,color:co});
-    if(Object.keys(c).some(k=>c[k]!==cfg[k])){await db.doc('config/season').set(c);const d=new Date();chatSub(mkey(d));await db.collection(`chat/${me}/${mkey(d)}`).doc().set({t:+d,sys:true,text:`endret reglene: ${long(c.start)} til ${long(c.end)}, ${c.goal} poeng til månen, minst ${c.minMin} min, maks ${c.maxDay} per dag og ${c.maxWeek} per uke, bonus ved ${c.need}`})}
-    $('sd').close();toast('Lagret.')}catch(x){$('s-msg').textContent=oops(x)}
+  e.preventDefault();if(!can())return;
+  const go=$('sf').querySelector('.go'),msg=$('s-msg');
+  go.disabled=true;
+  try{
+    if(!$('s-me').disabled){
+      const n=$('s-name').value.trim(),co=document.querySelector('[name=s-c]:checked')?.value;
+      if(!n||!co){msg.textContent='Velg navn og farge.';return}
+      if(n!==my().name||co!==my().color)await db.doc('players/'+me).update({name:n,color:co});
+    }else{
+      const c={start:$('s-start').value,end:$('s-end').value,goal:+$('s-goal').value,minMin:+$('s-min').value,maxDay:+$('s-max').value,maxWeek:+$('s-week').value,need:+$('s-need').value};
+      if(c.need>c.maxWeek){msg.textContent='Ukebonusen kan ikke kreve flere økter enn det som teller.';return}
+      if(!okDay(c.start)||!okDay(c.end)||c.end<=c.start){msg.textContent='Siste dag må komme etter første dag.';return}
+      if(Object.keys(c).some(k=>c[k]!==cfg[k])){
+        if(!confirm('Endre reglene for hele gruppa?'))return;
+        await db.doc('config/season').set(c);
+        const d=new Date();chatSub(mkey(d));
+        try{await db.collection(`chat/${me}/${mkey(d)}`).doc().set({t:+d,sys:true,text:`endret reglene: ${long(c.start)} til ${long(c.end)}, ${c.goal} poeng til månen, minst ${c.minMin} min, maks ${c.maxDay} per dag og ${c.maxWeek} per uke, bonus ved ${c.need}`})}
+        catch{$('s-editor').close();toast('Reglene er lagret, men chatten ble ikke oppdatert.');return}
+      }
+    }
+    $('s-editor').close();updateSettings();toast('Lagret.');
+  }catch(x){msg.textContent=oops(x)}finally{go.disabled=false}
 });
+const deletion=$('delete-form'),deleteGo=deletion.querySelector('.go');
+deletion.oninput=()=>{deleteGo.disabled=deletion.hasAttribute('aria-busy')||!$('s-password').value||!$('s-confirm').checked};
+$('delete-dialog').onclose=()=>{deletion.reset();$('s-delete-msg').textContent='';deleteGo.disabled=true};
+deletion.onsubmit=async e=>{
+  e.preventDefault();
+  if(deleteGo.disabled||!deletion.checkValidity())return;
+  deleteGo.disabled=true;
+  deletion.setAttribute('aria-busy','true');
+  $('s-delete-msg').textContent='Sletter kontoen …';
+  const password=$('s-password').value;
+  deletion.reset();
+  try{await BRapp.deleteAccount(password)}catch(x){
+    deletion.removeAttribute('aria-busy');deletion.reset();
+    if($('delete-dialog').open)$('s-delete-msg').textContent=x.message;
+  }
+};
 
 /* Klikk */
-let qt=0;
 const inv=()=>LINK+'#bli-'+BRapp.code,cp=async t=>{try{await navigator.clipboard.writeText(t);toast('Lenken er kopiert.')}catch{toast('Kunne ikke kopiere. Send gruppekoden i stedet.')}};
 const ACT={
-  hv(b,i){hv=i;hday=null;draw()},hday(b,i){hday=i;draw()},hw(b,i){hoff=Math.max(0,hoff+ +i);hday=null;draw()},helse(){hdel=false;$('h-ap').hidden=true;$('h-tok').textContent='';$('g-msg').hidden=true;$('hm-d').value=$('hm-d').max=iso(new Date());for(const x of document.querySelectorAll('[name=h-s]'))x.checked=!!hst?.on&&x.value===(hst.share?'1':'0');vHd();$('hd').showModal();hload()},
+  editS,
+  deleteAccount(){if(deletion.hasAttribute('aria-busy')){toast('Sletting pågår.');return}$('s-transfer').hidden=!BRapp.owner;$('delete-dialog').showModal()},
+  async reminder(b){
+    b.disabled=true;
+    try{
+      if(pushOn){await BRapp.push.disable();pushOn=false;draw();toast('Påminnelse slått av.')}
+      else await ACT.push();
+      updateSettings();
+    }catch{toast('Kunne ikke endre påminnelsen. Prøv igjen.')}
+    finally{b.disabled=false}
+  },
+  hv(b,i){hv=i;hday=null;draw()},hday(b,i){hday=i;draw()},hw(b,i){hoff=Math.max(0,hoff+ +i);hday=null;draw()},helse(){hdel=false;$('h-ap').hidden=true;$('h-tok').textContent='';$('g-msg').hidden=true;$('hm-d').value=$('hm-d').max=healthDay();$('hm-d').min=plus(healthDay(),-40);for(const x of document.querySelectorAll('[name=h-s]'))x.checked=x.value===(hst?.share?'1':'0');vHd();$('hd').showModal();$('hd').scrollTop=0;hload()},
   async hsync(b){b.disabled=true;try{const r=await BRapp.health.sync();hs0=Date.now();await BRapp.health.load();toast(r.ran===false?'Det ble hentet nå nettopp. Vent et minutt.':r.okter?`${okt(r.okter)} hentet fra Garmin.`:'Hentet fra Garmin. Ingen nye økter.')}catch(x){toast(x?.message||oops())}b.disabled=false;hload()},
   async gon(b){b.disabled=true;try{await BRapp.health.auto(true);const r=await BRapp.health.sync();hs0=Date.now();await BRapp.health.load();toast(r.okter?`${okt(r.okter)} hentet fra Garmin.`:'Slått på. Nye økter kommer inn når klokka er synkronisert.')}catch(x){toast(x?.message||oops())}b.disabled=false;hload()},
   async goff(){try{await BRapp.health.auto(false);toast('Øktene dine hentes ikke fra Garmin. Du kan slå det på under Økter.')}catch{toast(oops())}hload()},
-  async hkey(){try{if(!await hshare())return;$('h-tok').textContent=await BRapp.health.key();$('h-url').textContent=BRapp.health.url;$('h-ap').hidden=false;hload()}catch{toast(oops())}},
+  async hkey(){try{if(!await hshare())return;const key=await BRapp.health.key();if(!$('hd').open)return;$('h-tok').textContent=key;$('h-url').textContent=BRapp.health.url;$('h-ap').hidden=false;hload()}catch{toast(oops())}},
   async hcp(b,i){try{await navigator.clipboard.writeText($(i).textContent);toast('Kopiert.')}catch{toast('Kunne ikke kopiere. Hold fingeren på teksten i stedet.')}},
   async hoff(b,i){try{await BRapp.health.off(i);$('h-ap').hidden=true;toast('Koblet fra. Tallene som er hentet, ligger igjen.');hload()}catch{toast(oops())}},
   async hdel(){if(!hdel){hdel=true;vHd();return}hdel=false;try{await BRapp.health.off('alt');await BRapp.health.load();for(const x of document.querySelectorAll('[name=h-s]'))x.checked=false;toast('Alle søvn- og skrittallene dine er slettet.');hload()}catch{toast(oops())}},
@@ -992,22 +1443,59 @@ const ACT={
   copyl(){if(BRapp.code)cp(inv())},
   async freshl(){try{await BRapp.fresh();vInv();toast('Ny lenke er klar. Den gamle virker ikke lenger.')}catch{toast(oops())}},
   async rmp(b,i){if(rm!==i){rm=i;vInv();return}rm=null;try{await BRapp.remove(i);toast('Fjernet fra gruppa. Lenken er byttet.')}catch{toast(oops())}vInv()},
-  logout(){BRapp.logout()},async push(){const p=BRapp.push;if(p.needsHome){toast('Legg appen på hjemskjermen først, og åpne den derfra.');return}if(!p.supported){toast('Denne nettleseren støtter ikke varsler.');return}try{await p.enable();pushOn=true;draw();toast('Varsler er på. Du får et testvarsel nå.')}catch(x){toast(/^Varsler/.test(x?.message||'')?x.message:'Varsler kunne ikke slås på. Prøv igjen.')}},
+  logout(){if(confirm('Logge ut av GymPack?'))BRapp.logout()},async push(){const p=BRapp.push;if(p.needsHome){toast('Legg appen på hjemskjermen først, og åpne den derfra.');return}if(!p.supported){toast('Denne nettleseren støtter ikke varsler.');return}try{await p.enable();pushOn=true;draw();toast('Varsler er på. Du får et testvarsel nå.')}catch(x){toast(/^Varsler/.test(x?.message||'')?x.message:'Varsler kunne ikke slås på. Prøv igjen.')}},
   tomat(){nav('middag')},dcancel(){dpic=null;$('d-title').value='';draw()},dtit(b,i){tid=tid===i?null:i;draw();if(tid)requestAnimationFrame(()=>requestAnimationFrame(()=>$('t-in')?.focus()))},
   kom(b,i){if(!can())return;kid=i;$('k-text').value='';vKom();$('kd').showModal();$('k-text').focus()},
   kdel(b,i){const x=(K[me]||[]).find(x=>x.id===i);if(!x)return;const{id,...d}=x,r=db.doc(`comments/${me}/items/${id}`);r.delete().then(()=>toast('Kommentaren er slettet.',()=>r.set(d).catch(x=>toast(oops(x))))).catch(x=>toast(oops(x)))},
   ddel(b,i){const x=(F[me]||[]).find(x=>x.id===i);if(!x)return;const{id,...d}=x,r=db.doc(`meals/${me}/items/${id}`);let back=false;r.delete().then(()=>{toast('Middagen er slettet.',()=>{back=true;r.set(d).catch(x=>toast(oops(x)))});if(d.photo)setTimeout(()=>back||assets?.delete(d.photo).catch(()=>{}),9000)}).catch(x=>toast(oops(x)))},
-  async qlog(b,i){if(!can()||Date.now()-qt<1500)return;qt=Date.now();const[k,n,...o]=i.split('|'),own=o.join('|'),sec=n*60,d0=new Date(Date.now()-sec*1e3),d={sport:k,title:titleOf(k,own,d0.getHours()),day:iso(d0),time:hm(d0),sec,created:Date.now()};if(own)d.own=own;
-    const r=db.collection(`workouts/${me}/items`).doc(),was=T[me]?.n||0;boost=me;full=false;$('pane').scrollTo({top:0,behavior:'smooth'});
-    try{await r.set(d);setTimeout(()=>{tally();const g=(T[me]?.n||0)-was;toast(`${own||sp(k).n} ${n} min er logget${g?`, ${g} poeng`:', men gir ikke poeng'}.`,()=>r.delete().catch(x=>toast(oops(x))));setTimeout(()=>{boost=null;draw()},2200)},300)}catch(x){boost=null;toast(oops(x))}},
+  async qlog(b,i){
+    if(quickBusy||performance.now()-lastQuick<1500||!can())return;
+    const [sport,n,...rest]=i.split('|'),own=rest.join('|'),sec=n*60,start=new Date(Date.now()-sec*1000);
+    const d={sport,title:titleOf(sport,own,start.getHours()),day:iso(start),time:hm(start),sec,created:Date.now()};
+    if(own)d.own=own;
+    const r=db.collection(`workouts/${me}/items`).doc(),was=T[me]?.n||0;
+    quickBusy=true;quickLog();quickStatus('Lagrer …');
+    try{
+      await write('w'+r.id,()=>r.set(d));
+      lastQuick=performance.now();
+      tally();
+      const gain=(T[me]?.n||0)-was;
+      quickStatus(`${own||sp(sport).n} · ${n} min lagret${gain>0?' · +'+gain+' poeng':''}`,async()=>{
+        quickBusy=true;quickLog();quickStatus('Fjerner …');
+        try{
+          await write('w'+r.id,()=>r.delete());
+          lastQuick=-Infinity;quickStatus('Økta er fjernet.');
+        }catch(x){quickStatus(oops(x))}
+        finally{quickBusy=false;quickLog()}
+      });
+    }catch(x){quickStatus(oops(x))}
+    finally{quickBusy=false;quickLog()}
+  },
+  repeat(b,i){
+    const w=(W[me]||[]).find(w=>w.id===i);
+    if(!w||!can())return;
+    // Bruk bare treningsfeltene som mal. Bilder, rute og importkilde tilhører den opprinnelige økta.
+    const {sport,own,sec,km,elev,ex}=w,start=new Date(Date.now()-sec*1000);
+    openW({sport,own,sec,km,elev,ex,title:'',day:iso(start),time:hm(start)});
+    stamp=true;
+  },
   async copy(){const t=report();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}toast(ok?'Kopiert. Lim inn i gruppechatten deres.':'Kopieringen ble stoppet av nettleseren.')},
   free(){if(!can())return;const w=curW(),f=T[me].free,on=f.includes(w);if(!on&&f.length>=FREE)return;write('fri',()=>db.doc('players/'+me).update({fri:on?f.filter(x=>x!==w):[...f,w]})).then(()=>toast(on?'Friuka er angret.':`Friuke i uke ${weekNo(w)}. God bedring eller god tur.`)).catch(x=>toast(oops(x)))},
+  race(){$('race').showModal();scene()},
+  stats(){renderStats();$('stats').showModal()},
+  rules(){$('rulebook').showModal()},
+  async share(){
+    if(navigator.share){
+      try{await navigator.share({text:report()});return}catch(e){if(e.name==='AbortError')return}
+    }
+    await ACT.copy();
+  },
   zoom(){full=!full;scene()},settings:openS,new:()=>openW(),close(b){b.closest('dialog').close()},clear(){clearW();wsync()},
   addex(){exs.push({n:'',s:exs.at(-1)?.s||'',r:exs.at(-1)?.r||'',k:''});drawEx();$(`ex-${exs.length-1}-n`).focus()},rmex(b,i){exs.splice(i,1);drawEx();picks()},
   pickex(b,n){const e=lastEx().get(n);exs=exs.filter(x=>x.n||x.r);exs.push({n,s:e?.s||'',r:e?.r||'',k:e?.k?String(e.k).replace('.',','):''});drawEx();picks();const f=$(`ex-${exs.length-1}-${e?'k':'s'}`);f.focus();f.scrollIntoView({block:'nearest'})},
   dur(b,m){$('w-hr').value=Math.floor(m/60)||'';$('w-min').value=m%60||'';$('w-sek').value='';wsync()},nopic(){pic=keepPic=null;picv()},
-  who(b,i){who=i;shown=20;draw()},more(){shown+=20;draw()},met(b,i){met=i;$('m-val').value='';$('tip').hidden=true;draw()},
-  edit(b,i){const w=(W[me]||[]).find(w=>w.id===i);if(w)openW(w)},
+  who(b,i){who=i;shown=20;draw()},more(){shown+=20;draw()},met(b,i){openMetric(i,P.some(p=>bodyOf(p.id,i).length))},madd(b){openMetric(b.id==='m-add'?'vekt':met,false)},
+  edit(b,i){const w=(W[me]||[]).find(w=>w.id===i);if(w){quickStatus('');openW(w)}},
   like(b,i){if(!can())return;const on=!L[me]?.[i];write('like',async()=>{const r=db.doc('likes/'+me),s=await r.get();if(s.exists)await r.update({[i]:on});else if(!s.metadata?.fromCache)await r.set({[i]:on})}).catch(x=>toast(oops(x)))},
   talk(b,i){ref=i;nav('chat');showRef();$('c-text').focus()},unref(){ref=null;showRef()},
   goto(b,i){who='alle';shown=1e3;nav('okter');paint();$('a-'+i)?.scrollIntoView({block:'start'})},
@@ -1027,7 +1515,7 @@ const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 const cleanW=w=>okDay(w.day)&&w.sec>0?[{...w,sec:+w.sec,km:+w.km||0,elev:+w.elev||0,time:/^\d\d:\d\d$/.test(w.time)?w.time:'12:00',title:String(w.title||sp(w.sport).n),created:+w.created||+dt(w.day)}]:[];
 function sub(k,ref,fn){if(subs[k])return;subs[k]=ref.onSnapshot(s=>{fn(s);draw()},e=>{delete subs[k];if(e.code==='revoked')say('Mistet kontakten med lagringen. Last siden på nytt.')})}
 function chatSub(k){if(!months.includes(k)){months.push(k);months.sort().reverse()}for(const p of P)sub(`c${p.id}${k}`,db.collection(`chat/${p.id}/${k}`),s=>{(C[p.id]??={})[k]=rows(s).filter(m=>m.t>0&&m.text)})}
-function people(){for(const p of P){sub('w'+p.id,db.collection(`workouts/${p.id}/items`),s=>{W[p.id]=rows(s).flatMap(cleanW)});sub('b'+p.id,db.collection(`measures/${p.id}/items`),s=>{B[p.id]=rows(s)});sub('f'+p.id,db.collection(`meals/${p.id}/items`),s=>{F[p.id]=rows(s).filter(x=>okDay(x.day)&&/^[\w.-]{4,120}$/.test(x.photo||'')).map(x=>({...x,created:+x.created||0,title:String(x.title||'').slice(0,40)}))});sub('h'+p.id,db.collection(`health/${p.id}/items`),s=>{HS[p.id]=rows(s).filter(x=>okDay(x.day)).map(x=>({...x,steps:+x.steps||0,sleep:+x.sleep||0,score:+x.score||0,goal:+x.goal||0,dist:+x.dist||0,deep:+x.deep||0,rem:+x.rem||0,light:+x.light||0,awake:+x.awake||0,bed:/^\d\d:\d\d$/.test(x.bed)?x.bed.replace(':','.'):'',up:/^\d\d:\d\d$/.test(x.up)?x.up.replace(':','.'):''}))});sub('k'+p.id,db.collection(`comments/${p.id}/items`),s=>{K[p.id]=rows(s).filter(c=>c.meal&&c.text&&c.t>0).map(c=>({...c,text:String(c.text)}))});sub('l'+p.id,db.doc('likes/'+p.id),s=>{L[p.id]=s.exists?s.data():{}})}const d=new Date();chatSub(mkey(d));d.setDate(0);chatSub(mkey(d));months.forEach(chatSub)}
+function people(){for(const p of P){sub('w'+p.id,db.collection(`workouts/${p.id}/items`),s=>{W[p.id]=rows(s).flatMap(cleanW)});sub('b'+p.id,db.collection(`measures/${p.id}/items`),s=>{B[p.id]=rows(s)});sub('f'+p.id,db.collection(`meals/${p.id}/items`),s=>{F[p.id]=rows(s).filter(x=>okDay(x.day)&&/^[\w.-]{4,120}$/.test(x.photo||'')).map(x=>({...x,created:+x.created||0,title:String(x.title||'').slice(0,40)}))});sub('h'+p.id,db.collection(`health/${p.id}/items`),s=>{HS[p.id]=rows(s).filter(x=>okDay(x.day)).map(x=>({...x,steps:Number.isFinite(x.steps)&&x.steps>=0&&x.steps<=150000?x.steps:null,sleep:x.sleep>0&&x.sleep<=86400?+x.sleep:null,score:+x.score||0,goal:+x.goal||0,dist:+x.dist||0,deep:+x.deep||0,rem:+x.rem||0,light:+x.light||0,awake:+x.awake||0,bed:/^\d\d:\d\d$/.test(x.bed)?x.bed.replace(':','.'):'',up:/^\d\d:\d\d$/.test(x.up)?x.up.replace(':','.'):''}))});sub('k'+p.id,db.collection(`comments/${p.id}/items`),s=>{K[p.id]=rows(s).filter(c=>c.meal&&c.text&&c.t>0).map(c=>({...c,text:String(c.text)}))});sub('l'+p.id,db.doc('likes/'+p.id),s=>{L[p.id]=s.exists?s.data():{}})}const d=new Date();chatSub(mkey(d));d.setDate(0);chatSub(mkey(d));months.forEach(chatSub)}
 async function start(st){
   if(st?.f){tab=st.tab;met=MET[st.met]?st.met:met;exs=st.exs||[];drawEx();edit=st.edit;route=st.route;keepPic=st.keepPic;stamp=st.stamp;ref=st.ref;for(const[i,v]of Object.entries(st.f)){const e=$(i);if(e)if(typeof v==='boolean')e.checked=v;else e.value=v}}else clearW();
   setTab(location.hash.slice(1)||tab);if(st?.wd)showW();
@@ -1044,7 +1532,7 @@ async function start(st){
 const ro1=new ResizeObserver(()=>{tally();scene();if(tab==='kropp')vKropp()});ro1.observe($('app'));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){people();draw();if(window.BRapp?.health)hload().then(hauto)}});setInterval(()=>{if(document.visibilityState==='visible')light()},3e5);
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({tab,met,exs,edit,route,keepPic,stamp,ref,wd:$('wd').open,f:Object.fromEntries([...document.querySelectorAll('input[id],textarea[id]')].filter(e=>e.type!=='file'&&!/^(ex-|[js]-)/.test(e.id)||e.id==='j-name').map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]))}));
+hot?.snapshot?.(()=>({tab,met,exs,edit,route,keepPic,stamp,ref,wd:$('wd').open,f:Object.fromEntries([...document.querySelectorAll('input[id],textarea[id]')].filter(e=>e.type!=='file'&&e.type!=='password'&&!/^(ex-|[jsg]-)/.test(e.id)||e.id==='j-name').map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]))}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>

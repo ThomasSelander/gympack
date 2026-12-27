@@ -46,7 +46,10 @@ Deno.test("Sletting krever gyldig økt og passord. Bruker-ID kommer alltid fra A
       headers: session ? { Authorization: "Bearer verified" } : {},
       body: JSON.stringify({ password, uid: "untrusted", email: "other@example.test" }),
     }));
-  expect((await call("valid", false)).status === 401);
+  const preflight = await handler(new Request(origin, { method: "OPTIONS" }));
+  expect(preflight.status === 204 && preflight.headers.get("access-control-allow-headers")?.includes("authorization") === true);
+  const denied = await call("valid", false);
+  expect(denied.status === 401 && denied.headers.get("access-control-allow-origin") === "*");
   expect((await call("invalid")).status === 400 && !removed && !deleted);
   expect((await call("valid")).status === 503 && !deleted);
   denyStorage = false;

@@ -14,6 +14,12 @@
 - Bruk eksisterende CSS-variabler og rakettfarger. Vis også plassering og poeng som tekst. Gi knapper tilgjengelige navn og vis feil ved skjemaet der brukeren kan rette dem.
 - Bruk norsk tallformat og godta desimalkomma. Kontroller endringer både i Chromium og med iPhone-profilen i WebKit.
 
+## Nettapp
+
+Raketten viser neste delmål og åpner kappløpet ved trykk. Plasser snarveiene for trening og middag før ukemål og stilling. Vis utvikling i en egen dialog, og legg innstillinger bak profilknappen. Behold samme rekkefølge på mobil og stor skjerm.
+
+Ved nettbrudd kan `sw.js` hente offentlige appfiler fra nettleseren. `backend.js` viser en skrivebeskyttet øktliste med tidspunkt for siste oppdatering og laster inn appen på nytt når nettet kommer tilbake.
+
 ## iPhone
 
 SwiftUI-klienten ligger i [ios](ios/README.md). Fem faner har hver sin navigasjonsstakk. Vanlig lesing og detaljvisninger bruker navigasjonslenker. Registrering, bilder og bekreftelser bruker ark og systemdialoger. På startsiden ligger raketten, snarveier til økt og middag, ukemål og stilling. Trykk på raketten for å se gruppas løp. Helse og personlige rekorder har egne detaljer under Kropp.

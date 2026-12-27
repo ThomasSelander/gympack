@@ -6,7 +6,7 @@ export default defineConfig({
   use: { baseURL, serviceWorkers: 'block', timezoneId: 'Europe/Oslo' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'iphone', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
+    { name: 'iphone', use: { ...devices['iPhone 14 Pro Max'], browserName: 'webkit' } },
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: { command: 'node scripts/test-server.js', url: baseURL },

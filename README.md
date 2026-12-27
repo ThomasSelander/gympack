@@ -8,6 +8,12 @@ Treningskonkurranse for en gjeng. Logg økter, del middagsbilder og se rakettene
 
 [Åpne Xcode-prosjektet](ios/GymPack.xcodeproj) eller les [oppsett, verifisering og distribusjon](ios/README.md). iOS-appen ligger ved siden av nettappen og bruker samme Supabase-prosjekt.
 
+## Nettapp
+
+Trykk på raketten for å åpne kappløpet, eller velg Se utvikling for å sammenligne resultater. Profilknappen åpner innstillinger og personvern. Etter et besøk med nett kan du lese egne økter uten nett hvis nettleseren har lagret appen og du fortsatt er innlogget. Lagring av endringer krever nett.
+
+Kontosletting på begge plattformer krever [migrering 6](ios/Server/6-delete-account.sql) og den oppdaterte funksjonen [delete-account](ios/Server/delete-account) med støtte for nettlesere. Følg [driftsveiledningen](ios/README.md) før publisering.
+
 ## Lokal kontroll av nettappen
 
 Bruk Node.js 22.13 eller nyere med npm. Kjør fra prosjektroten.

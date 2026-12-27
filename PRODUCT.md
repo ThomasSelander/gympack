@@ -9,6 +9,8 @@ GymPack hjelper en vennegjeng med å holde treningen i gang gjennom en sesong. D
 - Gruppa deler økter, middagsbilder og meldinger. Private målinger holdes utenfor konkurransen. Deling av søvn og skritt og automatisk import av Garmin-økter er egne valg.
 - Påminnelser er frivillige. I sesongen sjekker påminnelsesjobben klokken 20 i Oslo om dagens trening eller middag mangler.
 
+På nett og i iOS viser Raketten egen fremgang, ukemål og gruppas stilling. Medlemmet kan starte en økt fra forsiden, gjenta en tidligere økt, følge utviklingen over tid og lese egne økter ved nettbrudd. Nye kroppsmålinger er private til medlemmet velger å dele dem.
+
 ## Konkurransen
 
 Medlemmene kan endre sesongen og reglene. [Standardverdiene](scoring.js) gir et mål på 125 poeng.

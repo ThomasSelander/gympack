@@ -8,8 +8,12 @@ createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   const file = path === '/' ? 'index.html' : path.slice(1);
   const type = types[extname(file)];
-  // Tests must supply their own configuration. Never serve the live project URL.
-  if (!type || file.includes('/') || file === 'config.js') return res.writeHead(404).end();
+  // Også tjenestearbeideren skal bare få lokal testkonfigurasjon.
+  if (file === 'config.js') {
+    return res.writeHead(200, { 'Content-Type': types['.js'] })
+      .end('window.BR = { url: location.origin, key: "local-test" };');
+  }
+  if (!type || file.includes('/')) return res.writeHead(404).end();
   try {
     const data = await readFile('dist/' + file);
     res.writeHead(200, { 'Content-Type': type }).end(data);

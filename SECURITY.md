@@ -9,6 +9,13 @@ Klienten og alle filer på GitHub Pages er offentlige. En besøkende kan sende e
 - Private målinger under `data/users/<uid>` er for brukeren selv. Søvn og skritt under `health/<uid>` deles bare etter aktivt valg. Automatisk import av Garmin-økter er et eget valg. Importerte økter blir synlige for gruppa.
 - Eieren kan fjerne medlemmer. Det bytter gruppekoden og fjerner medlemskap, profil, push-abonnementer og helsetilkobling med tilhørende helsedata. Kontoen, økter, bilder og annen historikk kan fortsatt finnes. Signerte bildelenker utstedes for 24 timer. Tilgangsendringer kan ikke trekke tilbake kopier andre allerede har hentet.
 
+## Frakoblet nettapp
+
+- `sw.js` mellomlagrer bare navngitte offentlige appfiler. Hold API-svar og bilder utenfor dette lageret.
+- IndexedDB inneholder en AES-GCM-kryptert kopi av dato, tittel og varighet for opptil 100 egne økter. Kopien kontrolleres mot innlogget bruker og avvises etter sju dager. Utlogging, kontosletting, manglende sesjon og kjent tap av medlemskap utløser sletting.
+- Nøkkelen ligger i samme nettleser som kopien. Krypteringen beskytter ikke mot skript som kjører på samme opphav eller andre med tilgang til en aktiv innlogging. Logg ut på delte enheter.
+- Nettleseren kan sende en OPTIONS-forespørsel til `delete-account` uten innlogging. Selve slettingen krever gyldig brukersesjon og ny passordkontroll.
+
 ## Drift og kontroll
 
 - Legg bare prosjektadresse og publiserbar nøkkel i `config.js`. Hold tjenestenøkkelen i servermiljøet, Garmin-nøkler i Vault og cron-hemmeligheten og privat VAPID-nøkkel i `private.settings`. Apple-snarveien bruker en personlig nøkkel som lagres som hash på serveren. Unngå nøkler, invitasjoner, sesjoner, push-adresser og persondata i logger, testdata og feilrapporter.

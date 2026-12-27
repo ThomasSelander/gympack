@@ -1,7 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+const cors = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "authorization, apikey, content-type",
+};
+
 function error(status: number, message: string) {
-  return Response.json({ error: message }, { status });
+  return Response.json({ error: message }, { status, headers: cors });
 }
 
 export function accountHandler(url: string, publicKey: string, serviceKey: string, transport: typeof fetch = fetch) {
@@ -11,6 +17,7 @@ export function accountHandler(url: string, publicKey: string, serviceKey: strin
   };
   const admin = createClient(url, serviceKey, options);
   return async (request: Request) => {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return error(405, "Ugyldig metode.");
     const bearer = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
     if (!bearer) return error(401, "Logg inn på nytt.");
@@ -45,7 +52,7 @@ export function accountHandler(url: string, publicKey: string, serviceKey: strin
       }
       const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
       if (deleteError) throw deleteError;
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: cors });
     } catch {
       return error(503, "Slettingen kunne ikke fullføres. Prøv igjen.");
     }
