@@ -20,11 +20,14 @@ Kjør fra prosjektroten på macOS med Node, npm og Swift. Bruk `npm ci` før fø
 | `ios/verify.sh` | Sjekker plist og prosjektfil, Deno og SQL for kontosletting, streng samtidighetskontroll av delt Swift-kode og lokale integrasjonstester. Sammenligner resultatene med `scoring.js` og måler kjøretid. |
 | `ios/verify.sh --render` | Lager også [et lokalt bildegalleri](.build/Previews/index.html) med SwiftUI på macOS. Bildene viser to bredder og fargetemaer. |
 | `ios/simulator.sh` | Bygger Release for generisk iPhone uten signering og kjører UI-testene i en tilgjengelig iPhone-simulator. Krever ferdig konfigurert Xcode og en støttet simulator. |
-| `ios/simulator.sh <UDID>` | Velger en bestemt simulator fra `xcrun simctl list devices available`. Test både smal og stor skjerm. |
+| `ios/simulator.sh <UDID>` | Velger en bestemt simulator fra `xcrun simctl list devices available`. Automatisk valg prioriterer en startet simulator fra iPhone 14 Pro Max og nyere. Test iPhone 14 Pro Max og en nyere modell med siste tilgjengelige iOS. |
+| `ios/archive.sh` | Lager et usignert Release-arkiv under `ios/.build`. Sjekker iPhone-plattform, ikon, personvernmanifest, konfigurasjon, feilsøkingssymboler og at testmodusen er fjernet. Arkivet kan ikke lastes opp. |
 | `ios/verify.sh --ios` | Kjører lokale tester og deretter iOS-kontrollen. |
 | `npm run verify` | Kontrollerer nettappen og eksisterende databasefunksjoner. |
 
-Åpne resultatpakken i `ios/.build/*.xcresult` med Xcode for å inspisere skjermbildene fra UI-testene. Gjenta med mørk modus og større tekst. En SwiftUI-visning rendret på Mac har andre systemkontroller og dokumenterer ikke et vellykket iOS-bygg.
+UI-testene bruker fiktive kontoer og dekker blant annet lagring av en økt, siste melding i en lang chat, sesongregler, helse, personvern og tilgang til kontosletting før medlemskap. De kontrollerer at sletting uten passord er sperret. Ingen konto slettes i simulatoren.
+
+Åpne resultatpakken i `ios/.build/*.xcresult` med Xcode for å inspisere skjermbildene fra UI-testene. Gjenta med mørk modus og større tekst. For å hente ut bildene uten Xcode-vinduet kan du bruke `xcrun xcresulttool export attachments --path <resultatpakke> --output-path <ny-mappe>`. Filen `manifest.json` kobler hvert bilde til test og skjermnavn. En SwiftUI-visning rendret på Mac har andre systemkontroller og dokumenterer ikke et vellykket iOS-bygg.
 
 ## Supabase og drift
 

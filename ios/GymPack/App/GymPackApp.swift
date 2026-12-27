@@ -52,7 +52,8 @@ struct AppRoot: View {
                     Rocket(color: GP.flame).frame(height: 100)
                     ProgressView("Åpner GymPack …")
                 }
-            case .login, .join: LoginView()
+            case .login: LoginView()
+            case .join: NavigationStack { LoginView() }
             case .profile: NavigationStack { ProfileForm(first: true) }
             case .failed(let text):
                 ContentUnavailableView {

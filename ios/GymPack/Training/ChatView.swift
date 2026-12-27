@@ -35,14 +35,16 @@ struct Conversation: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 12) {
-                    ForEach(rows.indices, id: \.self) { i in
-                        let doc = rows[i]
+                    // Én stabil rad per hendelse gir riktig bunnposisjon også i lange samtaler.
+                    ForEach(Array(rows.enumerated()), id: \.element.path) { i, doc in
                         let day = Day.key(doc.activityTime)
-                        if i == 0 || day != Day.key(rows[i - 1].activityTime) {
-                            Text(Feed.date(day)).font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                                .padding(.top, 8)
+                        VStack(spacing: 12) {
+                            if i == 0 || day != Day.key(rows[i - 1].activityTime) {
+                                Text(Feed.date(day)).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                                    .padding(.top, 8)
+                            }
+                            entry(doc, reference: references[doc["ref"].string])
                         }
-                        entry(doc, reference: references[doc["ref"].string])
                     }
                     Color.clear.frame(height: 2).id("bottom")
                         .onAppear { isNearBottom = true }
@@ -63,14 +65,19 @@ struct Conversation: View {
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
             .safeAreaInset(edge: .bottom, spacing: 0) { composer }
-            .onChange(of: rows.last?.path, initial: true) { previous, last in
+            .task {
+                // Vent til den første visningen er lagt ut før vi går til siste melding.
+                await Task.yield()
+                if !Task.isCancelled { proxy.scrollTo("bottom", anchor: .bottom) }
+            }
+            .onChange(of: rows.last?.path) { previous, last in
                 if meal == nil && store.tab == .chat { store.markRead() }
                 if previous == nil || last == nil || isNearBottom || rows.last?.uid == store.uid {
-                    proxy.scrollTo("bottom")
+                    proxy.scrollTo("bottom", anchor: .bottom)
                 }
             }
-            .onChange(of: focused) { _, active in if active { proxy.scrollTo("bottom") } }
-            .onChange(of: showLatest) { _, _ in proxy.scrollTo("bottom") }
+            .onChange(of: focused) { _, active in if active { proxy.scrollTo("bottom", anchor: .bottom) } }
+            .onChange(of: showLatest) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
             .onChange(of: store.replyID, initial: true) { _, value in
                 if meal == nil, value != nil, store.tab == .chat { focused = true }
             }

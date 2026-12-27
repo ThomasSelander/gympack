@@ -43,7 +43,7 @@ struct LoginView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if !joining {
                         entry("E-post") {
-                            TextField("navn@eksempel.no", text: $email)
+                            TextField("E-post", text: $email, prompt: Text(verbatim: "navn@eksempel.no"))
                                 .textContentType(.username)
                                 #if os(iOS)
                                     .textInputAutocapitalization(.never).keyboardType(.emailAddress)
@@ -73,7 +73,7 @@ struct LoginView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle()).disabled(busy)
                 if joining {
-                    Button("Logg ut") { Task { await store.logout() } }.frame(maxWidth: .infinity)
+                    AccountActions()
                 } else {
                     Button(signup ? "Jeg har allerede en bruker" : "Har du en invitasjon? Lag bruker") {
                         signup.toggle()
@@ -103,7 +103,7 @@ struct LoginView: View {
 
     private func submit() {
         error = ""
-        guard joining || (email.contains("@") && password.count >= 8) else {
+        guard joining || (email.contains("@") && password.utf16.count >= 8) else {
             error = "Skriv en gyldig e-post og et passord med minst 8 tegn."
             return
         }
@@ -124,6 +124,17 @@ struct LoginView: View {
                 password = ""
             } catch { self.error = error.localizedDescription }
         }
+    }
+}
+
+private struct AccountActions: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button("Logg ut") { Task { await store.logout() } }.frame(minHeight: 44)
+            NavigationLink("Slett konto") { DeleteAccount() }.font(.footnote).frame(minHeight: 44)
+        }.frame(maxWidth: .infinity)
     }
 }
 
@@ -166,7 +177,7 @@ struct ProfileForm: View {
                 Button(first ? "Start reisen" : "Lagre profil") { save() }
                     .buttonStyle(PrimaryButtonStyle()).disabled(
                         busy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if first { Button("Logg ut") { Task { await store.logout() } }.frame(maxWidth: .infinity) }
+                if first { AccountActions() }
             }.padding(20).frame(maxWidth: 500)
         }
         .background(GP.background).navigationTitle(first ? "Din rakett" : "Profil")

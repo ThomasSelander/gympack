@@ -16,7 +16,7 @@ struct HomeView: View {
                     } label: {
                         FlightBanner(player: me, points: store.score(me.uid).points, goal: store.season.goal)
                     }
-                    .buttonStyle(.plain).accessibilityHint("Vis rakettløpet")
+                    .buttonStyle(.plain).accessibilityHint("Vis rakettløpet").accessibilityIdentifier("race")
                 }
                 let row =
                     type.isAccessibilitySize

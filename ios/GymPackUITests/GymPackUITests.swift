@@ -23,7 +23,7 @@ final class GymPackUITests: XCTestCase {
     func testNavigationAndWorkout() {
         let app = launch()
         XCTAssertTrue(app.buttons["Logg økt"].waitForExistence(timeout: 10))
-        shot("Raketten")
+        shot("Start")
         app.buttons["Logg økt"].tap()
         XCTAssertTrue(app.buttons["Lagre økt"].waitForExistence(timeout: 5))
         shot("Ny økt")
@@ -32,11 +32,87 @@ final class GymPackUITests: XCTestCase {
         for title in ["Økter", "Middag", "Kropp", "Chat", "Raketten"] {
             app.tabBars.buttons[title].firstMatch.tap()
             XCTAssertTrue(app.navigationBars[title == "Raketten" ? "GymPack" : title].waitForExistence(timeout: 5))
+            if title == "Chat" {
+                let message = app.staticTexts["Klokka ti passer bra for meg."]
+                XCTAssertTrue(message.waitForExistence(timeout: 5))
+                XCTAssertTrue(message.isHittable)
+            }
             shot(title)
         }
         app.buttons["Innstillinger"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Innstillinger"].waitForExistence(timeout: 5))
         shot("Innstillinger")
+    }
+
+    @MainActor
+    func testChatStartsAtLatestMessage() {
+        let app = launch("-chat")
+        let last = app.staticTexts["Klokka ti passer bra for meg."]
+        XCTAssertTrue(last.waitForExistence(timeout: 8))
+        XCTAssertTrue(last.isHittable)
+        shot("Siste melding")
+    }
+
+    @MainActor
+    func testRaceAndForms() {
+        let app = launch()
+        app.buttons["race"].tap()
+        XCTAssertTrue(app.navigationBars["Kappløpet"].waitForExistence(timeout: 5))
+        shot("Kappløpet")
+        app.buttons["Ferdig"].tap()
+        app.tabBars.buttons["Middag"].tap()
+        app.buttons["Del middag"].tap()
+        XCTAssertTrue(app.buttons["Del med gruppa"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Del med gruppa"].isEnabled)
+        shot("Del middag")
+        app.buttons["Avbryt"].tap()
+        app.tabBars.buttons["Kropp"].tap()
+        app.buttons["Ny måling"].tap()
+        XCTAssertTrue(app.navigationBars["Ny måling"].waitForExistence(timeout: 5))
+        shot("Ny måling")
+        app.buttons["Avbryt"].tap()
+        app.buttons["Helseinnstillinger"].tap()
+        XCTAssertTrue(app.navigationBars["Søvn og skritt"].waitForExistence(timeout: 5))
+        shot("Helseinnstillinger")
+    }
+
+    @MainActor
+    func testAccountAccessBeforeMembership() {
+        for flag in ["-join", "-profile"] {
+            let app = launch(flag)
+            let deletion = app.buttons["Slett konto"]
+            XCTAssertTrue(deletion.waitForExistence(timeout: 8))
+            shot(flag == "-join" ? "Gruppekode" : "Profil")
+            if !deletion.isHittable { app.swipeUp() }
+            deletion.tap()
+            let submit = app.buttons["Slett kontoen min"]
+            XCTAssertTrue(submit.waitForExistence(timeout: 5))
+            XCTAssertFalse(submit.isEnabled)
+            if flag == "-join" { shot("Slett konto") }
+        }
+    }
+
+    @MainActor
+    func testSeasonAndPrivacy() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["Logg økt"].waitForExistence(timeout: 8))
+        app.swipeUp()
+        for (link, title) in [("Se utvikling", "Utvikling"), ("Slik får du poeng", "Poengregler")] {
+            app.buttons[link].tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+            shot(title)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        app.buttons["Innstillinger"].firstMatch.tap()
+        for (link, title) in [
+            ("Sesong og regler", "Sesong og regler"), ("Inviter og administrer", "Gruppa"),
+            ("Personvern", "Personvern")
+        ] {
+            app.buttons[link].tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+            shot(title)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
     }
 
     @MainActor
@@ -47,5 +123,8 @@ final class GymPackUITests: XCTestCase {
         app.buttons["Logg inn"].tap()
         XCTAssertTrue(
             app.staticTexts["Skriv en gyldig e-post og et passord med minst 8 tegn."].waitForExistence(timeout: 4))
+        app.buttons["Har du en invitasjon? Lag bruker"].tap()
+        XCTAssertTrue(app.buttons["Lag bruker"].waitForExistence(timeout: 4))
+        shot("Registrering")
     }
 }
