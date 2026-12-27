@@ -1,4 +1,4 @@
-// Søvn og skritt fra Garmin (personlig API-nøkkel) og Apple Helse (snarvei på iPhone). Legges ut med verify_jwt = false: funksjonen sjekker selv.
+// Søvn, skritt og økter fra Garmin (personlig API-nøkkel) og Apple Helse (snarvei på iPhone). Legges ut med verify_jwt = false: funksjonen sjekker selv.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info" };
@@ -10,7 +10,22 @@ const back = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") - n
 
 const G = "https://personal.connectapi.garmin.com";
 class Msg extends Error {}
-async function garmin(key: string, days: number) {
+// Lokal tid fra Garmin, som millisekunder eller ISO-tekst
+const klokke = (v: unknown) => /^\d+$/.test(String(v)) ? new Date(Number(v)).toISOString().slice(11, 16) : String(v ?? "").match(/[T ](\d\d:\d\d)/)?.[1] ?? null;
+// Garmins navn på aktiviteter til typene i appen. Resten blir «Annet» med eget navn, og motorkjøring og pust hoppes over.
+const NAVN: Record<string, string> = { indoor_cardio: "Kondisjonstrening", hiit: "Intervalltrening", elliptical: "Ellipsemaskin", stair_climbing: "Trappemaskin", floor_climbing: "Trapper", indoor_rowing: "Roing", rowing: "Roing", bouldering: "Buldring", indoor_climbing: "Klatring", rock_climbing: "Klatring", tennis: "Tennis", padel: "Padel", paddelball: "Padel", badminton: "Badminton", squash: "Squash", basketball: "Basketball", volleyball: "Volleyball", handball: "Håndball", golf: "Golf", boxing: "Boksing", mixed_martial_arts: "Kampsport", pilates: "Pilates", multi_sport: "Multisport", snowboarding: "Snøbrett", resort_snowboarding: "Snøbrett", skating: "Skøyter", ice_hockey: "Ishockey", fitness_equipment: "Treningsapparat", other: "Økt" };
+export function okt(a: Record<string, any>) {
+  const k = String(a?.activityType?.typeKey ?? "other"), m = String(a?.startTimeLocal ?? "").match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/), sec = Math.round(+a?.duration || 0);
+  if (!m || !a.activityId || a.parentId || sec < 300 || /motor|driving|racing|atv|fly|snowmobil|breath|meditat|gaming|e_sport|hunting|fishing|sleep/.test(k)) return null;
+  const sport = /american_football/.test(k) ? "annet" : /soccer|football/.test(k) ? "fotball" : /strength/.test(k) ? "styrke" : /run|treadmill/.test(k) ? "lop" : /cycl|bik|ride|bmx/.test(k) ? "sykkel" : /skiing/.test(k) ? "ski" : /walk|hik|mountaineering/.test(k) ? "tur" : /swim/.test(k) ? "svom" : /yoga/.test(k) ? "yoga" : "annet";
+  const b = k.replace(/_(v\d|ws)$/, ""), own = sport === "annet" ? NAVN[b] ?? (b[0].toUpperCase() + b.slice(1).replaceAll("_", " ")).slice(0, 30) : null;
+  const h = +m[2].slice(0, 2), T: Record<string, string> = { lop: "Løpetur", styrke: "Styrke", sykkel: "Sykkeltur", ski: "Skitur", tur: "Gåtur", svom: "Svømming", fotball: "Fotball", yoga: "Yoga" };
+  const r: Record<string, unknown> = { gid: a.activityId, src: "garmin", sport, day: m[1], time: m[2], sec, created: Date.now(), title: `${own ?? T[sport]} ${h < 5 ? "om natta" : h < 10 ? "om morgenen" : h < 12 ? "på formiddagen" : h < 17 ? "på ettermiddagen" : "på kvelden"}` };
+  if (own) r.own = own;
+  if (["lop", "sykkel", "ski", "tur", "svom"].includes(sport)) { if (a.distance > 0) r.km = Math.round(a.distance) / 1000; if (a.elevationGain >= 1) r.elev = Math.round(a.elevationGain); }
+  return r;
+}
+async function garmin(key: string, days: number, fra?: string | null) {
   const t = await fetch(G + "/personalapitoken-service/personal-api/personal-api-key/token", { method: "POST", headers: { accept: "*/*", authorization: "ApiKey " + key }, signal: AbortSignal.timeout(20000) });
   if (t.status === 429) throw new Msg("Garmin har mange forespørsler nå. Vi prøver igjen senere.");
   if ([400, 401, 403, 404].includes(t.status)) throw new Msg("Garmin godtok ikke nøkkelen. Den kan være utløpt eller slettet. Lag en ny på Garmin Connect.");
@@ -23,14 +38,17 @@ async function garmin(key: string, days: number) {
     const j = JSON.parse(s); return Array.isArray(j) ? j : Object.values(j ?? {}).find(Array.isArray) ?? [];
   };
   const by: Record<string, Record<string, unknown>> = {}, row = (d: unknown) => /^\d{4}-\d\d-\d\d$/.test(String(d)) ? by[String(d)] ??= { day: d, src: "garmin" } : null;
-  for (const x of await get(`/usersummary-service/stats/steps/daily/${start}/${end}`)) { const r = row(x?.calendarDate); if (r && x.totalSteps != null) { r.steps = x.totalSteps; if (x.stepGoal) r.goal = x.stepGoal; } }
+  for (const x of await get(`/usersummary-service/stats/steps/daily/${start}/${end}`)) { const r = row(x?.calendarDate); if (r && x.totalSteps != null) { r.steps = x.totalSteps; if (x.stepGoal) r.goal = x.stepGoal; if (x.totalDistance) r.dist = x.totalDistance; } }
   await wait(600);
-  for (const x of await get(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${start}&endDate=${end}`)) { const r = row(x?.calendarDate); if (r && x.sleepTimeSeconds > 0) { r.sleep = x.sleepTimeSeconds; const s = x.sleepScores?.overall?.value; if (s) r.score = s; } }
-  return Object.values(by).filter((r) => "steps" in r || "sleep" in r);
+  for (const x of await get(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${start}&endDate=${end}`)) { const r = row(x?.calendarDate); if (r && x.sleepTimeSeconds > 0) { r.sleep = x.sleepTimeSeconds; const s = x.sleepScores?.overall?.value; if (s) r.score = s; r.deep = x.deepSleepSeconds; r.light = x.lightSleepSeconds; r.rem = x.remSleepSeconds; r.awake = x.awakeSleepSeconds; r.bed = klokke(x.sleepStartTimestampLocal); r.up = klokke(x.sleepEndTimestampLocal); } }
+  const rows = Object.values(by).filter((r) => "steps" in r || "sleep" in r);
+  if (!fra) return { rows, acts: [] };
+  await wait(600);
+  return { rows, acts: (await get(`/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${fra}&endDate=${end}`)).map(okt).filter((r) => r && String(r.day) >= fra) };
 }
-async function sync(uid: string, key: string, days: number) {
+async function sync(uid: string, key: string, fra?: string | null) {
   await srv("try", { uid });
-  try { const rows = await garmin(key, days); await srv("put", { uid, rows }); await srv("done", { uid }); return rows.length; }
+  try { const { rows, acts } = await garmin(key, 14, fra); await srv("put", { uid, rows }); const n = acts.length ? await srv("acts", { uid, rows: acts }) : 0; await srv("done", { uid }); return n as number; }
   catch (e) { const m = e instanceof Msg ? e.message : "Garmin svarer ikke akkurat nå. Vi prøver igjen senere."; if (!(e instanceof Msg)) console.error(e); await srv("done", { uid, val: m }); throw new Msg(m); }
 }
 
@@ -55,7 +73,9 @@ Deno.serve(async (req) => {
     if (cron) {
       if (!await srv("cron", { val: cron })) return out({ error: "ingen tilgang" }, 401);
       let ok = 0, bad = 0;
-      for (const { uid, key } of await srv("due")) { try { await sync(uid, key, 7); ok++; } catch { bad++; } await wait(1000); }
+      const b = await req.json().catch(() => ({}));
+      if (b.proev) { const [d] = await srv("due", { uid: b.proev }); return out(d ? (await garmin(d.key, 2, back(today(), 30))).acts.map((a) => ({ sport: a!.sport, own: a!.own, min: Math.round(+a!.sec! / 60), km: a!.km, day: a!.day })) : []); }
+      for (const { uid, key, fra } of await srv("due")) { try { await sync(uid, key, fra); ok++; } catch { bad++; } await wait(1000); }
       return out({ ok, bad });
     }
     const b = await req.json().catch(() => ({}));
@@ -68,10 +88,10 @@ Deno.serve(async (req) => {
     if (!uid || !await srv("member", { uid })) return out({ error: "Logg inn på nytt." }, 401);
     if (b.op === "connect") {
       const key = String(b.key ?? "").trim(); if (!/^\S{16,4000}$/.test(key)) return out({ error: "Lim inn hele nøkkelen fra Garmin Connect." }, 400);
-      const rows = await garmin(key, 14); await srv("connect", { uid, val: key }); await srv("put", { uid, rows }); await srv("done", { uid });
+      const { rows } = await garmin(key, 14); await srv("connect", { uid, val: key }); await srv("put", { uid, rows }); await srv("done", { uid });
       return out({ ok: true, days: rows.length, sleep: rows.filter((r) => r.sleep).length });
     }
-    if (b.op === "sync") { const [d] = await srv("due", { uid }); if (d) await sync(uid, d.key, 7); return out({ ok: true, ran: !!d }); }
+    if (b.op === "sync") { const [d] = await srv("due", { uid }); const n = d ? await sync(uid, d.key, d.fra) : 0; return out({ ok: true, ran: !!d, okter: n }); }
     return out({ error: "ukjent" }, 400);
   } catch (e) {
     if (e instanceof Msg) return out({ error: e.message }, 400);
