@@ -3,12 +3,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 extension Color {
-    init(rgb: Int) {
-        self.init(
-            red: Double((rgb >> 16) & 255) / 255,
-            green: Double((rgb >> 8) & 255) / 255,
-            blue: Double(rgb & 255) / 255)
-    }
     static func adaptive(_ day: Int, _ night: Int) -> Color {
         #if os(iOS)
             Color(uiColor: UIColor { traits in UIColor(Color(rgb: traits.userInterfaceStyle == .dark ? night : day)) })
@@ -22,13 +16,14 @@ extension Color {
 }
 
 enum GP {
-    static let accent = Color.adaptive(0x00695E, 0x69E4CB)
+    static let accent = Color.adaptive(0x00796B, 0x69E4CB)
     static let flame = Color.adaptive(0xC44610, 0xFF9663)
-    static let ink = Color.adaptive(0x122E30, 0xF3F8F7)
-    static let background = Color.adaptive(0xF4F6F3, 0x0C1518)
-    static let surface = Color.adaptive(0xFFFFFF, 0x182427)
+    static let ink = Color.adaptive(0x102A2A, 0xF3F8F7)
+    static let background = Color.adaptive(0xF5F7F8, 0x0B1416)
+    static let surface = Color.adaptive(0xFFFFFF, 0x152326)
     static let onAccent = Color.adaptive(0xFFFFFF, 0x052E2D)
-    static let gutter: CGFloat = 18
+    static let muted = Color.adaptive(0x526568, 0xB9CBCC)
+    static let gutter: CGFloat = 20
     static let colors: [(String, String, Color)] = [
         ("rod", "Rød", Color(rgb: 0xE44437)), ("gul", "Gul", Color(rgb: 0xFFBD32)),
         ("turkis", "Turkis", Color(rgb: 0x14B999)), ("lilla", "Lilla", Color(rgb: 0x8962E6)),
@@ -50,18 +45,51 @@ struct Panel<Content: View>: View {
     }
 }
 
+extension Doc {
+    var profilePhotoID: String? {
+        let value = self["profilePhoto"].string
+        let prefix = uid + "_profile_"
+        guard value.hasPrefix(prefix), value.hasSuffix(".jpg"),
+            UUID(uuidString: String(value.dropFirst(prefix.count).dropLast(4))) != nil
+        else { return nil }
+        return value
+    }
+}
+
 struct Avatar: View {
+    @Environment(AppStore.self) private var store
+    @State private var thumbnail: CGImage?
+    @State private var loadedID: String?
     let player: Doc?
     var size: CGFloat = 36
+    private var initials: String {
+        let words = player?.name.split(whereSeparator: \.isWhitespace) ?? []
+        let letters = words.prefix(2).compactMap(\.first)
+        return letters.isEmpty ? "?" : String(letters).uppercased()
+    }
     var body: some View {
         let color = player?.color ?? GP.accent
         ZStack {
-            Circle().fill(color.opacity(0.17))
-            Text(String(player?.name.prefix(1) ?? "?").uppercased())
-                .font(.system(size: size * 0.44, weight: .bold, design: .rounded))
+            Circle().fill(
+                LinearGradient(
+                    colors: [color.opacity(0.34), color.opacity(0.08)], startPoint: .topLeading,
+                    endPoint: .bottomTrailing))
+            Text(initials)
+                .font(.system(size: size * (initials.count > 1 ? 0.36 : 0.44), weight: .bold, design: .rounded))
                 .foregroundStyle(GP.ink)
+            if let thumbnail, let loadedID, loadedID == player?.profilePhotoID {
+                Image(decorative: thumbnail, scale: 1).resizable().scaledToFill()
+                    .frame(width: size, height: size).clipShape(Circle())
+            }
         }
         .frame(width: size, height: size)
+        .task(id: player?.profilePhotoID) {
+            thumbnail = nil
+            guard let id = player?.profilePhotoID, !store.preview, !store.offline,
+                let data = try? await store.api.avatar(id), !Task.isCancelled else { return }
+            loadedID = id
+            thumbnail = Photo.thumbnail(data)
+        }
         .overlay(Circle().strokeBorder(color, lineWidth: 2))
         .accessibilityHidden(true)
     }
@@ -81,11 +109,21 @@ struct PrimaryButtonStyle: ButtonStyle {
 }
 
 enum Photo {
-    static func jpeg(_ data: Data) async throws -> Data {
+    static func thumbnail(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: 180,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    static func jpeg(_ data: Data, maxSize: Int = 1400) async throws -> Data {
         try await Task.detached(priority: .userInitiated) {
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceThumbnailMaxPixelSize: 1400,
+                kCGImageSourceThumbnailMaxPixelSize: maxSize,
                 kCGImageSourceCreateThumbnailWithTransform: true,
             ]
             let result = NSMutableData()

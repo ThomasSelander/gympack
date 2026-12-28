@@ -130,7 +130,7 @@ async function load() {
 /* Bilder: midlertidige lenker fra en lukket mappe */
 const urls = new Map(), sign = id => { const c = urls.get(id); if (c && c.t > Date.now()) return c.p; const p = sb.storage.from('photos').createSignedUrl(id, 86400).then(r => { if (r.error) { urls.delete(id); throw r.error } return r.data.signedUrl }); urls.set(id, { p, t: Date.now() + 8e7 }); return p };
 const paint = () => document.querySelectorAll('img[data-blob]').forEach(i => { const id = i.dataset.blob; if (i._b === id) return; i._b = id; if (id) sign(id).then(u => { if (i.dataset.blob === id) i.src = u }).catch(() => i._b = null) });
-const assets = { async upload(b) { const id = `${uid}_${crypto.randomUUID()}.jpg`, { error } = await sb.storage.from('photos').upload(id, b, { contentType: b.type || 'image/jpeg' }); if (error) throw { code: 'unavailable', message: error.message }; return { id } }, async delete(id) { await sb.storage.from('photos').remove([id]) } };
+const assets = { async upload(b, profile = false) { const id = `${uid}_${profile ? 'profile_' : ''}${crypto.randomUUID()}.jpg`, { error } = await sb.storage.from('photos').upload(id, b, { contentType: b.type || 'image/jpeg' }); if (error) throw { code: 'unavailable', message: error.message }; return { id } }, async delete(id) { await sb.storage.from('photos').remove([id]) } };
 
 /* Varsler */
 const fnUrl = BR.url + '/functions/v1/remind', b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));

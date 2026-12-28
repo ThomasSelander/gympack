@@ -6,7 +6,7 @@ build="$PWD/ios/.build"
 mkdir -p "$build"
 export TZ=Europe/Oslo
 
-plutil -lint ios/GymPack/{Info.plist,PrivacyInfo.xcprivacy} ios/GymPack.xcodeproj/project.pbxproj
+plutil -lint ios/{GymPack,Widget}/{Info.plist,Score.entitlements} ios/GymPack/PrivacyInfo.xcprivacy ios/GymPack.xcodeproj/project.pbxproj
 node --test ios/Verification/DeleteAccountChecks.mjs
 deno="$PWD/node_modules/.bin/deno"
 config=supabase/functions/deno.json

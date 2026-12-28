@@ -3,12 +3,18 @@ import SwiftUI
 struct WorkoutsView: View {
     @Environment(AppStore.self) private var store
     @State private var filter = ""
+    @State private var sport = ""
+    @State private var period = LogPeriod.all
     @State private var adding = false
     @State private var health = false
     @State private var focus: Doc?
 
     private var workouts: [Doc] {
-        store.workouts.filter { filter.isEmpty || $0.uid == filter }.sorted(by: mostRecent)
+        let today = Day.key()
+        return store.workouts.filter {
+            (filter.isEmpty || $0.uid == filter) && (sport.isEmpty || $0["sport"].string == sport)
+                && period.includes($0.day, season: store.season, today: today)
+        }.sorted(by: mostRecent)
     }
 
     var body: some View {
@@ -17,14 +23,24 @@ struct WorkoutsView: View {
                 QuickLog()
                 filters
                 let list = workouts
-                if list.isEmpty {
+                if list.isEmpty && (!sport.isEmpty || !filter.isEmpty || period != .all) {
+                    ContentUnavailableView {
+                        Label("Ingen treff", systemImage: "line.3.horizontal.decrease.circle")
+                    } actions: {
+                        Button("Vis alle økter") {
+                            sport = ""
+                            filter = ""
+                            period = .all
+                        }
+                    }
+                } else if list.isEmpty {
                     ContentUnavailableView(
                         "Ingen økter ennå", systemImage: "figure.run",
                         description: Text("Den første økta løfter raketten fra bakken."))
                 }
                 ForEach(list, id: \.path) { activity in
                     WorkoutPost(workout: activity)
-                    Divider()
+                        .padding(16).background(GP.surface, in: RoundedRectangle(cornerRadius: 20))
                 }
             }
             .padding(.horizontal, GP.gutter).padding(.vertical, 16)
@@ -47,7 +63,7 @@ struct WorkoutsView: View {
         }
     }
 
-    private var filters: some View {
+    @ViewBuilder private var filters: some View {
         HStack {
             Text("Treningslogg").font(.title2.bold())
             Spacer()
@@ -62,6 +78,21 @@ struct WorkoutsView: View {
             }
             .accessibilityLabel("Filtrer økter")
         }
+        ViewThatFits(in: .horizontal) {
+            HStack { filterPickers }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading) { filterPickers }
+        }
+        .font(.subheadline.weight(.medium))
+    }
+
+    @ViewBuilder private var filterPickers: some View {
+        Picker("Aktivitetstype", selection: $sport) {
+            Text("Alle aktiviteter").tag("")
+            ForEach(Sport.keys, id: \.self) { key in Text(Sport.name(key)).tag(key) }
+        }.pickerStyle(.menu).labelsHidden().frame(minHeight: 44)
+        Picker("Periode", selection: $period) {
+            ForEach(LogPeriod.allCases) { Text($0.rawValue).tag($0) }
+        }.pickerStyle(.menu).labelsHidden().frame(minHeight: 44)
     }
 }
 
@@ -205,8 +236,7 @@ struct WorkoutPost: View {
     private var sport: String { workout["sport"].string }
     private var subtitle: String {
         let title = workout["own"].string.isEmpty ? Sport.name(sport) : workout["own"].string
-        let source = workout["src"].string == "garmin" ? " · Garmin" : ""
-        return "\(Feed.date(workout.day)) \(workout["time"].string) · \(title)" + source
+        return "\(Feed.date(workout.day)) \(workout["time"].string) · \(title)"
     }
     private var stats: [(String, String)] {
         let km = workout["km"].double
@@ -247,23 +277,33 @@ struct WorkoutPost: View {
                     Image(systemName: Sport.icon(sport)).font(.title2).foregroundStyle(owner?.color ?? GP.accent)
                 }
             }
-            Text(workout["title"].string).font(.title3.bold())
+            if workout["src"].string == "garmin" {
+                Label("Garmin", systemImage: "applewatch").font(.footnote.bold())
+                    .foregroundStyle(GP.accent).padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(GP.accent.opacity(0.10), in: Capsule())
+            }
+            Text(workout["title"].string).font(.title2.bold())
             if !workout["note"].string.isEmpty { Text(workout["note"].string).font(.subheadline) }
             metrics
             if !workout["route"].string.isEmpty {
                 RouteLine(route: workout["route"].string).stroke(
                     owner?.color ?? GP.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
                 )
-                .frame(height: 140).padding(12).background(GP.surface, in: RoundedRectangle(cornerRadius: 16))
+                .frame(height: 185).padding(14).background(GP.background, in: RoundedRectangle(cornerRadius: 16))
                 .accessibilityLabel("Løype fra økta")
             }
             if !workout["photo"].string.isEmpty {
-                RemotePhoto(id: workout["photo"].string).frame(height: 230).clipShape(
+                RemotePhoto(id: workout["photo"].string).frame(height: 260).clipShape(
                     RoundedRectangle(cornerRadius: 16))
             }
             if let why = store.score(workout.uid).why[workout.id], !why.isEmpty {
                 Label("Teller ikke · " + why, systemImage: "info.circle").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                let free = store.score(workout.uid).free.contains(Day.monday(workout.day))
+                Label(free ? "Tellende økt · friuke" : "+1 poeng", systemImage: "bolt.fill")
+                    .font(.subheadline.bold()).foregroundStyle(GP.accent)
             }
+            Divider()
             Reactions(item: workout, count: 0) {
                 close?()
                 store.replyID = workout.id
@@ -276,12 +316,12 @@ struct WorkoutPost: View {
     private var metrics: some View {
         VStack(alignment: .leading, spacing: 10) {
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 96), alignment: .leading)], alignment: .leading, spacing: 12
+                columns: [GridItem(.adaptive(minimum: 92), alignment: .leading)], alignment: .leading, spacing: 12
             ) {
                 ForEach(stats, id: \.0) { pair in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(pair.0).font(.caption).foregroundStyle(.secondary)
-                        Text(pair.1).font(.subheadline.bold().monospacedDigit())
+                        Text(pair.0).font(.footnote).foregroundStyle(.secondary)
+                        Text(pair.1).font(.headline.bold().monospacedDigit())
                     }.accessibilityElement(children: .combine)
                 }
             }

@@ -66,6 +66,7 @@ actor GymAPI {
     private var refreshing: Task<Login, Error>?
     private var generation = UUID()
     private var logRevision = 0
+    private var avatars: [String: Task<Data, Error>] = [:]
     var subscription: Task<Void, Never>?
 
     init(
@@ -116,6 +117,8 @@ actor GymAPI {
     }
 
     private func reset() {
+        for task in avatars.values { task.cancel() }
+        avatars.removeAll()
         generation = UUID()
         subscription?.cancel()
         subscription = nil
@@ -319,12 +322,26 @@ actor GymAPI {
         updateLog(path, with: nil)
     }
 
-    func upload(_ jpeg: Data) async throws -> String {
+    func upload(_ jpeg: Data, profile: Bool = false) async throws -> String {
         guard let login else { throw APIError.expired }
         guard !jpeg.isEmpty && jpeg.count <= 8_388_608 else { throw APIError.message("Velg et bilde under 8 MB.") }
-        let id = login.uid + "_" + UUID().uuidString.lowercased() + ".jpg"
+        let id = login.uid + (profile ? "_profile_" : "_") + UUID().uuidString.lowercased() + ".jpg"
         _ = try await request("storage/v1/object/photos/" + id, method: "POST", jpeg: jpeg)
         return id
+    }
+
+    // Samme profil kan vises mange ganger i chatten. Del én forespørsel per bilde i denne økten.
+    func avatar(_ id: String) async throws -> Data {
+        if let task = avatars[id] { return try await task.value }
+        if avatars.count >= 48, let first = avatars.keys.first { avatars[first] = nil }
+        let task = Task {
+            let data = try await photo(id)
+            guard data.count <= 512_000 else { throw APIError.invalidResponse }
+            return data
+        }
+        avatars[id] = task
+        do { return try await task.value }
+        catch { avatars[id] = nil; throw error }
     }
 
     func photo(_ id: String) async throws -> Data {
@@ -334,6 +351,7 @@ actor GymAPI {
     }
 
     func deletePhoto(_ id: String) async throws {
+        avatars[id] = nil
         guard let login, id.hasPrefix(login.uid + "_"), !id.contains("/") else { throw APIError.forbidden }
         _ = try await request("storage/v1/object/photos", method: "DELETE", fields: ["prefixes": .array([.string(id)])])
     }

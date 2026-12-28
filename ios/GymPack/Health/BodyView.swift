@@ -4,21 +4,38 @@ import SwiftUI
 struct BodyView: View {
     @Environment(AppStore.self) private var store
     @State private var setup = false
+    @State private var page = Page.overview
+    private enum Page: String, CaseIterable {
+        case overview = "Oversikt", trends = "Utvikling", records = "Rekorder"
+    }
     @State private var entry: BodyMetric?
 
     var body: some View {
         let values = measurements(store)
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                WeeklyHealth()
-                metrics("Formtester", isTest: true, values: values)
-                metrics("Målinger", isTest: false, values: values)
+                Picker("Helsevisning", selection: $page) {
+                    ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.segmented)
+                switch page {
+                case .overview:
+                    HealthSummary(expanded: true)
+                    WeeklyHealth()
+                case .trends: HealthTrends()
+                case .records:
+                    metrics("Personlige rekorder", isTest: true, values: values)
+                    Text("Dine beste tester, inkludert private målinger.").font(.footnote).foregroundStyle(.secondary)
+                }
+                if page != .records {
+                    metrics("Formtester", isTest: true, values: values)
+                    metrics("Målinger", isTest: false, values: values)
+                }
             }
             .padding(.horizontal, GP.gutter)
             .padding(.vertical, 12)
         }
         .background(GP.background)
-        .navigationTitle("Kropp")
+        .navigationTitle("Helse")
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
@@ -48,7 +65,8 @@ struct BodyView: View {
                 VStack(spacing: 0) {
                     ForEach(metrics) { metric in
                         if metric != metrics.first { Divider().padding(.leading, 36) }
-                        let latest = values.last { $0.uid == store.uid && $0["m"].string == metric.rawValue }
+                        let own = values.filter { $0.uid == store.uid && $0["m"].string == metric.rawValue }
+                        let latest = page == .records ? metric.best(in: own) : own.last
                         if latest == nil && !values.contains(where: { $0["m"].string == metric.rawValue }) {
                             Button {
                                 entry = metric
@@ -72,6 +90,13 @@ struct BodyView: View {
                 .font(.footnote).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+extension BodyMetric {
+    func best(in rows: [Doc]) -> Doc? {
+        guard isTest else { return nil }
+        return rows.min { self == .k5 ? $0["v"].double < $1["v"].double : $0["v"].double > $1["v"].double }
     }
 }
 
@@ -135,17 +160,24 @@ struct MetricDetail: View {
     @State private var remove: Doc?
     @State private var error = ""
     @State private var selected: Date?
+    @State private var period = LogPeriod.all
 
     var body: some View {
-        let rows = measurements(store).filter { $0["m"].string == metric.rawValue }
+        let today = Day.key()
+        let rows = measurements(store).filter {
+            $0["m"].string == metric.rawValue && period.includes($0.day, season: store.season, today: today)
+        }
         let groups = Dictionary(grouping: rows, by: \.uid)
         let mine = groups[store.uid] ?? []
         let participants = store.players.filter { groups[$0.id] != nil }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
+                Picker("Periode", selection: $period) {
+                    ForEach(LogPeriod.allCases) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.menu).onChange(of: period) { _, _ in selected = nil }
                 if rows.isEmpty {
                     ContentUnavailableView(
-                        "Ingen målinger", systemImage: metric.symbol,
+                        "Ingen målinger i perioden", systemImage: metric.symbol,
                         description: Text("Logg den første målingen for å følge utviklingen."))
                 } else {
                     Panel { trend(rows) }
@@ -251,6 +283,7 @@ struct MetricDetail: View {
             rows.min { abs(Day.date($0.day).timeIntervalSince(date)) < abs(Day.date($1.day).timeIntervalSince(date)) }
         }
         let heading = nearest ?? rows.last
+        let best = metric.best(in: rows.filter { $0.uid == store.uid })
         return VStack(alignment: .leading, spacing: 10) {
             if let row = heading {
                 Text(HealthText.day(Day.date(row.day))).font(.subheadline).foregroundStyle(.secondary)
@@ -276,6 +309,11 @@ struct MetricDetail: View {
                     .accessibilityLabel("\(name), \(HealthText.day(date))")
                     .accessibilityValue(metric.withUnit(row["v"].double))
                 }
+                if let best {
+                    PointMark(x: .value("Dato", Day.date(best.day)), y: .value(metric.label, best["v"].double))
+                        .symbolSize(85).foregroundStyle(GP.flame)
+                        .accessibilityLabel("Din rekord i perioden")
+                }
                 if let nearest {
                     RuleMark(x: .value("Valgt", Day.date(nearest.day))).foregroundStyle(.secondary)
                 }
@@ -293,6 +331,10 @@ struct MetricDetail: View {
             }
             .chartXSelection(value: $selected)
             .frame(height: 185)
+            if let best {
+                Label("Din rekord i perioden · \(metric.withUnit(best["v"].double))", systemImage: "trophy.fill")
+                    .font(.subheadline.bold()).foregroundStyle(GP.accent)
+            }
         }
     }
 }

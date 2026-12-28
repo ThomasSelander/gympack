@@ -89,6 +89,8 @@ struct AppRoot: View {
 
 struct MainTabs: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var award: String?
     var body: some View {
         @Bindable var state = store
         TabView(selection: $state.tab) {
@@ -97,7 +99,7 @@ struct MainTabs: View {
             NavigationStack { WorkoutsView() }.tabItem { Label("Økter", systemImage: "figure.run") }.tag(
                 AppTab.training)
             NavigationStack { MealsView() }.tabItem { Label("Middag", systemImage: "fork.knife") }.tag(AppTab.meals)
-            NavigationStack { BodyView() }.tabItem { Label("Kropp", systemImage: "heart.text.square.fill") }.tag(
+            NavigationStack { BodyView() }.tabItem { Label("Helse", systemImage: "heart.text.square.fill") }.tag(
                 AppTab.body)
             NavigationStack { ChatView() }.tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right.fill") }
                 .badge(store.unread).tag(AppTab.chat)
@@ -113,5 +115,27 @@ struct MainTabs: View {
             }
         }
         .sensoryFeedback(.success, trigger: store.score(store.uid).points) { $1 > $0 }
+        .onChange(of: FlightResult(store: store)) { old, result in
+            guard !store.offline, let message = result.celebration(after: old) else { return }
+            award = message
+        }
+        .overlay(alignment: .top) {
+            if let award, store.notice.isEmpty {
+                Label(award, systemImage: "sparkles")
+                    .font(.headline).foregroundStyle(GP.onAccent)
+                    .padding(.horizontal, 20).padding(.vertical, 14)
+                    .background(GP.accent, in: RoundedRectangle(cornerRadius: 20))
+                    .padding(.horizontal).allowsHitTesting(false)
+                    .transition(still ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .task(id: award) {
+                        #if os(iOS)
+                            UIAccessibility.post(notification: .announcement, argument: award)
+                        #endif
+                        try? await Task.sleep(for: .seconds(4))
+                        if !Task.isCancelled { self.award = nil }
+                    }
+            }
+        }
+        .animation(still ? nil : .spring(duration: 0.45), value: award)
     }
 }

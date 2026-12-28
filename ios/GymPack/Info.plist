@@ -2,6 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>ScoreAccessGroup</key><string>$(AppIdentifierPrefix)no.gympack.gympack.rank</string>
     <key>CFBundleDevelopmentRegion</key><string>nb</string>
     <key>CFBundleDisplayName</key><string>GymPack</string>
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
@@ -15,7 +16,7 @@
         <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
         <key>CFBundleURLSchemes</key><array><string>gympack</string></array>
     </dict></array>
-    <key>NSCameraUsageDescription</key><string>Ta et bilde av middagen eller treningsøkta for å dele det med gruppa.</string>
+    <key>NSCameraUsageDescription</key><string>Ta et bilde av middagen, chatten eller treningsøkta for å dele det med gruppa.</string>
     <key>UILaunchScreen</key><dict/>
     <key>UIApplicationSceneManifest</key><dict>
         <key>UIApplicationSupportsMultipleScenes</key><false/>

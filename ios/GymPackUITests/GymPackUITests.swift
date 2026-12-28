@@ -29,7 +29,7 @@ final class GymPackUITests: XCTestCase {
         shot("Ny økt")
         app.buttons["Lagre økt"].tap()
         XCTAssertTrue(app.buttons["Lagre økt"].waitForNonExistence(timeout: 5))
-        for title in ["Økter", "Middag", "Kropp", "Chat", "Raketten"] {
+        for title in ["Økter", "Middag", "Helse", "Chat", "Raketten"] {
             app.tabBars.buttons[title].firstMatch.tap()
             XCTAssertTrue(app.navigationBars[title == "Raketten" ? "GymPack" : title].waitForExistence(timeout: 5))
             if title == "Chat" {
@@ -66,7 +66,7 @@ final class GymPackUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Del med gruppa"].isEnabled)
         shot("Del middag")
         app.buttons["Avbryt"].tap()
-        app.tabBars.buttons["Kropp"].tap()
+        app.tabBars.buttons["Helse"].tap()
         app.buttons["Ny måling"].tap()
         XCTAssertTrue(app.navigationBars["Ny måling"].waitForExistence(timeout: 5))
         shot("Ny måling")
@@ -90,6 +90,36 @@ final class GymPackUITests: XCTestCase {
             XCTAssertFalse(submit.isEnabled)
             if flag == "-join" { shot("Slett konto") }
         }
+    }
+
+    @MainActor
+    func testHealthAndGarmin() {
+        let app = launch("-garmin")
+        XCTAssertTrue(app.buttons["Hent fra Garmin"].waitForExistence(timeout: 10))
+        shot("Garmin")
+        app.tabBars.buttons["Helse"].tap()
+        for title in ["Utvikling", "Rekorder", "Oversikt"] {
+            let segment = app.segmentedControls.buttons[title]
+            XCTAssertTrue(segment.waitForExistence(timeout: 5))
+            segment.tap()
+            XCTAssertTrue(segment.isSelected)
+            shot(title + " helse")
+        }
+    }
+
+    @MainActor
+    func testChallengesAndSummary() {
+        let app = launch()
+        let link = app.buttons["challenges"]
+        XCTAssertTrue(link.waitForExistence(timeout: 8))
+        if !link.isHittable { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Høydepunkter"].waitForExistence(timeout: 5))
+        for period in ["Uka", "Måneden", "Sesongen"] {
+            app.segmentedControls.buttons[period].tap()
+            XCTAssertTrue(app.buttons["Del som bilde"].waitForExistence(timeout: 5))
+        }
+        shot("Høydepunkter")
     }
 
     @MainActor

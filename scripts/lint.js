@@ -23,6 +23,7 @@ for (const file of globSync(['scripts/*.js', 'tests/**/*.js', 'playwright.config
   check(file, read(file), globals.node);
 }
 check('scoring.js', read('scoring.js'), {});
+check('highlights.js', read('highlights.js'), {});
 check('backend.js', read('backend.js'), { ...globals.browser, BRapp: 'readonly' }, 'script');
 check('config.js', read('config.js'), globals.browser, 'script');
 check('sw.js', read('sw.js'), globals.serviceworker, 'script');

@@ -7,14 +7,30 @@ struct HomeView: View {
     @State private var workout = false
     @State private var dinner = false
     @State private var race = false
+    @State private var detail: Doc?
+    private var greeting: String {
+        switch Day.calendar.component(.hour, from: Date()) {
+        case 5..<10: "God morgen"
+        case 10..<17: "Hei"
+        default: "God kveld"
+        }
+    }
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 if let me = store.me {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(greeting), \(me.name)!")
+                            .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(GP.ink)
+                        Text(Date(), format: .dateTime.weekday(.wide).day().month(.wide))
+                            .font(.subheadline).foregroundStyle(GP.muted)
+                    }
                     Button {
                         race = true
                     } label: {
-                        FlightBanner(player: me, points: store.score(me.uid).points, goal: store.season.goal)
+                        FlightBanner(
+                            player: me, points: store.score(me.uid).points, goal: store.season.goal,
+                            position: store.positionLabel)
                     }
                     .buttonStyle(.plain).accessibilityHint("Vis rakettløpet").accessibilityIdentifier("race")
                 }
@@ -30,24 +46,39 @@ struct HomeView: View {
                     Button {
                         dinner = true
                     } label: {
-                        Label("Middag", systemImage: "camera.fill").font(.headline)
+                        Label("Del middag", systemImage: "camera.fill").font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .foregroundStyle(GP.accent).background(
                                 GP.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
                     }.buttonStyle(.plain)
                 }
-                HealthSummary()
                 WeekPanel()
-                HStack {
+                if store.healthStatus.isEmpty && !store.offline {
+                    Button {
+                        Task { await store.refresh() }
+                    } label: {
+                        Label("Helsestatus er utilgjengelig. Prøv igjen", systemImage: "arrow.clockwise")
+                            .font(.subheadline).frame(minHeight: 44)
+                    }
+                } else {
+                    HealthSummary()
+                }
+                ChallengeLink()
+                let heading =
+                    type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                heading {
                     Text("Stillingen").font(.title2.bold())
-                    Spacer()
+                    if !type.isAccessibilitySize { Spacer() }
                     NavigationLink {
                         SeasonStats()
                     } label: {
-                        Text("Se utvikling").font(.subheadline.bold())
+                        Text("Se utvikling").font(.subheadline.bold()).frame(minHeight: 44)
                     }
                 }.frame(minHeight: 44)
-                Ranking()
+                if let gap = store.rivalGap {
+                    Label(gap, systemImage: "scope").font(.subheadline.bold()).foregroundStyle(GP.accent)
+                }
+                Panel { Ranking() }
                 if store.players.count == 1 && !store.code.isEmpty {
                     NavigationLink {
                         Invitations()
@@ -60,11 +91,40 @@ struct HomeView: View {
                 } label: {
                     Label("Slik får du poeng", systemImage: "questionmark.circle").frame(minHeight: 44)
                 }
+                let recent = store.timeline.reversed().lazy.filter {
+                    $0.path.hasPrefix("workouts/") && $0.uid != store.uid
+                }.prefix(3)
+                if !recent.isEmpty {
+                    Text("Siste fra gruppa").font(.title2.bold())
+                    ForEach(Array(recent), id: \.path) { workout in
+                        if let player = store.player(workout.uid) {
+                            Button {
+                                detail = workout
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Avatar(player: player)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(player.name).font(.headline)
+                                        Text(
+                                            "\(Feed.date(workout.day)) · \(Sport.name(workout["sport"].string)) · \(Feed.duration(workout["sec"].int))"
+                                        )
+                                        .font(.subheadline).foregroundStyle(GP.muted)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(GP.accent)
+                                }.frame(minHeight: 44).contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
             }.padding(.horizontal, GP.gutter).padding(.vertical, 12).frame(maxWidth: 630)
         }
         .refreshable { await store.refresh() }
         .background(GP.background)
         .navigationTitle("GymPack")
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             NavigationLink {
                 SettingsView()
@@ -72,6 +132,7 @@ struct HomeView: View {
                 Avatar(player: store.me, size: 32)
             }.accessibilityLabel("Innstillinger")
         }
+        .sheet(item: $detail) { entry in WorkoutDetail(workout: entry) }
         .sheet(isPresented: $workout) { WorkoutEditor() }
         .sheet(isPresented: $dinner) { MealEditor() }
         .sheet(isPresented: $race) { RaceView() }
@@ -88,6 +149,21 @@ extension AppStore {
             return a["joined"].double < b["joined"].double
         }
     }
+    var place: Int {
+        let mine = score(uid).points
+        return 1 + players.filter { score($0.uid).points > mine }.count
+    }
+
+    var positionLabel: String {
+        players.count > 1 ? "\(place). plass av \(players.count)" : "Din rakett"
+    }
+
+    var rivalGap: String? {
+        let mine = score(uid).points
+        guard let rival = ranking.last(where: { score($0.uid).points > mine }) else { return nil }
+        return "Du er \(score(rival.uid).points - mine) poeng bak \(rival.name)."
+    }
+
     var report: String {
         let lines = ranking.map { p in
             let s = score(p.uid)
@@ -146,7 +222,7 @@ struct Ranking: View {
                             s.sessions == 0
                                 ? "Ingen tellende økter"
                                 : "\(s.sessions) \(s.sessions == 1 ? "økt" : "økter") · \(Feed.duration(s.seconds))"
-                        ).font(.caption).foregroundStyle(.secondary)
+                        ).font(.footnote).foregroundStyle(GP.muted)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -161,6 +237,7 @@ struct Ranking: View {
 
 struct WeekPanel: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var type
     @State private var error: String?
     @State private var busy = false
     @State private var confirm = false
@@ -170,15 +247,19 @@ struct WeekPanel: View {
         let score = store.score(store.uid)
         let n = score.weeks[week, default: 0]
         let free = score.free.contains(week)
+        let row = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         Panel {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Uke \(store.weekNumber)").font(.headline)
-                    Spacer()
-                    Text("\(n) av \(season.maxWeek) økter").font(.subheadline).foregroundStyle(.secondary)
+                row {
+                    Text("Ukemål · uke \(store.weekNumber)").font(.headline)
+                    if !type.isAccessibilitySize { Spacer() }
+                    Text(n <= season.need ? "\(n) av \(season.need) økter" : "\(n) økter · mål \(season.need)").font(
+                        .subheadline
+                    )
+                    .foregroundStyle(GP.muted)
                 }
                 HStack(spacing: 5) {
-                    ForEach(0..<season.maxWeek, id: \.self) { i in
+                    ForEach(0..<season.need, id: \.self) { i in
                         Capsule().fill(i < n ? GP.accent : GP.accent.opacity(0.13)).frame(height: 9)
                     }
                 }.accessibilityHidden(true)
@@ -194,12 +275,14 @@ struct WeekPanel: View {
                         : delta <= 0
                             ? "Ukebonus sikret · +1"
                             : delta == 1 ? "Én økt til ukebonus" : "\(delta) økter til ukebonus"
-                    HStack {
+                    row {
                         Label(label, systemImage: free ? "leaf.fill" : "bolt.fill")
                             .font(.subheadline.bold()).foregroundStyle(GP.accent)
-                        Spacer()
+                        if !type.isAccessibilitySize { Spacer() }
                         if free || (score.free.count < 2 && n < season.need) {
-                            Button(free ? "Angre" : "Ta friuke") { confirm = true }.font(.subheadline).disabled(busy)
+                            Button(free ? "Angre" : "Ta friuke") { confirm = true }.font(.subheadline).frame(
+                                minHeight: 44
+                            ).disabled(busy)
                         }
                     }
                 }
@@ -240,8 +323,26 @@ struct RaceView: View {
                                 RaceLane(player: p, points: store.score(p.id).points, goal: store.season.goal)
                             }
                         }.padding(18)
-                    }.foregroundStyle(.white).background(NightSky()).clipShape(RoundedRectangle(cornerRadius: 24))
+                    }.defaultScrollAnchor(store.players.count <= 3 ? .center : .leading)
+                        .foregroundStyle(.white).background(
+                            NightSky(stage: FlightStage.current(store.score(store.uid).points, goal: store.season.goal))
+                                .overlay(.black.opacity(0.32))
+                        ).clipShape(RoundedRectangle(cornerRadius: 24))
+                    if let gap = store.rivalGap { Text(gap).font(.headline).foregroundStyle(GP.accent) }
                     Ranking()
+                    Text("Reisen til månen").font(.title2.bold())
+                    ForEach(FlightStage.allCases, id: \.self) { stage in
+                        let target = stage.threshold(store.season.goal)
+                        LabeledContent {
+                            Text("\(target) poeng")
+                        } label: {
+                            Label(
+                                stage.name,
+                                systemImage: store.score(store.uid).points >= target ? "checkmark.seal.fill" : "circle"
+                            )
+                            .foregroundStyle(store.score(store.uid).points >= target ? GP.accent : GP.muted)
+                        }
+                    }
                     Text("Høyde over bakken").font(.title2.bold())
                     ForEach(store.ranking) { p in
                         LabeledContent(
@@ -282,7 +383,8 @@ struct SeasonStats: View {
                             "\(stats.sessions) økter · \(Feed.duration(stats.seconds)) · \(Feed.decimal(stats.km,precision:1)) km"
                         ).font(.subheadline)
                         Text("\(stats.bonus) poeng fra formtester").font(.subheadline)
-                        Text("\(store.streak(group:who?.uid)) uker på rad").font(.subheadline)
+                        let count = store.streak(group: who?.uid)
+                        Text("\(count) \(count == 1 ? "uke" : "uker") på rad").font(.subheadline)
                     }
                 }
                 Text("Uka vår").font(.title2.bold())
@@ -306,7 +408,7 @@ struct SeasonStats: View {
                 let streak = store.streak()
                 Text(
                     streak > 0
-                        ? "Alle har klart målet \(streak) uker på rad."
+                        ? "Alle har klart målet \(streak) \(streak == 1 ? "uke" : "uker") på rad."
                         : "Når alle når ukemålet, starter en felles rekke."
                 )
                 .foregroundStyle(.secondary)
@@ -341,6 +443,8 @@ private struct RaceLane: View {
     let player: Doc
     let points: Int
     let goal: Int
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var lifted = false
     private var gain: Double { min(1.0, Double(points) / Double(goal)) }
     private var level: Int { [0.2, 0.4, 0.75].filter { gain >= $0 }.count }
     var body: some View {
@@ -348,9 +452,13 @@ private struct RaceLane: View {
             Spacer(minLength: 0)
             Rocket(color: player.color, level: level).frame(height: 84)
             Text("\(points) p").font(.headline.monospacedDigit())
-            Capsule().fill(Color.white.opacity(0.45)).frame(width: 2, height: CGFloat(gain * 184 + 10))
+            Capsule().fill(Color.white.opacity(0.45)).frame(
+                width: 2, height: CGFloat((lifted || still ? gain * 184 : 0) + 10))
             Text(player.name).font(.subheadline.bold()).lineLimit(2)
         }.frame(minWidth: 76, minHeight: 360)
+            .onAppear { lifted = true }
+            .animation(still ? nil : .spring(duration: 0.75), value: lifted)
+            .animation(still ? nil : .spring(duration: 0.75), value: points)
             .accessibilityElement(children: .combine)
     }
 }

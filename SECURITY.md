@@ -31,3 +31,6 @@ Meld mulige lekkasjer privat til prosjektansvarlig med minst mulig persondata. V
 - Bruk plattformens bildevelger. Kamera krever eksplisitt tillatelse. Ved opplasting lages en ny JPEG fra bildepikslene. Rå posisjoner fra importerte filer lagres ikke. En løypetegning kan likevel kjennes igjen.
 - [Migrering 6](ios/Server/6-delete-account.sql) er separat fra nettappens installasjon. Den gjelder sletting av brukere i Auth, også administrativ sletting. Serverfunksjonen bekrefter brukeridentitet og passord, fjerner bilder, deretter konto og egne dokumenter. Hvis Auth feiler etter at Storage er ryddet, kan enkelte bilder allerede være slettet. Kontoen kan da forsøkes slettet på nytt.
 - Verifiser tilgang med et separat Supabase-prosjekt før publisering. Se [sjekklisten for iOS](ios/README.md). Debug-argumenter skal aldri brukes som tilgangskontroll.
+
+- Widgeten har en separat nøkkelringgruppe for poeng, mål, plassering og antall medlemmer. Bruk bare enhetslokal lagring, slett ved utlogging eller kjent tap av medlemskap og hold innlogging i appens private gruppe. WidgetKit styrer når en ny visning erstatter forrige øyeblikksbilde.
+- Delbare oppsummeringer inneholder egne treningstall og periode. Utelat navn, bilder, meldinger, ruter og helsemålinger. Profilbilder og chatbilder er synlige for gruppa og skal følge samme tilgangsregler som andre bilder.

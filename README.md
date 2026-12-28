@@ -10,7 +10,7 @@ Treningskonkurranse for en gjeng. Logg økter, del middagsbilder og se rakettene
 
 ## Nettapp
 
-Trykk på raketten for å åpne kappløpet, eller velg Se utvikling for å sammenligne resultater. Profilknappen åpner innstillinger og personvern. Etter et besøk med nett kan du lese egne økter uten nett hvis nettleseren har lagret appen og du fortsatt er innlogget. Lagring av endringer krever nett.
+Trykk på raketten for å åpne kappløpet, eller velg Se utvikling for å sammenligne resultater. Profilknappen åpner innstillinger og personvern. Under Utfordringer kan du se ukas merker og dele dine egne høydepunkter som bilde. Helse viser Garmin-status, utvikling og rekorder. Trykk på en chatmelding for å svare eller reagere. Etter et besøk med nett kan du lese egne økter uten nett hvis nettleseren har lagret appen og du fortsatt er innlogget. Lagring av endringer krever nett.
 
 Kontosletting på begge plattformer krever [migrering 6](ios/Server/6-delete-account.sql) og den oppdaterte funksjonen [delete-account](ios/Server/delete-account) med støtte for nettlesere. Følg [driftsveiledningen](ios/README.md) før publisering.
 
@@ -32,7 +32,7 @@ Deno følger med utviklerpakkene. På Linux kan Playwright trenge systembibliote
 | `npm run typecheck` | Deno sjekker TypeScript i alle tre Edge Functions med låste avhengigheter |
 | `npm test` | Poeng, datoer, klientnøkler, adresser for planlagte jobber og tilgangsregler i PostgreSQL i minnet |
 | `npm run benchmark` | Median og 95-persentil for poengberegning av 1 000 økter. Sammenlign på samme maskin |
-| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, JS og manifest har en samlet grense på 120 KiB med gzip |
+| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, JS og manifest har en samlet grense på 144 KiB med gzip |
 | `npm run test:browser` | Bygger på nytt og kjører Playwright på port 4173 med Chromium på stor og liten skjerm og WebKit med iPhone-profil |
 | `npm run audit` | Sjekker npm- og Deno-avhengigheter. Funn med høy eller kritisk alvorlighetsgrad stopper kontrollen |
 

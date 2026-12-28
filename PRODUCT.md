@@ -19,6 +19,14 @@ Medlemmene kan endre sesongen og reglene. [Standardverdiene](scoring.js) gir et 
 - Tre tellende økter i samme uke gir ett ekstra poeng. Hver deltaker kan ta to friuker. En friuke gir minst tre poeng, også om man trener mindre.
 - For 5 km, push-ups og knebøy på ett minutt setter første måned med delte resultater et utgangspunkt. En bedre månedlig rekord gir ett poeng per test. Lavere tid og flere repetisjoner er bedre.
 
+## Utfordringer og høydepunkter
+
+Familien eller vennegjengen kan oppnå fem merker hver uke. Hele gjengen krever at alle når ukemålet i tellende økter. Ti timer og Morgenfugler måler samlet tid og tre økter før kl. 10. Stabilitet krever fire ukemål på rad for samme person, og Variasjon krever tre aktivitetstyper på én uke. Friuker gir fortsatt sesongpoeng. Bare tellende økter gir merker, og merkene gir ingen poeng.
+
+På søndager vises ukesoppsummeringen på forsiden. Medlemmet kan når som helst åpne egne høydepunkter for uka, måneden og sesongen. Deling av bildet krever et aktivt valg. Ingen nye varsler sendes.
+
+Medlemmet kan filtrere økter, bla i middagsbilder, reagere på innlegg og svare på en melding. Automatiske øktmeldinger kan skjules i chatten på hver enhet. Helse viser egne trender, private rekorder og tidspunkt for siste Garmin-oppdatering når klokka er tilkoblet.
+
 ## På iPhone
 
 Medlemmet bruker samme konto og gruppe på nett og i den native appen. Du kan starte en økt fra Raketten, gjenta en tidligere økt fra Økter eller hente en GPX- eller TCX-fil fra Filer. Bare en forenklet løypetegning deles. Bilder kan velges eller tas med kamera. Nye kroppsmålinger er private til du velger å dele dem.

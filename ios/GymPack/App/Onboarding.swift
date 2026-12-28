@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 enum Invitation {
@@ -144,6 +145,9 @@ struct ProfileForm: View {
     let first: Bool
     @State private var name = ""
     @State private var color = "rod"
+    @State private var selection: PhotosPickerItem?
+    @State private var photoData: Data?
+    @State private var removePhoto = false
     @State private var error = ""
     @State private var busy = false
     var body: some View {
@@ -152,6 +156,7 @@ struct ProfileForm: View {
                 Rocket(color: GP.colors.first { $0.0 == color }?.2 ?? .red)
                     .frame(height: 145).frame(maxWidth: .infinity).padding(.vertical, 12)
                     .background(NightSky()).clipShape(RoundedRectangle(cornerRadius: 24))
+                if !first { photoEditor }
                 Text("Hva skal gruppa kalle deg?").font(.headline)
                 TextField("Navn", text: $name).textFieldStyle(.plain)
                     .padding().background(GP.surface, in: RoundedRectangle(cornerRadius: 14))
@@ -180,6 +185,7 @@ struct ProfileForm: View {
                 if first { AccountActions() }
             }.padding(20).frame(maxWidth: 500)
         }
+        .disabled(busy)
         .background(GP.background).navigationTitle(first ? "Din rakett" : "Profil")
         .onAppear {
             name = store.me?.name ?? ""
@@ -188,17 +194,72 @@ struct ProfileForm: View {
         }
     }
 
+    private var photoEditor: some View {
+        HStack(spacing: 16) {
+            if let photoData, let image = Photo.thumbnail(photoData) {
+                Image(decorative: image, scale: 1).resizable().scaledToFill()
+                    .frame(width: 72, height: 72).clipShape(Circle()).accessibilityLabel("Nytt profilbilde")
+            } else if removePhoto {
+                Image(systemName: "person.circle").font(.largeTitle).frame(width: 72, height: 72)
+            } else {
+                Avatar(player: store.me, size: 72)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                PhotosPicker(selection: $selection, matching: .images) {
+                    Label("Velg profilbilde", systemImage: "photo")
+                }.frame(minHeight: 44)
+                if photoData != nil || (!removePhoto && store.me?.profilePhotoID != nil) {
+                    Button("Fjern bilde", role: .destructive) {
+                        photoData = nil
+                        removePhoto = true
+                    }.frame(minHeight: 44)
+                }
+                Text("Valgfritt. Bildet vises for gruppa.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .onChange(of: selection) { _, item in
+            guard let item else { return }
+            busy = true
+            Task {
+                defer { busy = false; selection = nil }
+                do {
+                    guard let data = try await item.loadTransferable(type: Data.self)
+                    else { throw APIError.message("Kunne ikke lese bildet.") }
+                    photoData = try await Photo.jpeg(data, maxSize: 360)
+                    removePhoto = false
+                    error = ""
+                } catch { self.error = error.localizedDescription }
+            }
+        }
+    }
+
     private func save() {
+        guard !busy else { return }
         busy = true
+        let owner = store.uid
+        let oldPhoto = store.me?.profilePhotoID
         var data = store.me?.data ?? ["joined": .number(Date.millis)]
         data["name"] = .string(name.trimmingCharacters(in: .whitespacesAndNewlines))
         data["color"] = .string(color)
         Task {
             defer { busy = false }
+            var uploaded: String?
             do {
-                try await store.put("players/" + store.uid, data)
+                if let photoData {
+                    let id = try await store.upload(photoData, profile: true)
+                    uploaded = id
+                    data["profilePhoto"] = .string(id)
+                } else if removePhoto {
+                    data.removeValue(forKey: "profilePhoto")
+                }
+                guard owner == store.uid else { throw CancellationError() }
+                try await store.put("players/" + owner, data)
                 if !first { dismiss() }
-            } catch { self.error = error.localizedDescription }
+                if let oldPhoto, uploaded != nil || removePhoto { await store.deletePhoto(oldPhoto) }
+            } catch {
+                if let uploaded { await store.deletePhoto(uploaded) }
+                self.error = error.localizedDescription
+            }
         }
     }
 }

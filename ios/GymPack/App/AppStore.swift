@@ -24,7 +24,7 @@ final class AppStore {
     private(set) var season = Season()
     private(set) var healthStatus: Fields = [:]
     private(set) var reminders = false
-    private var readThrough = 0.0
+    private(set) var readThrough = 0.0
     private(set) var timeline: [Doc] = []
     private(set) var workoutIndex: [String: Doc] = [:]
     private var groups = [String: [Doc]]()
@@ -96,6 +96,16 @@ final class AppStore {
         for p in players {
             scores[p.id] = Score(season, player: p, workouts: runs[p.id] ?? [], measures: tests[p.id] ?? [])
         }
+        #if os(iOS)
+        if !preview && (!offline || me == nil) {
+            if me != nil {
+                let points = score(uid).points
+                WidgetScore.publish(WidgetScore(points: points, goal: season.goal, place: place, members: players.count))
+            } else {
+                WidgetScore.publish(nil)
+            }
+        }
+        #endif
     }
 
     #if DEBUG
@@ -113,6 +123,9 @@ final class AppStore {
         guard !preview else { return }
         do {
             guard let id = try await api.restore() else {
+                #if os(iOS)
+                WidgetScore.publish(nil)
+                #endif
                 phase = .login
                 return
             }
@@ -251,8 +264,8 @@ final class AppStore {
             } else if error as? APIError == .offline, let rows = await api.cached(),
                 current == session, rows.contains(where: { $0.path == "players/" + uid })
             {
-                install(rows)
                 offline = true
+                install(rows)
                 phase = .ready
             } else if phase == .ready {
                 toast(error.localizedDescription)
@@ -298,9 +311,9 @@ final class AppStore {
         guard !preview else { throw APIError.offline }
         return try await api.health(args)
     }
-    func upload(_ jpeg: Data) async throws -> String {
+    func upload(_ jpeg: Data, profile: Bool = false) async throws -> String {
         guard !preview && !offline else { throw APIError.offline }
-        return try await api.upload(jpeg)
+        return try await api.upload(jpeg, profile: profile)
     }
     func deletePhoto(_ id: String) async {
         if !preview && id.hasPrefix(uid + "_") { try? await api.deletePhoto(id) }

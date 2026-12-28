@@ -8,6 +8,12 @@ xcodebuild -project ios/GymPack.xcodeproj -scheme GymPack -configuration Release
     -archivePath "$archive" CODE_SIGNING_ALLOWED=NO archive
 app="$archive/Products/Applications/GymPack.app"
 plutil -lint "$app/Info.plist" "$app/PrivacyInfo.xcprivacy"
+widget="$app/PlugIns/GymPackWidget.appex"
+test -x "$widget/GymPackWidget"
+test ! -e "$widget/config.js"
+test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension
+test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widget"
+test "$(plutil -extract ScoreAccessGroup raw "$widget/Info.plist")" = "$(plutil -extract ScoreAccessGroup raw "$app/Info.plist")"
 cmp -s config.js "$app/config.js"
 test -s "$app/Assets.car"
 test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = AppIcon

@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const files = [
-  '.nojekyll', 'index.html', 'manifest.webmanifest', 'config.js', 'supabase.js', 'backend.js', 'scoring.js', 'sw.js',
+  '.nojekyll', 'index.html', 'manifest.webmanifest', 'config.js', 'supabase.js', 'backend.js', 'scoring.js', 'highlights.js', 'sw.js',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
 ];
 const html = readFileSync('index.html', 'utf8');
@@ -23,7 +23,7 @@ for (const [, src] of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)=
 
 const bytes = files.filter(f => !f.endsWith('.png')).reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
 console.log('HTML, JS and manifest (gzip):', bytes, 'bytes');
-assert(bytes <= 120 * 1024, 'Exceeded 120 KiB compressed text budget');
+assert(bytes <= 144 * 1024, 'Exceeded 144 KiB compressed text budget');
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');

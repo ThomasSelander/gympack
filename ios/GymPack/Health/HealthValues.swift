@@ -100,3 +100,21 @@ enum HealthText {
         return date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(norwegian))
     }
 }
+
+// Samme datogrenser i treningsloggen, helsestatistikken og målingene.
+enum LogPeriod: String, CaseIterable, Identifiable {
+    case all = "Hele historikken", week = "Siste 7 dager", month = "Siste 30 dager"
+    case quarter = "Siste 90 dager", season = "Hele sesongen"
+
+    var id: Self { self }
+
+    func includes(_ day: String, season: Season, today: String) -> Bool {
+        switch self {
+        case .all: return true
+        case .season: return day >= season.start && day <= season.end
+        case .week, .month, .quarter:
+            let length = self == .week ? 7 : self == .month ? 30 : 90
+            return day >= Day.plus(today, 1 - length) && day <= today
+        }
+    }
+}

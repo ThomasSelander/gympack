@@ -88,7 +88,12 @@ struct OfflineLog: Codable {
 
     init(_ docs: [Doc], owner: String, now: Date = Date()) {
         savedAt = now
-        self.docs = docs.filter { Self.includes($0.path, owner: owner) }
+        self.docs = docs.compactMap { doc in
+            guard Self.includes(doc.path, owner: owner) else { return nil }
+            var local = doc
+            local.data.removeValue(forKey: "profilePhoto")
+            return local
+        }
     }
 
     static func includes(_ path: String, owner: String) -> Bool {

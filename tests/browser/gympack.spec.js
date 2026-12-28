@@ -230,7 +230,7 @@ test('body readings default to private and sharing applies to one reading only',
   await openApp(page, '/');
   await fillCredentials(page);
   await page.getByRole('button', { name: 'Logg inn' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Kropp' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Helse', exact: true }).click();
   const add = page.getByRole('button', { name: 'Ny måling' });
   const share = page.locator('#m-share');
   const writes = [];
@@ -252,10 +252,12 @@ test('body readings default to private and sharing applies to one reading only',
   await page.locator('#m-type').selectOption('k5');
   await page.locator('#m-val').fill('25:60');
   await page.locator('#m-go').click();
-  await expect(page.locator('#toast')).toContainText('25:30');
+  await expect(page.locator('#m-val')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#m-hint')).toContainText('25:30');
   expect(writes).toHaveLength(1);
   await page.locator('#m-val').fill('24:30');
-  await share.check();
+  await page.locator('#mform .chk').click();
+  await expect(share).toBeChecked();
   await page.locator('#m-go').click();
   await expect(page.locator('#md')).not.toBeVisible();
   expect(writes[1].path).toMatch(new RegExp('^measures/' + user.id + '/items/'));
@@ -272,7 +274,7 @@ test('sleep chart supports manual sleep without Garmin scores and zero steps', a
   await openApp(page, '/');
   await fillCredentials(page);
   await page.getByRole('button', { name: 'Logg inn' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Kropp' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Helse', exact: true }).click();
   await expect(page.locator('.hday strong')).toHaveText('0');
   await page.getByRole('button', { name: 'Søvn', exact: true }).click();
   await expect(page.locator('.hday strong')).toHaveText('7 t 30 min');
@@ -309,4 +311,230 @@ test.describe('Frakoblet lesing', () => {
     await context.setOffline(false);
     await expect(page.locator('#board')).toContainText('Sofie');
   });
+});
+
+test('chat replies, reactions, unread divider, muted workouts and dinner gallery', async ({ page }) => {
+  const key = 'chat/other/2027-01/one';
+  const docs = [
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'players/other', data: { name: 'Liv', color: 'bla' } },
+    { path: 'workouts/other/items/run', data: { title: 'Tur', day: '2027-01-04', sport: 'tur', sec: 1200 } },
+    { path: key, data: { text: 'Bli med?', t: Date.UTC(2027, 0, 4, 16) } },
+    { path: 'meals/other/items/taco', data: { day: '2027-01-05', photo: 'other_photo.jpg', title: 'Taco' } },
+    { path: 'meals/other/items/soup', data: { day: '2027-01-02', photo: 'other_soup.jpg', title: 'Suppe' } },
+  ];
+  await page.route('**/storage/v1/object/sign/**', route => route.fulfill({ json: { signedURL: '/image' } }));
+  await page.route('**/rest/v1/docs*', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: docs });
+    const row = route.request().postDataJSON();
+    docs.push(row);
+    return route.fulfill({ status: 201 });
+  });
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=chat]').click();
+  await expect(page.locator('.new-msg')).toHaveCount(1);
+  await expect(page.locator('#ml .ev')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Skjul økter' }).click();
+  await expect(page.locator('#ml .ev')).toHaveCount(0);
+  await page.getByText('Bli med?', { exact: true }).click();
+  await page.locator('#ml [data-icon="🔥"]').click();
+  await expect.poll(() => docs.at(-1).data['emoji:' + key]).toBe('🔥');
+  await page.locator('#ml [data-act=reply]').click();
+  await page.locator('#c-text').fill('Ja!');
+  await page.locator('#say .go').click();
+  await expect(page.locator('#ml q')).toContainText('Liv · Bli med?');
+  await expect.poll(() => docs.at(-1).data.reply).toBe(key);
+  await page.locator('#c-text').blur();
+  await page.locator('nav [data-tab=middag]').click();
+  await expect(page.locator('#dfeed article')).toHaveCount(2);
+  await page.locator('#gallery .strip button').click();
+  await expect(page.locator('#dfeed article')).toHaveCount(1);
+  await expect(page.locator('#dfeed')).toContainText('Taco');
+  await page.locator('#gallery [aria-label="Forrige uke"]').click();
+  await expect(page.locator('#dfeed')).toContainText('Suppe');
+  await page.locator('#dfeed [data-icon="😋"]').click();
+  await expect.poll(() => docs.at(-1).data['emoji:soup']).toBe('😋');
+  await page.locator('nav [data-tab=chat]').click();
+  await expect(page.locator('.new-msg')).toHaveCount(0);
+  await expect(page.locator('#ml .ev')).toHaveCount(0);
+});
+
+test('workout filters combine sport and period, then reset from no matches', async ({ page }) => {
+  const docs = [
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'workouts/' + user.id + '/items/a', data: { sport: 'lop', day: '2027-01-05', title: 'Runde', src: 'garmin', sec: 1800 } },
+    { path: 'workouts/' + user.id + '/items/b', data: { sport: 'tur', day: '2026-12-27', title: 'Søndagstur', sec: 600 } },
+  ];
+  await page.route('**/rest/v1/docs*', route => route.fulfill({ json: docs }));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=okter]').click();
+  await expect(page.locator('#feed .source')).toHaveText('Garmin');
+  await expect(page.locator('#feed .counted')).toHaveText('+1 poeng');
+  await page.locator('#log-sport').selectOption('tur');
+  await expect(page.locator('#feed h3')).toHaveText(['Søndagstur']);
+  await page.locator('#log-range').selectOption('7');
+  await page.getByRole('button', { name: 'Vis alle økter' }).click();
+  await expect(page.locator('#feed article')).toHaveCount(2);
+});
+
+test('Garmin refresh, personal trends and private records without Realtime', async ({ page }) => {
+  const docs = [
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'data/users/' + user.id + '/one', data: { m: 'push', v: 37, day: '2026-12-23' } },
+    { path: 'measures/' + user.id + '/items/two', data: { m: 'push', v: 20, day: '2027-01-04' } },
+  ];
+  await page.route('**/rest/v1/docs*', route => route.fulfill({ json: docs }));
+  await page.route('**/rest/v1/rpc/health_status', route => route.fulfill({
+    json: { on: true, share: false, garmin: true, garmin_at: '2027-01-05T13:59:00Z' },
+  }));
+  await page.route('**/functions/v1/health', route => {
+    expect(route.request().postDataJSON()).toEqual({ op: 'sync' });
+    docs.push({ path: 'health/' + user.id + '/items/2027-01-05', data: { day: '2027-01-05', steps: 600, goal: 900, sleep: 18000 } });
+    return route.fulfill({ json: { ok: true, ran: true } });
+  });
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=kropp]').click();
+  await expect(page.locator('#h-today')).toContainText('Synkroniser klokka');
+  await page.locator('#h-today [data-act=hsync]').click();
+  await expect(page.locator('#h-today')).toContainText('300 igjen til 900');
+  await page.locator('#health-tabs [data-id=trends]').click();
+  await expect(page.locator('#trend-bars')).toContainText('5 t 0 min');
+  await expect(page.locator('#trend-bars .barchart i').first()).toBeVisible();
+  await page.locator('#health-tabs [data-id=records]').click();
+  await expect(page.locator('#mets [data-id=push]')).toContainText('Privat · 37');
+  await page.locator('#mets [data-id=push]').click();
+  await page.locator('#m-period').selectOption('7');
+  await expect(page.locator('#mine li')).toHaveCount(1);
+  await expect(page.locator('#mine')).not.toContainText('37');
+});
+
+test('chat photo is converted to JPEG and removed with its message', async ({ page }) => {
+  let upload, removed;
+  await page.route('**/storage/v1/object/**', route => {
+    const request = route.request();
+    if (request.method() === 'DELETE') {
+      removed = request.postDataJSON().prefixes;
+      return route.fulfill({ json: [] });
+    }
+    if (request.url().includes('/sign/')) return route.fulfill({ json: { signedURL: '/image' } });
+    upload = request.url().split('/').at(-1);
+    return route.fulfill({ json: { Key: upload } });
+  });
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=chat]').click();
+  await page.locator('#c-pic').setInputFiles('icon-192.png');
+  await expect(page.locator('#attached img')).toBeVisible();
+  const jpeg = await page.locator('#attached img').evaluate(async img => {
+    const blob = await (await fetch(img.src)).blob();
+    return [blob.type, ...new Uint8Array(await blob.slice(0, 3).arrayBuffer())];
+  });
+  expect(jpeg).toEqual(['image/jpeg', 0xff, 0xd8, 0xff]);
+  await page.locator('#say .go').click();
+  await expect(page.locator('#ml .m-photo')).toBeVisible();
+  await expect(page.locator('#ml .m-photo')).toHaveAttribute('data-blob', upload);
+  await page.locator('#ml .bub').click();
+  await page.locator('#ml [data-act=delc]').click();
+  await expect(page.locator('#ml .m-photo')).toHaveCount(0);
+  await expect.poll(() => removed).toEqual([upload]);
+});
+
+test('home shows placement, milestones, health shortcuts and shareable recaps', async ({page}) => {
+  const docs = [
+    {path:'players/'+user.id,data:{name:'Ada',color:'rod'}},
+    {path:'players/p',data:{name:'Liv',color:'bla'}},
+    {path:'workouts/p/items/t',data:{day:'2027-01-05',time:'09:00',sport:'tur',sec:1800}},
+    {path:'health/'+user.id+'/items/t',data:{day:'2027-01-05',sleep:25200,steps:600,goal:900}},
+  ];
+  await page.route('**/rest/v1/docs*',route=>route.fulfill({json:docs}));
+  await page.route('**/rest/v1/rpc/health_status',route=>route.fulfill({json:{on:true,garmin:true,garmin_at:'2027-01-05T13:59:00Z'}}));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button',{name:'Logg inn'}).click();
+  await expect(page.locator('#welcome')).toContainText('Ada');
+  await expect(page.locator('#mission')).toContainText('Plass 2 av 2');
+  await expect(page.locator('#next')).toContainText('10 poeng til skyene');
+  await expect(page.locator('#gap')).toContainText('1 poeng bak Liv');
+  await expect(page.locator('#daily')).toContainText('300 til målet');
+  await expect(page.locator('#daily')).toContainText('Garmin · Oppdatert');
+  await page.locator('#badges').click();
+  await expect(page.locator('#achievements .badge')).toHaveCount(5);
+  for(const name of ['Måneden','Sesongen','Uka']){
+    await page.locator('#periods').getByText(name).click();
+    await expect(page.locator('#postcard')).toHaveAccessibleName(new RegExp(name+'.*0 økter'));
+  }
+  if(test.info().project.name==='desktop'){
+    const image = page.waitForEvent('download');
+    await page.locator('#rewards [data-act=card]').click();
+    expect((await image).suggestedFilename()).toBe('GymPack.png');
+  }
+  await page.locator('#rewards [data-act=close]').click();
+  await page.locator('#daily [data-id=sleep]').click();
+  await expect(page.locator('#hcard .hday strong')).toHaveText('7 t 0 min');
+});
+
+test('profile photos belong to the player, rollback failed uploads and clean up after replacement', async ({ page }) => {
+  let profile = { name: 'Ada', color: 'rod' };
+  let deny = false;
+  const removed = [], uploaded = [];
+  const other = 'other_profile_11111111-1111-4111-8111-111111111111.jpg';
+  await page.route('**/rest/v1/docs*', route => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: [
+      { path: 'players/' + user.id, data: profile },
+      { path: 'players/mika', data: { name: 'Mika', color: 'bla', profilePhoto: other } },
+    ] });
+    if (deny) return route.fulfill({ status: 403, json: { message: 'Avvist' } });
+    profile = request.postDataJSON().data;
+    return route.fulfill({ status: 201 });
+  });
+  await page.route('**/storage/v1/object/**', route => {
+    const request = route.request();
+    if (request.method() === 'DELETE') {
+      removed.push(...request.postDataJSON().prefixes);
+      return route.fulfill({ json: [] });
+    }
+    if (request.url().includes('/sign/')) return route.fulfill({ json: { signedURL: '/avatar.jpg' } });
+    const key = request.url().split('/').at(-1);
+    expect(key.startsWith(user.id + '_profile_')).toBeTruthy();
+    uploaded.push(key);
+    return route.fulfill({ json: { Key: key } });
+  });
+  await page.route('**/storage/v1/avatar.jpg', route => route.fulfill({ path: 'icon-192.png' }));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('#cog').click();
+  const choose = async () => {
+    await page.locator('#s-profile').click();
+    await page.locator('#s-file').setInputFiles('icon-512.png');
+    await expect(page.locator('#s-preview img.loaded')).toBeVisible();
+    await expect.poll(() => page.locator('#s-preview img').evaluate(i => i.naturalWidth)).toBe(360);
+    await page.locator('#sf .go').click();
+  };
+  await choose();
+  await expect(page.locator('#s-editor')).toBeHidden();
+  await expect(page.locator('#board img.portrait')).toHaveCount(1);
+  await expect(page.locator('#s-avatar img.loaded')).toBeVisible();
+  expect(profile.profilePhoto).toBe(uploaded[0]);
+  await choose();
+  await expect.poll(() => removed).toEqual([uploaded[0]]);
+  expect(profile.profilePhoto).toBe(uploaded[1]);
+  deny = true;
+  await choose();
+  await expect(page.locator('#s-msg')).not.toBeEmpty();
+  await expect.poll(() => removed).toEqual([uploaded[0], uploaded[2]]);
+  await expect(page.locator('#cog img')).toHaveAttribute('data-blob', uploaded[1]);
+  deny = false;
+  await page.locator('#s-clear').click();
+  await page.locator('#sf .go').click();
+  await expect.poll(() => removed).toEqual([uploaded[0], uploaded[2], uploaded[1]]);
+  await expect(page.locator('#cog img')).toHaveCount(0);
 });

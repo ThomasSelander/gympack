@@ -110,51 +110,106 @@ struct FeedHeader: View {
 }
 
 struct Reactions: View {
-    @Environment(AppStore.self) private var store
     let item: Doc
     let count: Int
     let reply: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ReactionMenu(item: item)
+            Button(action: reply) {
+                Label(count > 0 ? "Kommentarer (\(count))" : "Kommenter", systemImage: "bubble.right")
+                    .frame(minHeight: 44)
+            }.font(.subheadline.weight(.medium))
+        }
+    }
+}
+
+private let reactionChoices = ["❤️", "👏", "🔥", "😋", "😂"]
+
+struct ReactionSummary: View {
+    @Environment(AppStore.self) private var store
+    let item: Doc
+
+    var body: some View {
+        let votes = store.records("likes").map { doc in
+            doc[item.path].bool ? "❤️" : doc["emoji:" + item.path].string
+        }
+        let title = reactionChoices.compactMap { icon -> String? in
+            let count = votes.filter { $0 == icon }.count
+            return count > 0 ? icon + " " + String(count) : nil
+        }.joined(separator: "  ")
+        if !title.isEmpty {
+            Text(title).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 4)
+                .background(GP.surface, in: Capsule())
+        }
+    }
+}
+
+struct ReactionMenu: View {
+    @Environment(AppStore.self) private var store
+    let item: Doc
     @State private var sending = false
     @State private var error: String?
 
+    private var isChat: Bool { item.path.hasPrefix("chat/") }
+    private var key: String { isChat ? item.path : item.id }
+    private func selected(_ doc: Doc) -> String {
+        doc[key].bool ? "❤️" : doc["emoji:" + key].string
+    }
+
     var body: some View {
-        let likes = store.records("likes").filter { $0[item.id].bool }
-        let liked = likes.contains { $0.uid == store.uid }
-        let names = likes.compactMap { store.player($0.uid)?.name }
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 18) {
-                if item.uid != store.uid {
-                    Button {
-                        Task { await toggle(!liked) }
-                    } label: {
-                        Label("Heia", systemImage: liked ? "heart.fill" : "heart")
-                            .foregroundStyle(liked ? GP.flame : GP.ink)
-                            .frame(minHeight: 44)
+        let likes = store.records("likes")
+        let mine = likes.first { $0.uid == store.uid }.map(selected) ?? ""
+        let grouped = Dictionary(grouping: likes, by: selected)
+        let canReact = isChat || item.uid != store.uid
+        HStack(spacing: 6) {
+            if canReact {
+                Menu {
+                    ForEach(reactionChoices, id: \.self) { icon in
+                        Button(icon == mine ? "Fjern \(icon)" : icon) {
+                            Task { await toggle(icon == mine ? "" : icon) }
+                        }
                     }
-                    .accessibilityLabel(liked ? "Trekk tilbake heiarop" : "Heia")
-                    .disabled(sending)
-                    .sensoryFeedback(.selection, trigger: liked)
+                } label: {
+                    Label("Reager", systemImage: "face.smiling")
+                        .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
-                Button(action: reply) {
-                    Label(count > 0 ? "Kommentarer (\(count))" : "Kommenter", systemImage: "bubble.right")
-                        .frame(minHeight: 44)
+                .disabled(sending)
+                .sensoryFeedback(.selection, trigger: mine)
+            }
+            ScrollView(.horizontal) {
+                HStack(spacing: 5) {
+                    ForEach(reactionChoices, id: \.self) { icon in
+                        if let votes = grouped[icon] {
+                            let names = votes.compactMap { store.player($0.uid)?.name }.joined(separator: ", ")
+                            Button {
+                                if canReact { Task { await toggle(icon == mine ? "" : icon) } }
+                            } label: {
+                                Text("\(icon) \(votes.count)").padding(.horizontal, 10).padding(.vertical, 5)
+                                    .background(icon == mine ? GP.accent.opacity(0.16) : GP.surface, in: Capsule())
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(!canReact || sending)
+                            .accessibilityLabel("\(icon) fra \(names)")
+                            .contextMenu { Text(names) }
+                        }
+                    }
                 }
-            }
-            .font(.subheadline.weight(.medium))
-            if !names.isEmpty {
-                Text("Heia fra " + names.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
-            }
+            }.scrollIndicators(.hidden)
         }
-        .buttonStyle(.plain)
+        .font(.subheadline)
         .feedError($error)
     }
 
-    private func toggle(_ value: Bool) async {
+    private func toggle(_ value: String) async {
         guard !sending else { return }
         sending = true
         defer { sending = false }
         var data = store.records("likes").first { $0.uid == store.uid }?.data ?? [:]
-        data[item.id] = .bool(value)
+        data[key] = .bool(value == "❤️")
+        data["emoji:" + key] = value == "❤️" || value.isEmpty ? nil : .string(value)
         do { try await store.put("likes/" + store.uid, data) } catch { self.error = error.localizedDescription }
     }
 }

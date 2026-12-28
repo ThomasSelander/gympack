@@ -16,7 +16,7 @@ struct SettingsView: View {
                         Avatar(player: store.me, size: 48)
                         VStack(alignment: .leading) {
                             Text(store.me?.name ?? "Profil").font(.headline)
-                            Text("Navn og rakettfarge").font(.subheadline).foregroundStyle(.secondary)
+                            Text("Navn, profilbilde og rakettfarge").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }.padding(.vertical, 4)
                 }

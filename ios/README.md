@@ -9,7 +9,13 @@
 3. Koble iPhone til Mac-en, lås den opp og bekreft tillit. Velg iPhone som kjøremål for skjemaet **GymPack**. Følg Apples [veiledning om utviklermodus](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device/) hvis du blir bedt om å aktivere den. Innstillingen finnes under **Innstillinger → Personvern og sikkerhet → Utviklermodus** på telefonen.
 4. Trykk **⌘R** i Xcode. Behold nettappen på telefonen mens du prøver ut iOS-appen. Begge klientene bruker samme prosjekt. Endringer med en vanlig innlogging er reelle og vises også på nett.
 
-**Prøv uten å endre gruppa.** Velg **Product → Scheme → Edit Scheme → Run → Arguments**. Legg til `-gympack-fixture` i *Arguments Passed On Launch* i Debug. Da brukes fiktive medlemmer og målinger i minnet. Legg eventuelt til `-empty`, `-profile`, `-join`, `-login`, `-training`, `-meals`, `-health` eller `-chat` for en bestemt startvisning. Fjern argumentene før vanlig bruk. Testdataene finnes bare i Debug.
+**Prøv uten å endre gruppa.** Velg **Product → Scheme → Edit Scheme → Run → Arguments**. Legg til `-gympack-fixture` i *Arguments Passed On Launch* i Debug. Da brukes fiktive medlemmer og målinger i minnet. Legg eventuelt til `-empty`, `-profile`, `-join`, `-login`, `-training`, `-meals`, `-garmin`, `-health` eller `-chat` for en bestemt startvisning. Fjern argumentene før vanlig bruk. Testdataene finnes bare i Debug.
+
+## Min rakett på hjemskjermen
+
+Bygget inkluderer utvidelsen `GymPackWidget`. Velg samme Team for appen og utvidelsen ved signering. Ved bytte av appens Bundle Identifier må utvidelsen bruke samme verdi med `.widget` til slutt. Behold appens private nøkkelringgruppe først, og bruk samme dedikerte gruppe i begge `Score.entitlements` og begge `ScoreAccessGroup` i Info.plist.
+
+Åpne appen med nett og legg til «Min rakett» fra widgetgalleriet på iPhone. Den viser siste plassering, antall medlemmer, poeng og mål fra appen. Den henter ingen data fra serveren selv. Prøv også utlogging og kontobytte med fiktive medlemmer på testprosjektet før distribusjon.
 
 ## Sjekk endringer
 

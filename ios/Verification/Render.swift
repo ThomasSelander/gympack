@@ -39,7 +39,8 @@ import SwiftUI
         let workout = store.workouts[0]
         let dinner = store.records("meals")[0]
         let screens: [(String, AnyView)] = [
-            ("home", AnyView(HomeView())), ("race", AnyView(RaceView())), ("stats", AnyView(SeasonStats())),
+            ("highlights", AnyView(HighlightsView())), ("home", AnyView(HomeView())), ("race", AnyView(RaceView())),
+            ("stats", AnyView(SeasonStats())),
             ("rules", AnyView(RulesView())), ("login", AnyView(LoginView())),
             ("join", AnyView(LoginView().environment(joining))), ("profile", AnyView(ProfileForm(first: true))),
             ("workouts", AnyView(WorkoutsView())), ("add", AnyView(WorkoutEditor())),

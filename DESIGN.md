@@ -9,7 +9,7 @@
 
 ## Grensesnitt
 
-- Behold fanene Raketten, Økter, Middag, Kropp og Chat. Hashen styrer navigasjonen. Invitasjoner bruker `#bli-…` og fjernes fra adresselinjen ved åpning.
+- Behold fanene Raketten, Økter, Middag, Helse og Chat. Hashen styrer navigasjonen. Invitasjoner bruker `#bli-…` og fjernes fra adresselinjen ved åpning.
 - Prioriter små skjermer, tommelvennlige kontroller og lesbare dialoger når tastaturet er åpent. Respekter skjermutskjæringer, mørk modus og redusert bevegelse.
 - Bruk eksisterende CSS-variabler og rakettfarger. Vis også plassering og poeng som tekst. Gi knapper tilgjengelige navn og vis feil ved skjemaet der brukeren kan rette dem.
 - Bruk norsk tallformat og godta desimalkomma. Kontroller endringer både i Chromium og med iPhone-profilen i WebKit.
@@ -20,10 +20,14 @@ Raketten viser neste delmål og åpner kappløpet ved trykk. Plasser snarveiene 
 
 Ved nettbrudd kan `sw.js` hente offentlige appfiler fra nettleseren. `backend.js` viser en skrivebeskyttet øktliste med tidspunkt for siste oppdatering og laster inn appen på nytt når nettet kommer tilbake.
 
+Bruk turkis som handlingsfarge, oransje til rakett og merker, og tekst sammen med farger i grafer. Respekter redusert bevegelse. Raketten endrer bakgrunn ved 8, 20, 40, 60, 80 og 100 prosent av sesongmålet. Helse har visningene Oversikt, Utvikling og Rekorder. Behold `#kropp` som adresse for gamle lenker.
+
+`highlights.js` og `App/Highlights.swift` bruker utfallet av de eksisterende poengreglene. Uke og måned beregnes frem til dagens dato eller sesongslutt. Reaksjoner ligger i medlemmets eksisterende `likes`-dokument. Et svar viser til meldingen med dokumentsti for å unngå å kopiere originalteksten.
+
 ## iPhone
 
-SwiftUI-klienten ligger i [ios](ios/README.md). Fem faner har hver sin navigasjonsstakk. Vanlig lesing og detaljvisninger bruker navigasjonslenker. Registrering, bilder og bekreftelser bruker ark og systemdialoger. På startsiden ligger raketten, snarveier til økt og middag, ukemål og stilling. Trykk på raketten for å se gruppas løp. Helse og personlige rekorder har egne detaljer under Kropp.
+SwiftUI-klienten ligger i [ios](ios/README.md). Fem faner har hver sin navigasjonsstakk. Vanlig lesing og detaljvisninger bruker navigasjonslenker. Registrering, bilder og bekreftelser bruker ark og systemdialoger. På startsiden ligger raketten, snarveier til økt og middag, ukemål og stilling. Trykk på raketten for å se gruppas løp. Søvn, skritt, formtester og målinger ligger under Helse.
 
-- `App/Design.swift` definerer semantiske farger, kontrastfarge på knapper, avatarer, paneler og bildebehandling. `App/Flight.swift` tegner rakett, fjell og måne med SwiftUI Canvas. Hold ikoner og diagrammer forståelige uten farge. Bruk systemtypografi, Dynamic Type og alternativ vertikal plassering ved stor tekst.
+- `App/Design.swift` definerer semantiske farger, kontrastfarge på knapper, avatarer, paneler og bildebehandling. `App/Rocket.swift` deler rakettillustrasjonen med widgeten. `App/Flight.swift` tegner fjell og måne med SwiftUI Canvas. Hold ikoner og diagrammer forståelige uten farge. Bruk systemtypografi, Dynamic Type og alternativ vertikal plassering ved stor tekst.
 - `AppStore` eier innloggingstilstand, dokumenter, oppslag og beregnede poeng på hovedaktøren. `GymAPI` isolerer nettverk og fornyelse av økter. Ved sanntidssignaler hentes synlige data på nytt med tilgangskontroll i Supabase. En revisjon beskytter lokale lagringer mot gamle svar.
 - `Core/Competition.swift` følger poengreglene i `scoring.js`. Ved endringer oppdateres begge samtidig. `ios/Verification/parity.mjs` lager sammenligningsgrunnlaget fra nettappen.

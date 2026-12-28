@@ -3,6 +3,7 @@ import SwiftUI
 struct MealsView: View {
     @Environment(AppStore.self) private var store
     @State private var sharing = false
+    @State private var selected: String?
 
     private var meals: [Doc] {
         store.records("meals").filter { Day.valid($0.day) && !$0["photo"].string.isEmpty }
@@ -10,18 +11,20 @@ struct MealsView: View {
     }
 
     var body: some View {
-        let feed = meals
+        let all = meals
+        let feed = selected.map { day in all.filter { $0.day == day } } ?? all
         let comments = Dictionary(grouping: store.records("comments")) { $0["meal"].string }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 Button("Del middag", systemImage: "camera.fill") { sharing = true }
                     .buttonStyle(PrimaryButtonStyle())
-                if feed.isEmpty {
+                if all.isEmpty {
                     ContentUnavailableView(
-                        "Ingen middager ennå", systemImage: "fork.knife",
-                        description: Text("Del et bilde av det du spiser, så kan de andre kommentere."))
+                        "Hva står på menyen i dag?", systemImage: "fork.knife",
+                        description: Text("Bli den første i gjengen som deler middagen sin."))
                 } else {
-                    MealWeek(meals: feed)
+                    MealWeek(meals: all)
+                    MealGallery(meals: all, selected: $selected)
                 }
                 ForEach(feed, id: \.path) { meal in
                     MealPost(meal: meal, comments: (comments[meal.id] ?? []).sorted { $0["t"].double < $1["t"].double })
@@ -32,8 +35,75 @@ struct MealsView: View {
         }
         .background(GP.background)
         .navigationTitle("Middag")
-        .sheet(isPresented: $sharing) { MealEditor() }
+        .sheet(isPresented: $sharing, onDismiss: { selected = nil }) { MealEditor() }
         .refreshable { await store.refresh() }
+    }
+}
+
+private struct MealGallery: View {
+    let meals: [Doc]
+    @Binding var selected: String?
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        let monday = Day.monday(selected ?? Day.key())
+        let sunday = Day.plus(monday, 6)
+        let images = meals.filter { $0.day >= monday && $0.day <= sunday }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Button("Forrige uke", systemImage: "chevron.left") { move(from: monday, by: -7) }
+                    .disabled((meals.last?.day ?? monday) >= monday)
+                Spacer()
+                Text(Day.label(monday) + " – " + Day.label(sunday)).font(.subheadline.bold())
+                Spacer()
+                Button("Neste uke", systemImage: "chevron.right") { move(from: monday, by: 7) }
+                    .disabled(monday >= Day.monday(Day.key()))
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(GalleryArrow())
+            if images.isEmpty {
+                Text("Ingen bilder denne uka.").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 10) {
+                        ForEach(images, id: \.path) { meal in
+                            Button {
+                                selected = selected == meal.day ? nil : meal.day
+                            } label: {
+                                VStack {
+                                    RemotePhoto(id: meal["photo"].string)
+                                        .frame(width: 82, height: 82)
+                                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                                        .overlay {
+                                            if selected == meal.day {
+                                                RoundedRectangle(cornerRadius: 14).strokeBorder(GP.accent, lineWidth: 3)
+                                            }
+                                        }.allowsHitTesting(false)
+                                    Text(Feed.date(meal.day)).font(.caption)
+                                }.contentShape(Rectangle())
+                            }
+                            .accessibilityLabel("\(store.player(meal.uid)?.name ?? "Medlem"), \(Feed.date(meal.day))")
+                            .accessibilityAddTraits(selected == meal.day ? .isSelected : [])
+                        }
+                    }
+                }.scrollIndicators(.hidden)
+            }
+            if selected != nil {
+                Button("Vis alle middager") { selected = nil }.font(.subheadline.bold()).frame(minHeight: 44)
+            }
+        }
+    }
+
+    private func move(from monday: String, by days: Int) {
+        let week = Day.plus(monday, days)
+        selected = meals.first { Day.monday($0.day) == week }?.day ?? week
+    }
+}
+
+private struct GalleryArrow: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.frame(width: 44, height: 44).contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }
 

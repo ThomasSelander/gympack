@@ -4,6 +4,7 @@ import SwiftUI
     @MainActor static func main() async throws {
         try await networkChecks()
         try trackChecks()
+        checkHighlights()
         precondition(Invitation.parse("https://example.test/#bli-AbC123") == "abc123")
         precondition(Invitation.parse("abc?123") == nil)
         precondition(BodyMetric.k5.parse("25,30") == 1530 && BodyMetric.k5.parse("25:60") == nil)
@@ -12,6 +13,16 @@ import SwiftUI
         precondition(Day.monday("2027-01-03") == "2026-12-28")
         precondition(Day.monday("2027-03-28") == "2027-03-22")
         precondition(!Day.valid("2027-02-29") && Day.valid("2028-02-29"))
+        let day = "2027-03-29"
+        precondition(LogPeriod.week.includes("2027-03-23", season: Season(), today: day))
+        precondition(!LogPeriod.week.includes("2027-03-22", season: Season(), today: day))
+        precondition(!LogPeriod.month.includes("2027-03-30", season: Season(), today: day))
+        precondition(LogPeriod.season.includes("2027-06-20", season: Season(), today: day))
+        let values = [Doc(path: "measures/ada/items/1", data: ["v": 10]),
+                      Doc(path: "data/users/ada/2", data: ["v": 20])]
+        precondition(BodyMetric.k5.best(in: values)?.id == "1")
+        precondition(BodyMetric.push.best(in: values)?.id == "2")
+        precondition(BodyMetric.vekt.best(in: values) == nil)
         let now = ISO8601DateFormatter().date(from: "2027-03-27T19:01:00Z")!
         let dates = Reminder.dates(Season(), done: ["2027-03-29"], now: now)
         precondition(dates.count == 28 && dates.first?.day == 28 && dates[1].day == 30)
@@ -52,4 +63,30 @@ import SwiftUI
             "OK · Nettverk, lokal lagring, GPX/TCX, økter, helse, profil og \(cases.count) sammenligninger mot scoring.js"
         )
     }
+}
+
+@MainActor private func checkHighlights() {
+    let store = AppStore()
+    var docs = [Doc(path: "players/a", data: ["name": "Ada"]), Doc(path: "players/b", data: ["name": "Liv"])]
+    let days = ["2026-12-31", "2027-01-01", "2027-01-01", "2027-01-01", "2027-01-03"]
+    for key in ["a", "b"] {
+        for (i, day) in days.enumerated() {
+            let fields: Fields = ["day": .string(day), "time": "09:30", "sec": 3600, "sport": .string(String(i))]
+            docs.append(Doc(path: "workouts/\(key)/items/\(i)", data: fields))
+        }
+    }
+    store.fixture(docs, id: "a")
+    let highlights = Highlights(store: store, today: "2027-01-02")
+    precondition(highlights.totals.map(\.count) == [3, 2, 3])
+    precondition(highlights.challenges.map(\.value) == [2, 6, 6, 1, 3])
+    precondition(store.score("a").points == 5)
+    precondition(FlightStage.allCases.map { $0.threshold(125) } == [0, 10, 25, 50, 75, 100, 125])
+    precondition(FlightStage.current(19, goal: 100) == .clouds && FlightStage.current(20, goal: 100) == .aurora)
+    precondition(store.place == 1 && store.rivalGap == nil)
+    let first = FlightResult(store: store)
+    let revised = docs.filter { !$0.path.hasPrefix("workouts/a/") }
+    store.fixture(revised, id: "a")
+    let behind = FlightResult(store: store)
+    precondition(store.place == 2 && store.rivalGap == "Du er 5 poeng bak Liv.")
+    precondition(first.celebration(after: behind) != nil && behind.celebration(after: first) == nil)
 }

@@ -1,37 +1,164 @@
+import Charts
 import SwiftUI
 
 struct HealthSummary: View {
     @Environment(AppStore.self) private var store
-    @State private var setup = false
     @Environment(\.dynamicTypeSize) private var size
+    @State private var setup = false
+    @State private var syncing = false
+    @State private var error = ""
+    var expanded = false
 
     var body: some View {
-        if store.healthStatus["on"]?.bool == true {
+        let status = store.healthStatus
+        if status["on"]?.bool == true {
             let day = HealthText.serverDay()
             let today = store.records("health").first { $0.uid == store.uid && $0.day == day }
-            Button {
-                setup = true
-            } label: {
-                let layout =
-                    size.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 16))
-                layout {
-                    Label(today?["steps"].valueText ?? "Skritt", systemImage: "figure.walk")
-                    Label(today?["sleep"].durationText ?? "Søvn", systemImage: "moon.stars.fill")
-                    if !size.isAccessibilitySize { Spacer() }
-                    Image(systemName: "slider.horizontal.3")
+            VStack(alignment: .leading, spacing: 6) {
+                Button {
+                    if expanded { setup = true } else { store.tab = .body }
+                } label: {
+                    let layout =
+                        size.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                    layout {
+                        reading("Skritt i dag", icon: "figure.walk", value: today?["steps"].valueText) {
+                            if let today, today["goal"].double > 0, today["steps"] != .null {
+                                let goal = today["goal"].double
+                                let steps = today["steps"].double
+                                ProgressView(value: max(0, min(steps / goal, 1))).tint(GP.accent)
+                                Text(steps >= goal ? "Målet er nådd" : "\(HealthText.number(goal - steps)) igjen")
+                            }
+                        }
+                        reading("Søvn i natt", icon: "moon.stars.fill", value: today?["sleep"].durationText) {
+                            if let score = today?["score"].valueText { Text("Score \(score)/100") }
+                        }
+                    }
                 }
-                .foregroundStyle(GP.accent)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityHint(expanded ? "Åpne helseinnstillinger" : "Åpne Helse")
+                if expanded {
+                    HStack {
+                        let share = status["share"]?.bool == true
+                        Label(share ? "Delt med gruppa" : "Privat", systemImage: share ? "person.2" : "lock")
+                        Spacer()
+                        Button("Endre deling") { setup = true }.frame(minHeight: 44)
+                    }.font(.subheadline)
+                }
+                if status["garmin"]?.bool == true {
+                    HStack {
+                        let time = HealthText.timestamp(status["garmin_at"]?.string ?? "")
+                        let issue = status["garmin_err"]?.string ?? ""
+                        Button {
+                            setup = true
+                        } label: {
+                            Label(
+                                issue.isEmpty ? time.map { "Garmin · Oppdatert \($0)" } ?? "Garmin tilkoblet" : issue,
+                                systemImage: issue.isEmpty ? "applewatch" : "exclamationmark.triangle"
+                            )
+                            .multilineTextAlignment(.leading)
+                        }
+                        Spacer()
+                        if syncing {
+                            ProgressView().accessibilityLabel("Henter fra Garmin")
+                        } else {
+                            Button {
+                                Task { await sync() }
+                            } label: {
+                                Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
+                            }.accessibilityLabel("Hent fra Garmin").disabled(store.offline)
+                        }
+                    }.font(.footnote.weight(.medium))
+                    if expanded && (today == nil || today?["steps"] == .null || today?["sleep"] == .null) {
+                        Text("Mangler tall? Synkroniser klokka med Garmin Connect.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
             }
-            .buttonStyle(.plain)
             .privacySensitive()
-            .accessibilityLabel(
-                "I dag, \(today?["steps"].valueText ?? "ingen") skritt. Søvn, \(today?["sleep"].durationText ?? "ikke registrert"). Helseinnstillinger"
-            )
             .sheet(isPresented: $setup) { HealthSettings() }
+            .healthError($error)
+        }
+    }
+
+    private func reading<Detail: View>(
+        _ title: String, icon: String, value: String?, @ViewBuilder detail: () -> Detail
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(title, systemImage: icon).foregroundStyle(GP.accent).font(.subheadline.weight(.medium))
+            Text(value ?? "–").foregroundStyle(.primary).font(.title3.bold().monospacedDigit())
+            detail()
+        }
+        .font(.footnote).foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, minHeight: 86, alignment: .topLeading)
+        .padding(14).background(GP.surface, in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func sync() async {
+        guard !syncing else { return }
+        syncing = true
+        defer { syncing = false }
+        do {
+            let result = try await store.health(["op": "sync"]).object
+            store.toast(result["ran"]?.bool == false ? "Nettopp hentet. Vent et minutt." : "Garmin er oppdatert.")
+        } catch { self.error = error.localizedDescription }
+        await store.refresh()
+    }
+}
+
+struct HealthTrends: View {
+    @Environment(AppStore.self) private var store
+    @State private var period = LogPeriod.week
+    @State private var selected: Date?
+
+    var body: some View {
+        let today = HealthText.serverDay()
+        let rows = store.records("health").filter { $0.uid == store.uid && Day.valid($0.day) }.sorted { $0.day < $1.day }
+        let current = rows.filter { period.includes($0.day, season: store.season, today: today) }
+        Picker("Periode", selection: $period) {
+            ForEach(LogPeriod.allCases) { Text($0.rawValue).tag($0) }
+        }.pickerStyle(.menu).onChange(of: period) { _, _ in selected = nil }
+        graph("Skritt", key: "steps", current: current, all: rows, today: today)
+        graph("Søvn", key: "sleep", current: current, all: rows, today: today)
+    }
+
+    private func graph(_ title: String, key: String, current: [Doc], all: [Doc], today: String) -> some View {
+        let rows = current.filter { $0[key] != .null }
+        let nearest = selected.flatMap { date in
+            rows.min { abs(Day.date($0.day).timeIntervalSince(date)) < abs(Day.date($1.day).timeIntervalSince(date)) }
+        } ?? rows.last
+        func format(_ value: Double) -> String { key == "steps" ? HealthText.number(value) : HealthText.duration(value) }
+        func average(_ docs: [Doc]) -> String {
+            let values = docs.filter { $0[key] != .null && (key == "sleep" || $0.day != today) }
+            guard !values.isEmpty else { return "–" }
+            return format(values.map { $0[key].double }.reduce(0, +) / Double(values.count))
+        }
+        let lastWeek = Day.plus(today, -7)
+        let previous = Day.plus(today, -14)
+        return Panel {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title).font(.headline)
+                if let nearest {
+                    Text("\(format(nearest[key].double)) · \(Day.label(nearest.day))")
+                        .font(.title3.bold().monospacedDigit())
+                    Chart(rows, id: \.path) { row in
+                        BarMark(x: .value("Dag", Day.date(row.day), unit: .day), y: .value(title, row[key].double))
+                            .foregroundStyle(row.day == nearest.day ? GP.flame : GP.accent)
+                            .accessibilityLabel(Day.label(row.day)).accessibilityValue(format(row[key].double))
+                    }
+                    .chartYAxis(.hidden)
+                    .chartXAxis {
+                        AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.day().month()) }
+                    }
+                    .chartXSelection(value: $selected)
+                    .frame(height: 136)
+                    LabeledContent(key == "steps" ? "Snitt uten i dag" : "Snitt i perioden", value: average(rows))
+                    LabeledContent("Siste 7 hele dager", value: average(all.filter { $0.day >= lastWeek && $0.day < today }))
+                    LabeledContent("Forrige 7 dager", value: average(all.filter { $0.day >= previous && $0.day < lastWeek }))
+                } else {
+                    Text("Ingen tall i perioden.").foregroundStyle(.secondary)
+                }
+            }.font(.subheadline)
         }
     }
 }
@@ -101,14 +228,6 @@ struct WeeklyHealth: View {
                     Text(showSleep ? "Søvn gir ikke poeng." : "Snittet utelater dagens skritt. Skritt gir ikke poeng.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if let issue = store.healthStatus["garmin_err"]?.string, !issue.isEmpty {
-                    Button {
-                        setup = true
-                    } label: {
-                        Label(issue, systemImage: "exclamationmark.triangle")
-                    }
-                    .font(.footnote).tint(.red)
-                }
             }
         }
         .sheet(isPresented: $setup) { HealthSettings() }
@@ -150,14 +269,13 @@ private struct HealthBars: View {
     let choose: (String) -> Void
 
     var body: some View {
-        let score = sleep && rows.contains { $0["score"].double > 0 }
-        let field = sleep ? (score ? "score" : "sleep") : "steps"
-        let peak = max(1, score ? 100 : rows.map { $0[field].double }.max() ?? 1)
+        let field = sleep ? "sleep" : "steps"
+        let peak = max(1, rows.map { $0[field].double }.max() ?? 1)
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(score ? "Søvnscore" : sleep ? "Søvntid" : "Skritt")
+                Text(sleep ? "Søvntid" : "Skritt")
                 Spacer()
-                Text(sleep && !score ? HealthText.duration(peak) : HealthText.number(peak))
+                Text(sleep ? HealthText.duration(peak) : HealthText.number(peak))
             }.font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 0) {
                 ForEach(days, id: \.self) { day in

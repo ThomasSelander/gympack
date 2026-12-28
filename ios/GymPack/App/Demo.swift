@@ -7,6 +7,12 @@
             let arguments = ProcessInfo.processInfo.arguments
             guard arguments.contains("-gympack-fixture") else { return false }
             load(store)
+            if arguments.contains("-garmin") {
+                store.fixture(store.docs, id: "ada", health: [
+                    "on": true, "share": false, "auto": true, "garmin": true,
+                    "garmin_at": .string(ISO8601DateFormatter().string(from: Date()))
+                ])
+            }
             if arguments.contains("-empty") { store.fixture(store.players, id: "ada") }
             if arguments.contains("-login") { store.phase = .login }
             if arguments.contains("-profile") { store.phase = .profile }
@@ -49,7 +55,7 @@
                             path: "health/\(id)/items/\(day)",
                             data: [
                                 "day": .string(day), "steps": .number(Double(6832 + (j * 2341 + index * 1711) % 6500)),
-                                "sleep": .number(Double(26400 + j * 245)), "score": 84,
+                                "sleep": .number(Double(26400 + j * 245)), "score": 84, "goal": 10000,
                             ]))
                     let measurement = Day.plus(today, -j * 14)
                     rows.append(
