@@ -123,7 +123,7 @@ final class GymPackUITests: XCTestCase {
     }
 
     @MainActor
-    func testSeasonAndPrivacy() {
+    func testStandingsAndRules() {
         let app = launch()
         XCTAssertTrue(app.buttons["Logg økt"].waitForExistence(timeout: 8))
         app.swipeUp()
@@ -133,11 +133,19 @@ final class GymPackUITests: XCTestCase {
             shot(title)
             app.navigationBars.buttons.firstMatch.tap()
         }
-        app.buttons["Innstillinger"].firstMatch.tap()
+    }
+
+    @MainActor
+    func testSeasonAndPrivacy() {
+        let app = launch()
+        let settings = app.navigationBars.buttons["Innstillinger"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 8))
+        settings.tap()
         for (link, title) in [
             ("Sesong og regler", "Sesong og regler"), ("Inviter og administrer", "Gruppa"),
             ("Personvern", "Personvern")
         ] {
+            XCTAssertTrue(app.navigationBars["Innstillinger"].waitForExistence(timeout: 5))
             app.buttons[link].tap()
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
             shot(title)
