@@ -5,7 +5,7 @@
 ## Kjør på en fysisk iPhone
 
 1. Start Xcode, les lisensavtalen og fullfør førstegangsoppsettet med iOS-støtte. Legg til Apple-kontoen din under **Xcode → Settings → Accounts**.
-2. Åpne `ios/GymPack.xcodeproj`. Velg prosjektet, deretter **Targets → GymPack → Signing & Capabilities**. Behold automatisk signering, velg ditt **Team** og sett en unik **Bundle Identifier** om eksempelverdien er opptatt.
+2. Sett `DEVELOPMENT_TEAM = <din team-ID>` i den lokale, Git-ignorerte filen `ios/Signing.local.xcconfig` for å bruke samme team på alle mål. Åpne `ios/GymPack.xcodeproj`. Velg prosjektet, deretter **Targets → GymPack → Signing & Capabilities**. Behold automatisk signering, sjekk at riktig **Team** er valgt og sett en unik **Bundle Identifier** om eksempelverdien er opptatt.
 3. Koble iPhone til Mac-en, lås den opp og bekreft tillit. Velg iPhone som kjøremål for skjemaet **GymPack**. Følg Apples [veiledning om utviklermodus](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device/) hvis du blir bedt om å aktivere den. Innstillingen finnes under **Innstillinger → Personvern og sikkerhet → Utviklermodus** på telefonen.
 4. Trykk **⌘R** i Xcode. Behold nettappen på telefonen mens du prøver ut iOS-appen. Begge klientene bruker samme prosjekt. Endringer med en vanlig innlogging er reelle og vises også på nett.
 

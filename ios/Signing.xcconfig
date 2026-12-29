@@ -1,0 +1,2 @@
+// Bruk samme lokale team for appen og widgeten.
+#include? "Signing.local.xcconfig"

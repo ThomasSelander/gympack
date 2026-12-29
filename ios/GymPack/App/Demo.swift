@@ -49,7 +49,7 @@
                     rows.append(Doc(path: "workouts/\(id)/items/\(id)\(i)", data: value))
                 }
                 for j in 0..<7 {
-                    let day = Day.plus(today, -j)
+                    let day = Day.plus(HealthText.serverDay(), -j)
                     rows.append(
                         Doc(
                             path: "health/\(id)/items/\(day)",

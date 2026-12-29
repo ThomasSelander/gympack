@@ -92,6 +92,7 @@
 		D07D30318924A26E8EB04A77 /* RankWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widget/RankWidget.swift; sourceTree = "<group>"; };
 		B26C7B5A2FD6EC9CDA5FAF3A /* GymPackWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = GymPackWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A54ABC2B0BF78B028CA61E99 /* Rocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rocket.swift; sourceTree = "<group>"; };
+		A5630AA719469BF93BE3145C /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -171,6 +172,7 @@
 			isa = PBXGroup;
 			children = (
 				D07D30318924A26E8EB04A77 /* RankWidget.swift */,
+				A5630AA719469BF93BE3145C /* Signing.xcconfig */,
 				0966C0D29A9680E46D54F664 /* Products */,
 				AF8A521736C136664BE685C7 /* Frameworks */,
 				E9933D540BC5C0EE04018BAD /* GymPack */,
@@ -394,7 +396,6 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = DZ4SDP878J;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GymPack/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -413,6 +414,7 @@
 		};
 		925FE422D7C2970E07764756 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5630AA719469BF93BE3145C /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -470,6 +472,7 @@
 		};
 		9C8CA89FED256C8A565A3A64 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5630AA719469BF93BE3145C /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -577,7 +580,6 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = DZ4SDP878J;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GymPack/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

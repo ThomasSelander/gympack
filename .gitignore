@@ -12,3 +12,4 @@ DerivedData/
 *.xcarchive/
 *.ipa
 ios/.build/
+ios/Signing.local.xcconfig

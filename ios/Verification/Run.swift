@@ -33,6 +33,9 @@ import SwiftUI
         precondition(payload == roundTrip)
         let store = AppStore()
         Demo.load(store)
+        precondition(store.records("health").contains {
+            $0.uid == store.uid && $0.day == HealthText.serverDay() && $0["steps"].int == 6832
+        })
         precondition(store.ranking.first?.name == "Ada" && store.records("meals").count == 1)
         let previous = store.score("ada").points
         try await store.put("workouts/ada/items/short", ["day": .string(Day.key()), "sec": 20])
