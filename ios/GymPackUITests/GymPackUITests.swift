@@ -69,11 +69,26 @@ final class GymPackUITests: XCTestCase {
         app.tabBars.buttons["Helse"].tap()
         app.buttons["Ny måling"].tap()
         XCTAssertTrue(app.navigationBars["Ny måling"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["measurement-type"].exists)
         shot("Ny måling")
         app.buttons["Avbryt"].tap()
         app.buttons["Helseinnstillinger"].tap()
         XCTAssertTrue(app.navigationBars["Søvn og skritt"].waitForExistence(timeout: 5))
         shot("Helseinnstillinger")
+    }
+
+    @MainActor
+    func testSelectedMeasurementSkipsTypeMenu() {
+        let app = launch("-health")
+        for title in ["Push-ups", "Vekt"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            if !row.isHittable { app.swipeUp() }
+            row.tap()
+            XCTAssertTrue(app.textFields[title].waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["measurement-type"].exists)
+            shot(title)
+            app.buttons["Avbryt"].tap()
+        }
     }
 
     @MainActor

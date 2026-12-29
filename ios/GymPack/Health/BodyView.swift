@@ -4,6 +4,7 @@ import SwiftUI
 struct BodyView: View {
     @Environment(AppStore.self) private var store
     @State private var setup = false
+    @State private var newMeasurement = false
     @State private var page = Page.overview
     private enum Page: String, CaseIterable {
         case overview = "Oversikt", trends = "Utvikling", records = "Rekorder"
@@ -44,13 +45,14 @@ struct BodyView: View {
                     Label("Helseinnstillinger", systemImage: "slider.horizontal.3")
                 }
                 Button {
-                    entry = .vekt
+                    newMeasurement = true
                 } label: {
                     Label("Ny måling", systemImage: "plus")
                 }
             }
         }
         .sheet(isPresented: $setup) { HealthSettings() }
+        .sheet(isPresented: $newMeasurement) { MeasurementEditor(metric: .vekt, chooseType: true) }
         .sheet(item: $entry) { MeasurementEditor(metric: $0) }
         .refreshable { await store.refresh() }
         .privacySensitive()
@@ -343,6 +345,7 @@ struct MeasurementEditor: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var metric: BodyMetric
+    var chooseType = false
     @State private var date = Date()
     @State private var value = ""
     @State private var shared = false
@@ -353,11 +356,14 @@ struct MeasurementEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Måling", selection: $metric) {
-                        ForEach(BodyMetric.allCases) { Text($0.label).tag($0) }
-                    }.onChange(of: metric) { _, _ in
-                        value = ""
-                        shared = false
+                    if chooseType {
+                        Picker("Måling", selection: $metric) {
+                            ForEach(BodyMetric.allCases) { Text($0.label).tag($0) }
+                        }.onChange(of: metric) { _, _ in
+                            value = ""
+                            shared = false
+                        }
+                        .accessibilityIdentifier("measurement-type")
                     }
                     HStack {
                         TextField(metric == .k5 ? "25:30" : "Verdi", text: $value)
@@ -379,7 +385,7 @@ struct MeasurementEditor: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Ny måling")
+            .navigationTitle(chooseType ? "Ny måling" : metric.label)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Avbryt") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

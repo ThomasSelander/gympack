@@ -226,6 +226,39 @@ test('account settings remain available without group membership and an invitati
   await expect(page.getByRole('button', { name: 'Slett kontoen min' })).toBeDisabled();
 });
 
+test('selected readings and fitness tests skip the type menu, including from history', async ({ page }) => {
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=kropp]').click();
+  const type = page.locator('#m-type');
+  const close = page.locator('#md [data-act=close]');
+  for (const [key, title, value] of [['vekt', 'Vekt', '72,5'], ['k5', '5 km', '23:16']]) {
+    const row = page.locator('#mets [data-id=' + key + ']');
+    await row.click();
+    await expect(page.locator('#m-title')).toHaveText(title);
+    await expect(type).toBeHidden();
+    await expect(type).toHaveValue(key);
+    await expect(page.locator('#m-val')).not.toBeFocused();
+    await page.locator('#m-val').fill(value);
+    await page.locator('#m-go').click();
+    await expect(page.locator('#md')).toBeHidden();
+    await row.click();
+    await expect(page.locator('#mine li')).toHaveCount(1);
+    await expect(page.locator('#m-period')).not.toBeFocused();
+    await page.locator('#m-detail [data-act=madd]').click();
+    await expect(page.locator('#m-val')).toHaveValue('');
+    await expect(type).toBeHidden();
+    await expect(type).toHaveValue(key);
+    await close.click();
+  }
+  await page.locator('#m-add').click();
+  await expect(type).toBeVisible();
+  await expect(type).not.toBeFocused();
+  await type.selectOption('push');
+  await expect(page.locator('#mlab')).toContainText('Push-ups');
+});
+
 test('body readings default to private and sharing applies to one reading only', async ({ page }) => {
   await openApp(page, '/');
   await fillCredentials(page);

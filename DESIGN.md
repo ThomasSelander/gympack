@@ -13,6 +13,7 @@
 - Prioriter små skjermer, tommelvennlige kontroller og lesbare dialoger når tastaturet er åpent. Respekter skjermutskjæringer, mørk modus og redusert bevegelse.
 - Bruk eksisterende CSS-variabler og rakettfarger. Vis også plassering og poeng som tekst. Gi knapper tilgjengelige navn og vis feil ved skjemaet der brukeren kan rette dem.
 - Bruk norsk tallformat og godta desimalkomma. Kontroller endringer både i Chromium og med iPhone-profilen i WebKit.
+- Ved trykk på en måling eller formtest er typen allerede valgt. Vis historikken hvis den finnes, ellers registreringsskjemaet. Bare «Ny måling» viser typevelgeren. La brukeren åpne den selv.
 
 ## Nettapp
 

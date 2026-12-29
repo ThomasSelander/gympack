@@ -376,6 +376,7 @@ img.portrait.loaded{opacity:1}
 .metrics .ic{width:20px;height:20px;color:var(--btn)}
 .metrics:first-of-type .ic{color:var(--flame)}
 .metrics em,#tests em{background:var(--field);color:var(--btn);border-radius:10px;font-size:13px;font-weight:650;padding:2px 6px;font-style:normal}
+#m-title:focus{outline:none}
 #mform .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 #mform .chk input{accent-color:var(--btn)}
 #mform:has([aria-invalid=true]) #m-hint{color:var(--warn);font-weight:650}
@@ -655,9 +656,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flame);margin:0}
   <div class="bar"><input id="k-text" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Skriv en kommentar" aria-label="Kommentar"><button class="go">Send</button></div>
 </form></dialog>
 <dialog id="md" aria-labelledby="m-title">
-  <div class="dh"><h2 id="m-title">Ny måling</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
+  <div class="dh"><h2 id="m-title" tabindex="-1" autofocus>Ny måling</h2><button type="button" data-act="close" aria-label="Lukk">×</button></div>
   <form id="mform" class="df" autocomplete="off">
-    <label>Måling<select id="m-type"></select></label>
+    <label id="m-chooser">Måling<select id="m-type"></select></label>
     <label><span id="mlab">Vekt (kg)</span><input id="m-val" inputmode="decimal" aria-describedby="m-hint" required></label>
     <span class="small soft" id="m-hint"></span>
     <label>Dato<input id="m-day" type="date" required></label>
@@ -1618,22 +1619,26 @@ function metricPrivacy(){
 function chooseMetric(){
   met=$('m-type').value;
   const m=MET[met];
-  $('mlab').textContent=`${m.n} (${m.u})`;
+  const fixedLabels={k5:'Tid (min:sek)',push:'Antall på rad',sq:'Antall repetisjoner'};
+  $('mlab').textContent=$('m-chooser').hidden?(fixedLabels[met]||`Verdi (${m.u})`):`${m.n} (${m.u})`;
   $('m-val').removeAttribute('aria-invalid');
   $('m-val').value='';$('m-val').placeholder=m.t?'25:30':'';
   $('m-val').inputMode=m.d||m.t?'decimal':'numeric';
   $('m-hint').textContent=m.t?'Skriv en tid fra 10:00 til 120:00, for eksempel 25:30.':`Skriv et ${m.d?'tall':'heltall'} fra ${m.lo} til ${m.hi}.`;
   $('m-share').checked=false;metricPrivacy();
 }
-function openMetric(key,detail){
+function openMetric(key,mode){
+  const detail=mode==='detail',choose=mode==='choose';
   if(!detail&&!can())return;
   met=key;$('m-type').value=key;$('m-period').value='';
-  $('m-title').textContent=detail?MET[key].n:'Ny måling';
+  $('m-title').textContent=choose?'Ny måling':MET[key].n;
+  $('m-chooser').hidden=!choose;
   $('tip').hidden=true;$('m-detail').hidden=!detail;$('mform').hidden=detail;
   if(!detail){chooseMetric();mstamp=true;$('m-day').value=$('m-day').max=iso(new Date())}
   if(!$('md').open)$('md').showModal();
+  else $('m-title').focus({preventScroll:true});
   $('md').scrollTop=0;
-  if(detail)vKropp();else $('m-type').focus();
+  if(detail)vKropp();
 }
 $('m-type').addEventListener('change',chooseMetric);
 $('m-val').addEventListener('input',()=> $('m-val').removeAttribute('aria-invalid'));
@@ -1953,7 +1958,9 @@ const ACT={
   addex(){exs.push({n:'',s:exs.at(-1)?.s||'',r:exs.at(-1)?.r||'',k:''});drawEx();$(`ex-${exs.length-1}-n`).focus()},rmex(b,i){exs.splice(i,1);drawEx();picks()},
   pickex(b,n){const e=lastEx().get(n);exs=exs.filter(x=>x.n||x.r);exs.push({n,s:e?.s||'',r:e?.r||'',k:e?.k?String(e.k).replace('.',','):''});drawEx();picks();const f=$(`ex-${exs.length-1}-${e?'k':'s'}`);f.focus();f.scrollIntoView({block:'nearest'})},
   dur(b,m){$('w-hr').value=Math.floor(m/60)||'';$('w-min').value=m%60||'';$('w-sek').value='';wsync()},nopic(){pic=keepPic=null;picv()},
-  who(b,i){who=i;shown=20;draw()},more(){shown+=20;draw()},met(b,i){openMetric(i,P.some(p=>bodyOf(p.id,i).length))},madd(b){openMetric(b.id==='m-add'?'vekt':met,false)},
+  who(b,i){who=i;shown=20;draw()},more(){shown+=20;draw()},
+  met(b,i){openMetric(i,P.some(p=>bodyOf(p.id,i).length)?'detail':'record')},
+  madd(b){if(b.id==='m-add')openMetric('vekt','choose');else openMetric(met,'record')},
   edit(b,i){const w=(W[me]||[]).find(w=>w.id===i);if(w){quickStatus('');openW(w)}},
   like(b,i){
     if(!can())return;
