@@ -1052,7 +1052,7 @@ function dailyCards(day){
   const remaining=day?.goal&&day.steps!=null?Math.max(0,day.goal-day.steps):null;
   const steps=day?.steps!=null?nf(day.steps):'–';
   const stepNote=remaining==null?'I dag':remaining?nf(remaining)+' til målet':'Mål nådd';
-  const sleepNote=day?.score?'Søvnscore '+nf(day.score):'Siste natt';
+  const sleepNote=day?.score?'Søvnscore '+ca(day)+nf(day.score):'Siste natt';
   put($('daily'),`<button data-act="healthHome" data-id="skritt">Skritt<strong>${steps}</strong><small>${stepNote}</small></button>
     <button data-act="healthHome" data-id="sleep">Søvn<strong>${day?.sleep?hrs(day.sleep):'–'}</strong><small>${sleepNote}</small></button>
     ${hst.garmin?`<div class="wearable"><small>${h(garminStatus())}${!day?' · Venter på dagens tall':''}</small><button data-act="hsync">Hent på nytt</button></div>`:''}`);
@@ -1137,6 +1137,7 @@ function vRakett(){
 /* Søvn og skritt */
 const healthDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const hrs=s=>`${s<3600?'':Math.floor(s/3600)+' t '}${Math.floor(s%3600/60)} min`,clock=t=>{const d=new Date(t);return `${iso(d)===iso(new Date())?'i dag':when(iso(d)).toLowerCase()} kl. ${hm(d).replace(':','.')}`};
+const ca=x=>x.est?'ca. ':'';
 const SCO=n=>n>=90?'Utmerket':n>=80?'Bra':n>=60?'Middels':'Dårlig';
 let hoff=0,hday=null;
 let healthPage='overview',trendDay='',garminBusy=false;
@@ -1148,7 +1149,7 @@ function todayHealth(){
   put($('h-today'),!hst?.on&&!x.day?'':`<div class="vitals">
     <section><small>Skritt i dag</small><b>${x.steps==null?'–':nf(x.steps)}</b>
     ${goal?`<progress aria-label="Skrittmål" value="${x.steps}" max="${x.goal}"></progress><small>${x.steps>=x.goal?'Målet er nådd':nf(x.goal-x.steps)+' igjen til '+nf(x.goal)}</small>`:''}</section>
-    <section><small>Søvn i natt</small><b>${x.sleep?hrs(x.sleep):'–'}</b>${x.score?`<small>Score ${x.score}/100</small>`:''}</section>
+    <section><small>Søvn i natt</small><b>${x.sleep?hrs(x.sleep):'–'}</b>${x.score?`<small>Score ${ca(x)}${x.score}/100</small>`:''}</section>
     </div>
     ${times.length?`<p class="small soft">${times.map(([k,v])=>k+' '+hrs(v)).join(' · ')}</p>`:''}
     <div class="gr"><p class="small soft">${hst?.share?'Delt med gruppa':'Bare du ser tallene dine'}</p><button data-act="helse">Endre deling</button></div>
@@ -1214,7 +1215,7 @@ function vHelse(){
       ['Distanse',x.dist?nf(x.dist/1000,1)+' km':null],['Snitt uten i dag',avg(values('steps'),nf)],
       ['Beste dag',steps.length?nf(Math.max(...steps)):null],['Totalt',steps.length?nf(steps.reduce((a,b)=>a+b,0)):null]
     ]:[
-      ['Søvnscore',x.score?`${x.score} · ${SCO(x.score)}`:null],['La seg',x.bed],['Sto opp',x.up],
+      ['Søvnscore',x.score?`${ca(x)}${x.score} · ${SCO(x.score)}`:null],['La seg',x.bed],['Sto opp',x.up],
       ['Dyp',x.deep&&hrs(x.deep)],['REM',x.rem&&hrs(x.rem)],['Lett',x.light&&hrs(x.light)],['Våken',x.awake&&hrs(x.awake)],
       ['Snittscore',avg(values('score').filter(Boolean),nf)],['Snittsøvn',avg(values('sleep'),hrs)]
     ];
@@ -1224,7 +1225,7 @@ function vHelse(){
   put($('hcard'),`<div class="health-head"><h3>Søvn og skritt</h3><button data-act="helse" aria-label="Registrer søvn og skritt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button></div>
     ${who.length?`<div class="seg"><button data-act="hv" data-id="skritt" aria-pressed="${st}">Skritt</button><button data-act="hv" data-id="sleep" aria-pressed="${!st}">Søvn</button></div>
     <div class="gn"><button data-act="hw" data-id="1" aria-label="Forrige sju dager"${first<ds[0]?'':' disabled'}>‹</button><b>${label(ds[0])} – ${label(end)}</b><button data-act="hw" data-id="-1" aria-label="Neste sju dager"${hoff?'':' disabled'}>›</button></div>
-    ${chart}<h4>${st?'':'Natt til '}${label(sel,true)}</h4><div>${who.map(breakdown).join('')}</div><p class="small soft">${st?'Snittet utelater dagens skritt. Skritt':'Søvn'} gir ikke poeng.</p>`:
+    ${chart}<h4>${st?'':'Natt til '}${label(sel,true)}</h4><div>${who.map(breakdown).join('')}</div><p class="small soft">${st?'Snittet utelater dagens skritt. Skritt':'Søvn'} gir ikke poeng.${!st&&who.some(p=>ds.some(d=>at(p,d).est))?' «Ca.» betyr at GymPack har beregnet scoren fordi klokka ikke gir søvnscore.':''}</p>`:
     '<p class="small soft">Følg utviklingen din fra dag til dag. Du velger selv om gruppa får se tallene.</p><button class="alt" data-act="helse">Koble til Garmin eller iPhone</button>'}
     `);
 }

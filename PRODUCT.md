@@ -25,7 +25,7 @@ Familien eller vennegjengen kan oppnå fem merker hver uke. Hele gjengen krever 
 
 På søndager vises ukesoppsummeringen på forsiden. Medlemmet kan når som helst åpne egne høydepunkter for uka, måneden og sesongen. Deling av bildet krever et aktivt valg. Ingen nye varsler sendes.
 
-Medlemmet kan filtrere økter, bla i middagsbilder, reagere på innlegg og svare på en melding. Automatiske øktmeldinger kan skjules i chatten på hver enhet. Helse viser egne trender, private rekorder og tidspunkt for siste Garmin-oppdatering når klokka er tilkoblet.
+Medlemmet kan filtrere økter, bla i middagsbilder, reagere på innlegg og svare på en melding. Automatiske øktmeldinger kan skjules i chatten på hver enhet. Helse viser egne trender, private rekorder og tidspunkt for siste Garmin-oppdatering når klokka er tilkoblet. Klokker som måler søvnfaser uten å gi søvnscore, får en beregnet score merket «ca.» fra og med 1. januar 2027.
 
 ## På iPhone
 

@@ -314,6 +314,25 @@ test('sleep chart supports manual sleep without Garmin scores and zero steps', a
   await expect(page.locator('.gd button[aria-pressed=true] i')).toHaveAttribute('style', /height:100%/);
 });
 
+test('beregnet søvnscore merkes med ca., og score fra klokka gjør det ikke', async ({ page }) => {
+  const day = { day: '2027-01-05', steps: 4000, sleep: 27000, rem: 5000, awake: 900, src: 'garmin' };
+  await page.route('**/rest/v1/docs*', route => route.fulfill({ json: [
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'players/other', data: { name: 'Mika', color: 'bla' } },
+    { path: 'health/' + user.id + '/items/2027-01-05', data: { ...day, score: 72, est: true } },
+    { path: 'health/other/items/2027-01-05', data: { ...day, score: 85 } },
+  ] }));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Helse', exact: true }).click();
+  await page.getByRole('button', { name: 'Søvn', exact: true }).click();
+  await expect(page.locator('.hday', { hasText: 'Ada' }).locator('dl')).toContainText('ca. 72 · Middels');
+  await expect(page.locator('.hday', { hasText: 'Mika' }).locator('dl')).toContainText('85 · Bra');
+  await expect(page.locator('.hday', { hasText: 'Mika' }).locator('dl')).not.toContainText('ca.');
+  await expect(page.locator('#hcard')).toContainText('GymPack har beregnet scoren');
+});
+
 test.describe('Frakoblet lesing', () => {
   test.use({ serviceWorkers: 'allow' });
   test('bare egne økter er tilgjengelige uten nett, og tilkobling henter nye data', async ({ page, context }) => {
