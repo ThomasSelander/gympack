@@ -1,5 +1,6 @@
 // Søvn, skritt og økter fra Garmin (personlig API-nøkkel) og Apple Helse (snarvei på iPhone). Legges ut med verify_jwt = false: funksjonen sjekker selv.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { fillScores } from "./score.js";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info" };
 const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "content-type": "application/json" } });
@@ -50,7 +51,7 @@ async function garmin(key: string, days: number, fra?: string | null) {
   for (const x of await get(`/usersummary-service/stats/steps/daily/${start}/${end}`)) { const r = row(x?.calendarDate); if (r && x.totalSteps != null) { r.steps = x.totalSteps; if (x.stepGoal) r.goal = x.stepGoal; if (x.totalDistance) r.dist = x.totalDistance; } }
   await wait(600);
   for (const x of await get(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${start}&endDate=${end}`)) { const r = row(x?.calendarDate); if (r && x.sleepTimeSeconds > 0) { r.sleep = x.sleepTimeSeconds; const s = x.sleepScores?.overall?.value; if (s) r.score = s; r.deep = x.deepSleepSeconds; r.light = x.lightSleepSeconds; r.rem = x.remSleepSeconds; r.awake = x.awakeSleepSeconds; r.bed = klokke(x.sleepStartTimestampLocal); r.up = klokke(x.sleepEndTimestampLocal); } }
-  const rows = Object.values(by).filter((r) => "steps" in r || "sleep" in r);
+  const rows: Record<string, unknown>[] = fillScores(Object.values(by).filter((r) => "steps" in r || "sleep" in r));
   if (!fra) return { rows, acts: [] };
   await wait(600);
   return { rows, acts: (await get(`/activitylist-service/activities/search/activities?start=0&limit=60&startDate=${fra}&endDate=${end}`)).map(okt).filter((r) => r && String(r.day) >= fra) };
