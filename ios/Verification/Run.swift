@@ -5,6 +5,9 @@ import SwiftUI
         try await networkChecks()
         try trackChecks()
         checkHighlights()
+        clubChecks()
+        checkCalendar()
+        checkRivals()
         precondition(Invitation.parse("https://example.test/#bli-AbC123") == "abc123")
         precondition(Invitation.parse("abc?123") == nil)
         precondition(BodyMetric.k5.parse("25,30") == 1530 && BodyMetric.k5.parse("25:60") == nil)
@@ -55,17 +58,46 @@ import SwiftUI
                 Doc(path: "workouts/test/items/" + $0.object["id"]!.string, data: $0.object)
             }
             let measures = row["measures"]!.array.map { Doc(path: "measures/test/items/m", data: $0.object) }
-            let result = Score(season, player: member, workouts: workouts, measures: measures)
+            let result = Score(season, player: member, workouts: workouts, measures: measures, replay: true)
             let expected = row["expected"]!.object
             precondition(result.points == expected["n"]!.int && result.sessions == expected["ses"]!.int)
             precondition(result.bonus == expected["tp"]!.int && result.seconds == expected["sec"]!.int)
+            precondition(result.daily == expected["daily"]!.object.mapValues(\.int))
+            precondition(result.daily.values.reduce(0, +) == result.points)
             precondition(result.weeks == expected["wk"]!.object.mapValues(\.int))
+            precondition(result.weeklyBonus == expected["weeklyBonus"]!.object.mapValues(\.string))
             precondition(Set(result.why.keys) == Set(expected["why"]!.object.filter { !$0.value.string.isEmpty }.keys))
         }
         print(
             "OK · Nettverk, lokal lagring, GPX/TCX, økter, helse, profil og \(cases.count) sammenligninger mot scoring.js"
         )
     }
+}
+
+@MainActor private func checkRivals() {
+    let frames = [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [2, 3]].map {
+        RivalRace.Frame(day: "2027-01-01", points: $0)
+    }
+    precondition(RivalRace.overtakes(frames, index: 0) == 1)
+    precondition(RivalRace.overtakes(frames, index: 1) == 1)
+    let player = Doc(path: "players/a", data: ["rocketLevel": 2])
+    precondition(player.rocketLevel(points: 24, goal: 125) == 0)
+    precondition(player.rocketLevel(points: 25, goal: 125) == 1)
+    precondition(player.rocketLevel(points: 125, goal: 125) == 2)
+    let season = Season(["need": 1])
+    let workouts = ["2027-01-01", "2027-01-04", "2027-01-18"].map {
+        Doc(path: "workouts/a/items/" + $0, data: ["day": .string($0), "sec": 1800, "sport": "lop"])
+    }
+    let tests = [
+        Doc(path: "measures/a/items/1", data: ["day": "2027-01-01", "m": "k5", "v": 1500]),
+        Doc(path: "measures/a/items/2", data: ["day": "2027-02-01", "m": "k5", "v": 1350]),
+        Doc(path: "measures/a/items/3", data: ["day": "2027-02-01", "m": "vekt", "v": 80]),
+    ]
+    let score = Score(season, player: player, workouts: workouts, measures: tests, replay: true)
+    let runner = RivalRace.Runner(player: player, total: score)
+    let stats = RivalStats(for: runner, season: season, workouts: workouts, shared: tests)
+    precondition(stats.gain == 10 && stats.records == [.k5: 1350])
+    precondition(stats.streak == 2 && stats.sessions == 3 && score.points == 7)
 }
 
 @MainActor private func checkHighlights() {
@@ -92,4 +124,24 @@ import SwiftUI
     let behind = FlightResult(store: store)
     precondition(store.place == 2 && store.rivalGap == "Du er 5 poeng bak Liv.")
     precondition(first.celebration(after: behind) != nil && behind.celebration(after: first) == nil)
+}
+
+private func checkCalendar() {
+    let plan = Doc(path: "plans/ada/items/group", data: [
+        "day": "2028-02-29", "time": "12:00", "sport": "lop", "invited": .array(["bob", "missing", "ada", "bob"])
+    ])
+    let yes: Fields = ["status": "yes", "plan": .string(plan.path)]
+    let response = Doc(path: "plans/bob/items/r-ada-group", data: yes)
+    let forged = Doc(path: "plans/tina/items/r-ada-group", data: yes)
+    let schedule = TrainingPlans([plan, response, forged], members: ["ada", "bob", "tina"])
+    precondition(schedule.plans == [plan])
+    precondition(schedule.people(plan) == ["ada", "bob"])
+    precondition(schedule.response(plan, "bob") == response)
+    precondition(schedule.response(plan, "tina") == nil)
+    let base = Doc(path: "workouts/ada/items/a", data: ["day": "2027-01-01", "sport": "lop", "km": 5])
+    let record = Doc(path: "workouts/ada/items/b", data: ["day": "2027-01-02", "sport": "lop", "km": 7])
+    let tie = Doc(path: "workouts/ada/items/c", data: ["day": "2027-01-03", "sport": "lop", "km": 7])
+    let other = Doc(path: "workouts/bob/items/a", data: ["day": "2027-01-04", "sport": "lop", "km": 8])
+    let labels = WorkoutRecords.labels([record, base, other, tie])
+    precondition(labels == [record.path: "Ny rekord · lengste distanse"])
 }

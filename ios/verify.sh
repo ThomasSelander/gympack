@@ -26,7 +26,7 @@ node ios/Verification/parity.mjs > "$build/scoring.json"
     sources=(ios/GymPack/*/*.swift)
     options=(-swift-version 5 -target "$(uname -m)-apple-macosx14.0" -sdk "$sdk" -j 6)
     swiftc "${options[@]}" -typecheck -strict-concurrency=complete -warnings-as-errors "${sources[@]}"
-    swiftc "${options[@]}" -DDEBUG "${sources[@]}" ios/Verification/{NetworkChecks,TrackChecks,Run}.swift -o "$build/check"
+    swiftc "${options[@]}" -DDEBUG "${sources[@]}" ios/Verification/{NetworkChecks,TrackChecks,ClubChecks,Run}.swift -o "$build/check"
     "$build/check" "$build/scoring.json"
     swiftc "${options[@]}" -O ios/GymPack/Core/*.swift ios/Verification/Benchmark.swift -o "$build/benchmark"
     "$build/benchmark"

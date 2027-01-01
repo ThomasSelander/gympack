@@ -32,3 +32,13 @@ Medlemmet kan filtrere økter, bla i middagsbilder, reagere på innlegg og svare
 Medlemmet bruker samme konto og gruppe på nett og i den native appen. Du kan starte en økt fra Raketten, gjenta en tidligere økt fra Økter eller hente en GPX- eller TCX-fil fra Filer. Bare en forenklet løypetegning deles. Bilder kan velges eller tas med kamera. Nye kroppsmålinger er private til du velger å dele dem.
 
 Forrige bekreftede kopi av egne økter skal kunne leses ved nettbrudd. Appen skal vise at dataene kan være utdaterte, og aldri bekrefte en lagring før serveren har svart. Påminnelser er frivillige og planlegges lokalt på telefonen.
+
+## Gruppa og sesongene
+
+- Vis egen og gruppas trening i en kalender med friuker, aktivitetstyper og treningsmengde. La medlemmer lage planer og invitere andre. Hver deltaker svarer selv og kan koble sin egen registrerte økt til planen. En invitasjon gir ingen poeng.
+- Samle måltider, økter, ukebonuser, personlige treningsrekorder og ukas mest aktive i gruppeaktiviteten. En personlig rekord krever at en tidligere distanse eller varighet blir slått innen samme aktivitet.
+- La deltakerne sammenligne seg, åpne profiler og velge blant opplåste raketter. Kappløpet viser delte plasseringer og kan spilles av. Wrapped viser sesongens høydepunkter og beregner forbikjøringer fra stillingen ved dagens slutt.
+- Sidekonkurranser har egen påmelding. Skrittkampen krever delte skritt, Kilometerjakten teller kilometer, Stabilitet teller uker med nådd øktmål og Everest har mål på 8 849 høydemeter. Lagkamp teller tellende økter med minst to deltakere på hvert lag. Jorda rundt har et felles mål på 40 075 km. Ingen av dem endrer sesongpoengene.
+- Når en avsluttet sesong erstattes med en ny, bevares de gamle reglene. Historikken beregnes ut fra det medlemmene fortsatt deler. Sletting og endret deling kan derfor endre historiske resultater.
+- Smarte varsler vises på forsiden ved oppdatering. Hver kategori er frivillig og kan dempes i et valgt tidsrom. Eksisterende påminnelser om logging styres separat.
+- Vis utvidede Garmin-tall bare etter eget samtykke. Hvilke tall som er tilgjengelige, avhenger av enheten og datagrunnlaget.

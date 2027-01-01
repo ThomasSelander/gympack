@@ -119,6 +119,11 @@ final class GymPackUITests: XCTestCase {
             segment.tap()
             XCTAssertTrue(segment.isSelected)
             shot(title + " helse")
+            if title == "Utvikling" {
+                let resting = app.staticTexts["trend-restHR"]
+                XCTAssertTrue(resting.waitForExistence(timeout: 5))
+                XCTAssertTrue(resting.label.contains("51 slag/min"))
+            }
         }
     }
 
@@ -179,5 +184,59 @@ final class GymPackUITests: XCTestCase {
         app.buttons["Har du en invitasjon? Lag bruker"].tap()
         XCTAssertTrue(app.buttons["Lag bruker"].waitForExistence(timeout: 4))
         shot("Registrering")
+    }
+
+    @MainActor
+    func testTrainingCalendar() {
+        let app = launch("-training")
+        let calendar = app.buttons["Kalender"].firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 8))
+        calendar.tap()
+        XCTAssertTrue(app.buttons["Neste måned"].waitForExistence(timeout: 5))
+        shot("Treningskalender")
+        app.segmentedControls.buttons["Planer"].tap()
+        app.buttons["Planlegg økt"].tap()
+        let title = app.textFields["Navn på økta"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Felles tur")
+        app.buttons["Lagre"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Slett plan"].firstMatch.waitForExistence(timeout: 5))
+        shot("Mine planer")
+        app.segmentedControls.buttons["Aktivitet"].tap()
+        XCTAssertTrue(app.staticTexts["Siste fra gjengen"].waitForExistence(timeout: 5))
+        shot("Gruppeaktivitet")
+    }
+
+    @MainActor
+    func testClubAndAlerts() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["Logg økt"].waitForExistence(timeout: 8))
+        let club = app.buttons["Konkurranser og sesonger"]
+        for _ in 0..<3 where !club.isHittable { app.swipeUp() }
+        club.tap()
+        XCTAssertTrue(app.navigationBars["Konkurranser"].waitForExistence(timeout: 5))
+        app.buttons["Ny konkurranse"].tap()
+        app.buttons["Opprett konkurranse"].tap()
+        XCTAssertTrue(app.buttons["Slett konkurranse"].waitForExistence(timeout: 5))
+        shot("Konkurranser")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Varsler"].tap()
+        XCTAssertTrue(app.navigationBars["Smarte varsler"].waitForExistence(timeout: 5))
+        shot("Varsler")
+    }
+
+    @MainActor
+    func testRaceReplay() {
+        let app = launch()
+        app.buttons["race"].tap()
+        app.buttons["Spill av kappløpet"].tap()
+        let picker = app.segmentedControls
+        XCTAssertTrue(picker.buttons["Kappløp"].waitForExistence(timeout: 5))
+        shot("Avspilling")
+        picker.buttons["Wrapped"].tap()
+        shot("Sesong")
+        picker.buttons["Profil"].tap()
+        shot("Profil")
     }
 }

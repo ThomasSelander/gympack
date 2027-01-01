@@ -83,7 +83,7 @@ struct Doc: Codable, Hashable, Identifiable, Sendable {
     }
     var day: String { self["day"].string }
     var name: String { String(self["name"].string.prefix(14)) }
-    var free: [String] { Array(self["fri"].array.map(\.string).filter(Day.valid).prefix(2)) }
+    var free: [String] { self["fri"].array.map(\.string).filter(Day.valid) }
 }
 
 extension Date {

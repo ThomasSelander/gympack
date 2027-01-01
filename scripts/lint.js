@@ -29,6 +29,7 @@ check('config.js', read('config.js'), globals.browser, 'script');
 check('sw.js', read('sw.js'), globals.serviceworker, 'script');
 
 // Keep diagnostics aligned with the inline script in the deployed HTML.
+for (const name of ['calendar.js','club.js','rivals.js']) check(name, read(name), globals.browser);
 const html = read('index.html');
 for (const match of html.matchAll(/<script(.*?)>([\s\S]*?)<\/script>/g)) {
   if (!match[2].trim()) continue;

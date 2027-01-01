@@ -106,7 +106,33 @@ struct HealthSummary: View {
     }
 }
 
+private enum GarminMetric: String, CaseIterable {
+    case restHR, hrv, battery, stress, vo2_generic, vo2_cycling, vo2_rowing
+
+    var title: String {
+        switch self {
+        case .restHR: "Hvilepuls"
+        case .hrv: "HRV om natten"
+        case .battery: "Body Battery · siste verdi"
+        case .stress: "Stress · dagssnitt"
+        case .vo2_generic: "VO₂-maks"
+        case .vo2_cycling: "VO₂-maks · sykkel"
+        case .vo2_rowing: "VO₂-maks · roing"
+        }
+    }
+
+    var unit: String {
+        switch self {
+        case .restHR: "slag/min"
+        case .hrv: "ms"
+        case .battery, .stress: "/ 100"
+        case .vo2_generic, .vo2_cycling, .vo2_rowing: "ml/kg/min"
+        }
+    }
+}
+
 struct HealthTrends: View {
+    @State private var metric = GarminMetric.restHR
     @Environment(AppStore.self) private var store
     @State private var period = LogPeriod.week
     @State private var selected: Date?
@@ -118,8 +144,36 @@ struct HealthTrends: View {
         Picker("Periode", selection: $period) {
             ForEach(LogPeriod.allCases) { Text($0.rawValue).tag($0) }
         }.pickerStyle(.menu).onChange(of: period) { _, _ in selected = nil }
+        let climbs = store.workouts.filter {
+            $0.uid == store.uid && $0["elev"].double > 0 && period.includes($0.day, season: store.season, today: today)
+        }
+        if !climbs.isEmpty {
+            Panel {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Høydemeter i perioden").font(.headline)
+                    Text(HealthText.number(climbs.reduce(0) { $0 + $1["elev"].double }) + " m").font(.title3.bold())
+                    Text("Fra \(climbs.count) \(climbs.count == 1 ? "økt" : "økter") med registrert stigning.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
         graph("Skritt", key: "steps", current: current, all: rows, today: today)
         graph("Søvn", key: "sleep", current: current, all: rows, today: today)
+        if store.healthStatus["insights"]?.bool == true {
+            let personal = store.records("data").filter {
+                $0.uid == store.uid && Day.valid($0.day) && $0.id == "garmin-" + $0.day
+            }.sorted { $0.day < $1.day }
+            let visible = personal.filter { period.includes($0.day, season: store.season, today: today) }
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Private Garmin-tall", systemImage: "lock.fill").font(.headline)
+                Picker("Privat Garmin-måling", selection: $metric) {
+                    ForEach(GarminMetric.allCases, id: \.self) { Text($0.title).tag($0) }
+                }.pickerStyle(.menu).onChange(of: metric) { _, _ in selected = nil }
+                Text("Bare du ser disse tallene. Hvilke målinger du får, avhenger av klokka og Garmin Connect.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                graph(metric.title, key: metric.rawValue, current: visible, all: personal, today: today)
+            }.privacySensitive()
+        }
     }
 
     private func graph(_ title: String, key: String, current: [Doc], all: [Doc], today: String) -> some View {
@@ -127,9 +181,13 @@ struct HealthTrends: View {
         let nearest = selected.flatMap { date in
             rows.min { abs(Day.date($0.day).timeIntervalSince(date)) < abs(Day.date($1.day).timeIntervalSince(date)) }
         } ?? rows.last
-        func format(_ value: Double) -> String { key == "steps" ? HealthText.number(value) : HealthText.duration(value) }
+        func format(_ value: Double) -> String {
+            if key == "sleep" { return HealthText.duration(value) }
+            if let metric = GarminMetric(rawValue: key) { return HealthText.number(value) + " " + metric.unit }
+            return HealthText.number(value)
+        }
         func average(_ docs: [Doc]) -> String {
-            let values = docs.filter { $0[key] != .null && (key == "sleep" || $0.day != today) }
+            let values = docs.filter { $0[key] != .null && (key != "steps" || $0.day != today) }
             guard !values.isEmpty else { return "–" }
             return format(values.map { $0[key].double }.reduce(0, +) / Double(values.count))
         }
@@ -141,6 +199,7 @@ struct HealthTrends: View {
                 if let nearest {
                     Text("\(format(nearest[key].double)) · \(Day.label(nearest.day))")
                         .font(.title3.bold().monospacedDigit())
+                        .accessibilityIdentifier("trend-" + key)
                     Chart(rows, id: \.path) { row in
                         BarMark(x: .value("Dag", Day.date(row.day), unit: .day), y: .value(title, row[key].double))
                             .foregroundStyle(row.day == nearest.day ? GP.flame : GP.accent)
@@ -159,6 +218,38 @@ struct HealthTrends: View {
                     Text("Ingen tall i perioden.").foregroundStyle(.secondary)
                 }
             }.font(.subheadline)
+        }
+    }
+}
+
+struct GarminWorkoutDetails: View {
+    @Environment(AppStore.self) private var store
+    let workout: Doc
+
+    var body: some View {
+        if workout.uid == store.uid, workout["src"].string == "garmin",
+            store.healthStatus["insights"]?.bool == true,
+            let values = store.records("data").first(where: {
+                $0.path == "data/users/\(store.uid)/garmin-\(workout.id)"
+            })
+        {
+            DisclosureGroup("Garmin-tall · bare deg") {
+                if let average = values["avgHR"].valueText {
+                    LabeledContent("Snittpuls", value: average + " slag/min")
+                }
+                if let peak = values["maxHR"].valueText {
+                    LabeledContent("Makspuls", value: peak + " slag/min")
+                }
+                if let calories = values["kcal"].valueText {
+                    LabeledContent("Energi", value: calories + " kcal")
+                }
+                ForEach(1...5, id: \.self) { zone in
+                    let value = values["zone\(zone)"]
+                    if value != .null {
+                        LabeledContent("Pulssone \(zone)", value: "\(value.int / 60) min \(value.int % 60) s")
+                    }
+                }
+            }.font(.subheadline).privacySensitive()
         }
     }
 }

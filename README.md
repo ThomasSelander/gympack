@@ -14,6 +14,8 @@ Trykk på raketten for å åpne kappløpet, eller velg Se utvikling for å samme
 
 Kontosletting på begge plattformer krever [migrering 6](ios/Server/6-delete-account.sql) og den oppdaterte funksjonen [delete-account](ios/Server/delete-account) med støtte for nettlesere. Følg [driftsveiledningen](ios/README.md) før publisering.
 
+Under Økter finner du kalenderen, planlagte fellesøkter og aktiviteten i gruppa. Velg en deltaker i stillingen for å sammenligne sesonger og velge utseende på egen rakett. «Spill av løpet» viser utviklingen dag for dag. «Min sesong» åpner GymPack Wrapped. Konkurranser og sesonghistorikk ligger på forsiden.
+
 ## Lokal kontroll av nettappen
 
 Bruk Node.js 22.13 eller nyere med npm. Kjør fra prosjektroten.
@@ -30,9 +32,9 @@ Deno følger med utviklerpakkene. På Linux kan Playwright trenge systembibliote
 | --- | --- |
 | `npm run lint` | ESLint for egen JavaScript, også i HTML, og Deno lint for Edge Functions |
 | `npm run typecheck` | Deno sjekker TypeScript i alle tre Edge Functions med låste avhengigheter |
-| `npm test` | Poeng, datoer, klientnøkler, adresser for planlagte jobber og tilgangsregler i PostgreSQL i minnet |
-| `npm run benchmark` | Median og 95-persentil for poengberegning av 1 000 økter. Sammenlign på samme maskin |
-| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, JS og manifest har en samlet grense på 144 KiB med gzip |
+| `npm test` | Poeng, avspilling, kalender, varsler, Garmin-data, datoer, klientnøkler, adresser for planlagte jobber og tilgangsregler i PostgreSQL i minnet |
+| `npm run benchmark` | Median og 95-persentil for poengberegning av 1 000 økter med og uten avspilling. Sammenlign på samme maskin |
+| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, CSS, JS og manifest har en samlet grense på 160 KiB med gzip |
 | `npm run test:browser` | Bygger på nytt og kjører Playwright på port 4173 med Chromium på stor og liten skjerm og WebKit med iPhone-profil |
 | `npm run audit` | Sjekker npm- og Deno-avhengigheter. Funn med høy eller kritisk alvorlighetsgrad stopper kontrollen |
 
@@ -44,6 +46,7 @@ Deno følger med utviklerpakkene. På Linux kan Playwright trenge systembibliote
 2. Kjør `supabase/1-oppsett.sql` i et tomt prosjekt. Legg ut funksjonene `join` og `remind` med `verify_jwt = false`. Funksjonene kontrollerer tilgang selv.
 3. Kjør `2-paminnelse.sql` og `3-gruppe.sql` i rekkefølge. Første medlem med riktig gruppekode blir eier. Hent den første koden fra `private.settings` i en betrodd administrasjonsøkt.
 4. Legg ut `health` med samme JWT-innstilling. Kjør `4-helse.sql` og `5-okter.sql` i rekkefølge. Garmin-nøklene ligger kryptert i Supabase Vault. Apple Helse sender data via en snarvei på iPhone.
-5. Publiser prosjektroten fra `main` med GitHub Pages. Appen er statisk og trenger ingen npm-kommando ved publisering. Server den over HTTPS eller lokalt på localhost slik at nettleseren kan laste JavaScript-moduler.
+5. Følg veiledningen for kontosletting og migrering 6 over. Kjør deretter [7-club.sql](supabase/7-club.sql) og [8-garmin.sql](supabase/8-garmin.sql). Legg ut oppdatert [health](supabase/functions/health/index.ts) med nabofilen [garmin.ts](supabase/functions/health/garmin.ts). Bekreft tilgang, sletting og samtykke med fiktive brukere i et eget testprosjekt før utrulling. Kontroller [Garmins vilkår for personlig bruk](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) før distribusjon til andre.
+6. Publiser prosjektroten fra `main` med GitHub Pages. Appen er statisk og trenger ingen npm-kommando ved publisering. Server den over HTTPS eller lokalt på localhost slik at nettleseren kan laste JavaScript-moduler.
 
 SQL-filene er engangsmigreringer. Kjør bare nye migreringer i et eksisterende prosjekt.

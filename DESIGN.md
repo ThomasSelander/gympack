@@ -32,3 +32,10 @@ SwiftUI-klienten ligger i [ios](ios/README.md). Fem faner har hver sin navigasjo
 - `App/Design.swift` definerer semantiske farger, kontrastfarge på knapper, avatarer, paneler og bildebehandling. `App/Rocket.swift` deler rakettillustrasjonen med widgeten. `App/Flight.swift` tegner fjell og måne med SwiftUI Canvas. Hold ikoner og diagrammer forståelige uten farge. Bruk systemtypografi, Dynamic Type og alternativ vertikal plassering ved stor tekst.
 - `AppStore` eier innloggingstilstand, dokumenter, oppslag og beregnede poeng på hovedaktøren. `GymAPI` isolerer nettverk og fornyelse av økter. Ved sanntidssignaler hentes synlige data på nytt med tilgangskontroll i Supabase. En revisjon beskytter lokale lagringer mot gamle svar.
 - `Core/Competition.swift` følger poengreglene i `scoring.js`. Ved endringer oppdateres begge samtidig. `ios/Verification/parity.mjs` lager sammenligningsgrunnlaget fra nettappen.
+
+## Kalender, løp og konkurranser
+
+- Behold de fem fanene. Kalender og gruppeaktivitet ligger under Økter. Gjør hele raden i stillingen trykkbar og vis navnet som tilgjengelig etikett. Avspilling kan pauses og styres trinnvis. Unngå automatisk avspilling ved redusert bevegelse.
+- På nett håndterer `calendar.js` kalender og samlet aktivitet, `rivals.js` profiler og avspilling og `club.js` sidekonkurranser, historikk og varsler. SwiftUI bruker `CalendarView.swift`, `Rivals.swift`, `ClubView.swift` og `AlertsView.swift`.
+- Bruk felles poenglogikk for stillingen og avspillingen. Registrer endring per dato bare når avspillingen trenger det. Friuker beholdes på spilleren og begrenses til to per sesong. En sidekonkurranse lagrer øktkravene ved opprettelse.
+- Planer og konkurranser har egne dokumenter hos arrangøren. Svar og påmeldinger lagres hos deltakeren med referanse til arrangørens dokument. Tell hver deltaker én gang. Bruk bare delte målinger i sammenligning og historikk.

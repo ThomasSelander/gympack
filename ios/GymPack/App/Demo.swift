@@ -8,8 +8,25 @@
             guard arguments.contains("-gympack-fixture") else { return false }
             load(store)
             if arguments.contains("-garmin") {
-                store.fixture(store.docs, id: "ada", health: [
-                    "on": true, "share": false, "auto": true, "garmin": true,
+                var docs = store.docs
+                if let index = docs.firstIndex(where: { $0.path == "workouts/ada/items/ada0" }) {
+                    var data = docs[index].data
+                    data["src"] = "garmin"
+                    data["elev"] = 81
+                    docs[index] = Doc(path: "workouts/ada/items/g13", data: data)
+                    docs.append(Doc(path: "data/users/ada/garmin-g13", data: [
+                        "avgHR": 151, "maxHR": 180, "kcal": 318, "zone3": 127
+                    ]))
+                }
+                for i in 0..<14 {
+                    let day = Day.plus(HealthText.serverDay(), -i)
+                    docs.append(Doc(path: "data/users/ada/garmin-\(day)", data: [
+                        "day": .string(day), "restHR": .number(Double(51 + i % 6)),
+                        "hrv": .number(Double(68 - i % 5)), "battery": 78, "stress": 25, "vo2_generic": 48
+                    ]))
+                }
+                store.fixture(docs, id: "ada", health: [
+                    "on": true, "share": false, "auto": true, "garmin": true, "insights": true,
                     "garmin_at": .string(ISO8601DateFormatter().string(from: Date()))
                 ])
             }

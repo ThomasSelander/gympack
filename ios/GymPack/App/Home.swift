@@ -52,6 +52,7 @@ struct HomeView: View {
                                 GP.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
                     }.buttonStyle(.plain)
                 }
+                SmartNotices()
                 WeekPanel()
                 if store.healthStatus.isEmpty && !store.offline {
                     Button {
@@ -85,6 +86,12 @@ struct HomeView: View {
                     } label: {
                         Label("Inviter en venn", systemImage: "person.badge.plus")
                     }
+                }
+                NavigationLink { ClubView() } label: {
+                    Label("Konkurranser og sesonger", systemImage: "trophy").frame(minHeight: 44)
+                }
+                NavigationLink { AlertsView() } label: {
+                    Label("Varsler", systemImage: "bell").frame(minHeight: 44)
                 }
                 NavigationLink {
                     RulesView()
@@ -203,28 +210,35 @@ struct Ranking: View {
             ForEach(list) { player in
                 let s = store.score(player.uid)
                 let rank = (list.firstIndex { store.score($0.uid).points == s.points } ?? 0) + 1
-                HStack(spacing: 12) {
-                    Text("\(rank)").font(.subheadline.bold().monospacedDigit()).foregroundStyle(.secondary)
-                    Avatar(player: player, size: 40)
-                    VStack(alignment: .leading, spacing: 6) {
-                        let line =
-                            type.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-                        line {
-                            Text(player.name).font(.headline)
-                            if !type.isAccessibilitySize { Spacer() }
-                            Text("\(s.points) p").font(.headline.monospacedDigit()).foregroundStyle(GP.accent)
+                NavigationLink {
+                    RivalView(uid: player.uid)
+                } label: {
+                    HStack(spacing: 12) {
+                        Text(rank <= 3 && s.points > 0 ? ["🥇", "🥈", "🥉"][rank - 1] : "\(rank)").font(.subheadline.bold().monospacedDigit()).foregroundStyle(.secondary)
+                        Avatar(player: player, size: 40)
+                        VStack(alignment: .leading, spacing: 6) {
+                            let line =
+                                type.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                            line {
+                                Text(player.name).font(.headline)
+                                if !type.isAccessibilitySize { Spacer() }
+                                Text("\(s.points) p").font(.headline.monospacedDigit()).foregroundStyle(GP.accent)
+                            }
+                            FlightGauge(
+                                value: min(1, Double(s.points) / Double(store.season.goal)), color: player.color,
+                                track: Color.secondary.opacity(0.14))
+                            Text(
+                                s.sessions == 0
+                                    ? "Ingen tellende økter"
+                                    : "\(s.sessions) \(s.sessions == 1 ? "økt" : "økter") · \(Feed.duration(s.seconds))"
+                            ).font(.footnote).foregroundStyle(GP.muted)
                         }
-                        FlightGauge(
-                            value: min(1, Double(s.points) / Double(store.season.goal)), color: player.color,
-                            track: Color.secondary.opacity(0.14))
-                        Text(
-                            s.sessions == 0
-                                ? "Ingen tellende økter"
-                                : "\(s.sessions) \(s.sessions == 1 ? "økt" : "økter") · \(Feed.duration(s.seconds))"
-                        ).font(.footnote).foregroundStyle(GP.muted)
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(GP.muted)
                     }
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Åpne profil og sammenlign")
                 .accessibilityElement(children: .combine)
             }
             ShareLink(item: store.report) {
@@ -329,6 +343,12 @@ struct RaceView: View {
                                 .overlay(.black.opacity(0.32))
                         ).clipShape(RoundedRectangle(cornerRadius: 24))
                     if let gap = store.rivalGap { Text(gap).font(.headline).foregroundStyle(GP.accent) }
+                    NavigationLink { RivalView(uid: store.uid, mode: .race) } label: {
+                        Label("Spill av kappløpet", systemImage: "play.circle").frame(minHeight: 44)
+                    }
+                    NavigationLink { RivalView(uid: store.uid, mode: .wrapped) } label: {
+                        Label("GymPack Wrapped", systemImage: "sparkles").frame(minHeight: 44)
+                    }
                     Ranking()
                     Text("Reisen til månen").font(.title2.bold())
                     ForEach(FlightStage.allCases, id: \.self) { stage in
@@ -446,7 +466,7 @@ private struct RaceLane: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var lifted = false
     private var gain: Double { min(1.0, Double(points) / Double(goal)) }
-    private var level: Int { [0.2, 0.4, 0.75].filter { gain >= $0 }.count }
+    private var level: Int { player.rocketLevel(points: points, goal: goal) }
     var body: some View {
         VStack {
             Spacer(minLength: 0)

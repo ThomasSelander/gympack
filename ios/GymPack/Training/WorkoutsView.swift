@@ -21,7 +21,16 @@ struct WorkoutsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 QuickLog()
+                HStack {
+                    NavigationLink(destination: TrainingCalendarView()) {
+                        Label("Kalender", systemImage: "calendar").frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    NavigationLink(destination: TrainingCalendarView(activity: true)) {
+                        Label("Aktivitet", systemImage: "person.2").frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                }.font(.subheadline.bold()).background(GP.surface, in: RoundedRectangle(cornerRadius: 16))
                 filters
+                let records = WorkoutRecords.labels(store.workouts)
                 let list = workouts
                 if list.isEmpty && (!sport.isEmpty || !filter.isEmpty || period != .all) {
                     ContentUnavailableView {
@@ -39,7 +48,7 @@ struct WorkoutsView: View {
                         description: Text("Den første økta løfter raketten fra bakken."))
                 }
                 ForEach(list, id: \.path) { activity in
-                    WorkoutPost(workout: activity)
+                    WorkoutPost(workout: activity, record: records[activity.path])
                         .padding(16).background(GP.surface, in: RoundedRectangle(cornerRadius: 20))
                 }
             }
@@ -214,7 +223,7 @@ struct WorkoutDetail: View {
         NavigationStack {
             ScrollView {
                 if let current = store.workouts.first(where: { $0.path == workout.path }) {
-                    WorkoutPost(workout: current, close: { dismiss() }).padding(20)
+                    WorkoutPost(workout: current, record: WorkoutRecords.labels(store.workouts)[current.path], close: { dismiss() }).padding(20)
                 } else {
                     ContentUnavailableView("Økta er slettet", systemImage: "figure.run")
                 }
@@ -229,6 +238,7 @@ struct WorkoutDetail: View {
 struct WorkoutPost: View {
     @Environment(AppStore.self) private var store
     let workout: Doc
+    var record: String?
     var close: (() -> Void)?
     @State private var editing = false
 
@@ -276,6 +286,12 @@ struct WorkoutPost: View {
                 } else {
                     Image(systemName: Sport.icon(sport)).font(.title2).foregroundStyle(owner?.color ?? GP.accent)
                 }
+            }
+            if let record {
+                Label(record, systemImage: "trophy.fill").font(.subheadline.bold()).foregroundStyle(GP.flame)
+            }
+            if store.score(workout.uid).weeklyBonus[Day.monday(workout.day)] == workout.id {
+                Label("Ukebonus opptjent", systemImage: "star.fill").font(.subheadline.bold()).foregroundStyle(GP.accent)
             }
             if workout["src"].string == "garmin" {
                 Label("Garmin", systemImage: "applewatch").font(.footnote.bold())
@@ -325,6 +341,7 @@ struct WorkoutPost: View {
                     }.accessibilityElement(children: .combine)
                 }
             }
+            GarminWorkoutDetails(workout: workout)
             let sets = workout["ex"].array
             ForEach(sets.indices, id: \.self) { i in
                 let set = sets[i].object

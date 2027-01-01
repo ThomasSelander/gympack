@@ -1,0 +1,20 @@
+.club-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.club-tools button,.club summary{font-size:15px;font-weight:650;min-height:46px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:11px 6px;text-align:center;cursor:pointer}
+.club-tools button:active,.club summary:active{background:var(--line)}
+#board li{position:relative}
+#board .club-person{font:inherit;font-weight:700;overflow-wrap:anywhere;padding:0;text-align:left}
+#board .club-person:after{content:"";position:absolute;inset:0}
+#board li[data-rank="1"] .num{color:#af801e}
+#board li[data-rank="2"] .num{color:#778998}
+#board li[data-rank="3"] .num{color:#bf7442}
+.club section,.club details[open]{display:grid;gap:12px;border:1px solid var(--line);padding:16px;border-radius:18px;min-width:0}
+.club small{color:var(--soft);display:block}
+.club-row{display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.club input[type=checkbox]{width:28px;height:28px;flex-shrink:0}
+.club label.club-row{min-height:44px;margin:0}
+.club [role=alert]:empty{display:none}
+#smart-notices{white-space:pre-line;background:var(--field);padding:12px 16px;border-radius:14px;line-height:1.6}
+.club .dh button{width:auto;min-width:60px;font-size:16px;font-weight:650;color:var(--btn);padding:0 6px}
+.club select,#rivals select,.training-calendar select{height:46px;min-height:46px;width:100%;padding:0 12px;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.club section>button{min-height:44px}
+.club [data-remove]{color:var(--warn)}

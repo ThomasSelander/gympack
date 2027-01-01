@@ -1,0 +1,37 @@
+#rivals .df {gap:14px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#rv-choose {display:block;min-height:44px;width:100%;margin-top:6px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+#rivals .df button {min-height:44px;padding:8px;border-radius:13px;background:var(--field);font-weight:650;overflow-wrap:anywhere}
+#rivals .df button[aria-pressed=true],#rivals .df button[data-rv=play] {background:var(--btn);color:var(--btnt)}
+#rivals .df button:disabled {opacity:.58}
+#rivals section {display:grid;gap:10px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+#rivals h3 {font-size:18px;margin:0;overflow-wrap:anywhere}
+#rivals svg {overflow:visible;height:62px}
+.rv-hero,.rv-sky {border-radius:19px;color:white;background:radial-gradient(ellipse at 90% 110%,#166b88,transparent 70%),linear-gradient(150deg,#091732,#173465);padding:18px}
+.rv-hero {display:flex;gap:14px;align-items:center}
+#rivals .rv-hero .initial {width:54px}
+#rivals .rv-hero svg {margin-left:auto;flex-shrink:0}
+#rivals .rv-hero h3 {font-size:22px}
+.rv-metric,.rv-row {display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:15px;overflow-wrap:anywhere}
+.rv-metric {grid-template-columns:1.35fr 1fr 1fr}
+.rv-metric :not(:first-child),.rv-row :last-child {text-align:right;font-variant-numeric:tabular-nums}
+.rv-medal {font-weight:600}
+.rv-skins {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rivals .rv-skins button {display:grid;justify-items:center;align-content:start;gap:8px;padding:14px 6px}
+.rv-lane {margin-top:16px}
+.rv-lane>div:last-child {margin:18px 15px 10px;background:#ffffff42;height:3px;border-radius:6px}
+.rv-lane i {display:block;position:relative;top:-16px;width:22px;margin-left:-11px;transform:rotate(90deg);transition:left .28s ease-out}
+#rivals .rv-lane svg {height:34px}
+.rv-controls {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rv-controls input {grid-column:1/-1;accent-color:var(--btn);padding:0;background:none;border:0}
+.rv-story {position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;text-align:center;gap:12px;min-height:340px;overflow:hidden}
+.rv-story>span {letter-spacing:.12em;font-size:12px;color:#a8e5ff;font-weight:bold}
+.rv-story strong {font-size:clamp(25px,7vw,40px);line-height:1.15;overflow-wrap:anywhere;max-width:100%;animation:rv-appear .5s ease-out}
+.rv-story p {color:#cfedff;margin:0;overflow-wrap:anywhere;max-width:100%}
+#rivals .rv-story svg {height:82px;margin:12px auto}
+.rv-land {position:relative;width:100%;animation:rv-drop 1.4s ease-out}
+.rv-land::after {position:absolute;inset:auto 0 0;margin:auto;content:'';background:linear-gradient(120deg,#fafcff,#879fbb);width:94px;height:22px;border-radius:50%;z-index:-1}
+@keyframes rv-appear {from {transform:translateY(10px);opacity:0}}
+@keyframes rv-drop {from {transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce) {
+  #rivals *,#rivals[open] {animation:none;transition:none}
+}

@@ -12,6 +12,6 @@ const cases = Array.from({length: 100}, () => {
     id: String(i), day: day(), time: String(random(24)).padStart(2,'0') + ':10', sec: 1 + random(2700), km: random(10),
   }));
   const measures = Array.from({length: random(50)}, () => ({m:['k5','push','sq','puls'][random(4)],v:random(100),day:day()}));
-  return {season,free,workouts,measures,expected:score(season,free,workouts,measures)};
+  return {season,free,workouts,measures,expected:score(season,free,workouts,measures,true)};
 });
 process.stdout.write(JSON.stringify(cases));

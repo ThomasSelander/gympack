@@ -18,6 +18,7 @@ enum FlightStage: Int, CaseIterable {
 struct NightSky: View {
     var stage = FlightStage.pad
     var drift = 0.0
+    var showsMoon = true
     var body: some View {
         Canvas { c, size in
             let w = size.width
@@ -55,14 +56,16 @@ struct NightSky: View {
                     Path(ellipseIn: CGRect(x: x, y: y, width: r, height: r)),
                     with: .color(.white.opacity(Double(i % 4 + 1) * 0.18)))
             }
-            let d = min(w * 0.125, h * 0.21) * (stage == .moon ? 1.65 : 1)
-            let inset = max(20, min(w, h) * 0.11)
-            let moon = CGRect(x: w - d - inset, y: inset, width: d, height: d)
-            c.fill(Path(ellipseIn: moon.insetBy(dx: -6, dy: -6)), with: .color(.white.opacity(0.08)))
-            c.fill(Path(ellipseIn: moon), with: .color(Color(rgb: 0xFFF3CA)))
-            for (x, y, r) in [(0.20, 0.2, 0.19), (0.6, 0.57, 0.24), (0.37, 0.48, 0.12)] {
-                let rect = CGRect(x: moon.minX + x * d, y: moon.minY + y * d, width: r * d, height: r * d)
-                c.fill(Path(ellipseIn: rect), with: .color(Color(rgb: 0xEDDAAC)))
+            if showsMoon {
+                let d = min(w * 0.125, h * 0.21) * (stage == .moon ? 1.65 : 1)
+                let inset = max(20, min(w, h) * 0.11)
+                let moon = CGRect(x: w - d - inset, y: inset, width: d, height: d)
+                c.fill(Path(ellipseIn: moon.insetBy(dx: -6, dy: -6)), with: .color(.white.opacity(0.08)))
+                c.fill(Path(ellipseIn: moon), with: .color(Color(rgb: 0xFFF3CA)))
+                for (x, y, r) in [(0.20, 0.2, 0.19), (0.6, 0.57, 0.24), (0.37, 0.48, 0.12)] {
+                    let rect = CGRect(x: moon.minX + x * d, y: moon.minY + y * d, width: r * d, height: r * d)
+                    c.fill(Path(ellipseIn: rect), with: .color(Color(rgb: 0xEDDAAC)))
+                }
             }
             func ridge(_ points: [(Double, Double)], _ tint: Int) {
                 var p = Path()
@@ -150,7 +153,7 @@ struct FlightBanner: View {
                     .overlay {
                         GeometryReader { proxy in
                             let height = proxy.size.height
-                            Rocket(color: player.color, level: stage.rawValue / 2, pulse: 0.5 + sin(time * 13) * 0.5)
+                            Rocket(color: player.color, level: player.rocketLevel(points: points, goal: goal), pulse: 0.5 + sin(time * 13) * 0.5)
                                 .frame(height: min(132, height * 0.59))
                                 .rotationEffect(.degrees(stage == .landed ? 0 : 19))
                                 .position(

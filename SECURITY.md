@@ -34,3 +34,10 @@ Meld mulige lekkasjer privat til prosjektansvarlig med minst mulig persondata. V
 
 - Widgeten har en separat nøkkelringgruppe for poeng, mål, plassering og antall medlemmer. Bruk bare enhetslokal lagring, slett ved utlogging eller kjent tap av medlemskap og hold innlogging i appens private gruppe. WidgetKit styrer når en ny visning erstatter forrige øyeblikksbilde.
 - Delbare oppsummeringer inneholder egne treningstall og periode. Utelat navn, bilder, meldinger, ruter og helsemålinger. Profilbilder og chatbilder er synlige for gruppa og skal følge samme tilgangsregler som andre bilder.
+
+## Planer, konkurranser og Garmin
+
+- Medlemskap gir lesetilgang til planer, invitasjoner, svar, konkurranser og påmeldinger. Deltakeren kan bare skrive under egen bruker-ID. En invitasjon kan aldri registrere en økt eller melde en annen deltaker på en konkurranse. Resultatene bygger på egenrapporterte data.
+- [Migrering 7](supabase/7-club.sql) fjerner svar og påmeldinger ved sletting av den tilknyttede planen eller konkurransen. Ved tap av medlemskap fjernes også egne gruppedokumenter og invitasjoner. Bare databasens utløser kan legge sesongregler i arkivet.
+- [Migrering 8](supabase/8-garmin.sql) krever et separat samtykke for ekstra Garmin-data. Den privilegerte synkroniseringen kontrollerer samtykket på nytt før lagring. Hvilepuls, pulsvariasjon, stress, Body Battery, VO₂-maks, puls, soner og kalorier ligger i private dokumenter. De slettes ved tilbaketrekking eller frakobling. Sletting av en importert økt fjerner også de tilhørende pulstallene og kaloriene.
+- Brytere og stilletid for smarte varsler lagres lokalt per bruker. Ingen varseltekst, helseverdier eller invitasjoner lagres i disse preferansene. Ingen nye bakgrunnsjobber blir aktivert.

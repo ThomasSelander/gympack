@@ -86,3 +86,93 @@ test('Supabase migrations enforce membership, private data and opt-in health sha
   await asUser(member);
   assert.deepEqual(await paths(), []);
 });
+
+test('Gruppeplaner, påmelding og arkiv respekterer medlemskap og eierskap', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await migrate(db);
+  await db.query('insert into auth.users values ($1), ($2), ($3)', [owner,member,outside]);
+  await db.query('insert into members(user_id) values ($1), ($2)', [owner,member]);
+  const as = id => db.query("select set_config('request.jwt.claim.sub', $1, false)",[id]);
+  const write = (path,data={}) => db.query('insert into docs(path,data) values($1,$2) on conflict(path) do update set data=excluded.data',[path,JSON.stringify(data)]);
+  const read = async path => (await db.query('select data from docs where path=$1',[path])).rows[0]?.data;
+  await db.exec('set role authenticated');
+  await as(owner);
+  const plan = 'plans/'+owner+'/items/run';
+  await write(plan,{invited:[member]});
+  await write('contests/'+owner+'/items/cup');
+  await write('config/season',{start:'2020-01-01',end:'2020-02-01',goal:25,extra:true});
+  await write('config/season',{start:'2020-03-01',end:'2020-04-01'});
+  const archive = 'seasons/2020-01-01';
+  assert.deepEqual(await read(archive),{start:'2020-01-01',end:'2020-02-01',goal:25});
+  await assert.rejects(write(archive),{code:'42501'});
+  await as(member);
+  assert.deepEqual(await read(plan),{invited:[member]});
+  for (const key of ['plans','contests','entries']) {
+    await assert.rejects(write(key+'/'+owner+'/items/other'),{code:'42501'});
+    await write(key+'/'+member+'/items/own');
+  }
+  await assert.rejects(write(plan),{code:'42501'});
+  const event = 'contests/'+owner+'/items/cup';
+  const signup = 'entries/'+member+'/items/'+owner+'-cup';
+  const response = 'plans/'+member+'/items/r-'+owner+'-run';
+  await write(signup,{contest:event,team:'A'});
+  await write(response,{plan,status:'yes'});
+  await as(owner);
+  await db.query('delete from docs where path in ($1,$2)', [plan,event]);
+  assert.equal(await read(signup),undefined);
+  assert.equal(await read(response),undefined);
+  await write(plan,{invited:[member]});
+  await as(outside);
+  assert.equal(await read(plan),undefined);
+  await assert.rejects(write('plans/'+outside+'/items/new'),{code:'42501'});
+  await db.exec('reset role');
+  await db.query('delete from members where user_id=$1',[member]);
+  assert.deepEqual(await read(plan),{invited:[]});
+  assert.equal(await read('entries/'+member+'/items/own'),undefined);
+});
+
+test('Garmin details require consent, stay private when sharing and disappear on withdrawal', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await migrate(db);
+  const value = async (sql, ...args) => (await db.query(sql, args)).rows[0].v;
+  const asUser = id => db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]);
+  const sync = () => value('select garmin_private($1, $2) as v', owner, {
+    '2027-01-05': { restHR: 51 }, g13: { avgHR: 139 }, g14: { avgHR: 156 },
+  });
+  const saved = () => value("select count(*)::int as v from docs where path like 'data/users/%/garmin-%'");
+  await db.query('insert into auth.users values ($1), ($2)', [owner, member]);
+  await db.query('insert into members(user_id) values ($1), ($2)', [owner, member]);
+  await db.query('insert into private.health(user_id, garmin_secret, auto, share) values ($1, $1, true, true)', [owner]);
+  const workout = `workouts/${owner}/items/g13`;
+  await db.query("insert into docs(path, data) values ($1, '{\"src\":\"garmin\"}')", [workout]);
+  await db.exec('set role service_role');
+  assert.equal(await sync(), false);
+  await db.exec('set role authenticated');
+  await asUser(owner);
+  assert.equal(await saved(), 0);
+  assert.equal(await value('select health_insights(true) as v'), true);
+  await assert.rejects(sync(), { code: '42501' });
+  await db.exec('set role service_role');
+  assert.equal(await value('select garmin_private($1) as v', owner), true);
+  assert.equal(await sync(), true);
+  await db.exec('set role authenticated');
+  await asUser(member);
+  assert.equal(await saved(), 0);
+  assert.equal(await value('select data as v from docs where path = $1', workout).then(row => row.avgHR), undefined);
+  await asUser(owner);
+  assert.equal(await saved(), 2);
+  await db.query('delete from docs where path = $1', [workout]);
+  assert.equal(await saved(), 1);
+  assert.equal(await value('select health_insights(false) as v'), true);
+  assert.equal(await saved(), 0);
+  await db.exec('set role service_role');
+  assert.equal(await sync(), false);
+  await db.exec('reset role');
+  await db.query('update private.health set insights = true where user_id = $1', [owner]);
+  assert.equal(await sync(), true);
+  assert.equal(await saved(), 1);
+  await db.query('update private.health set garmin_secret = null where user_id = $1', [owner]);
+  assert.equal(await saved(), 0);
+});

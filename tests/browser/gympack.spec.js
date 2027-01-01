@@ -571,3 +571,186 @@ test('profile photos belong to the player, rollback failed uploads and clean up 
   await expect.poll(() => removed).toEqual([uploaded[0], uploaded[2], uploaded[1]]);
   await expect(page.locator('#cog img')).toHaveCount(0);
 });
+
+test('private Garmin metrics are opt-in, scoped to own workouts and removable', async ({ page }) => {
+  const other = '22222222-2222-4222-8222-222222222222';
+  const run = { sport: 'lop', day: '2027-01-05', src: 'garmin', sec: 1800, time: '11:22' };
+  const docs = [
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'players/' + other, data: { name: 'Bo', color: 'bla' } },
+    { path: 'workouts/' + user.id + '/items/g13', data: { ...run, title: 'Min tur', elev: 81 } },
+    { path: 'workouts/' + other + '/items/g13', data: { ...run, title: 'Annen tur', elev: 100 } },
+    { path: 'data/users/' + user.id + '/garmin-g13', data: { avgHR: 151, kcal: 318, zone3: 127 } },
+    { path: 'data/users/' + user.id + '/garmin-2027-01-05', data: { day: run.day, restHR: 51, hrv: 68 } },
+  ];
+  let insights = false;
+  await page.route('**/rest/v1/docs*', route => route.fulfill({ json: docs }));
+  await page.route('**/rest/v1/rpc/health_status', route => route.fulfill({
+    json: { on: true, share: true, auto: true, garmin: true, insights, garmin_at: '2027-01-05T13:59:00Z' },
+  }));
+  await page.route('**/rest/v1/rpc/health_insights', route => {
+    insights = route.request().postDataJSON().show;
+    return route.fulfill({ json: true });
+  });
+  await page.route('**/functions/v1/health', route => route.fulfill({ json: { ok: true, ran: true } }));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=kropp]').click();
+  await page.locator('#health-tabs [data-id=trends]').click();
+  await expect(page.locator('#g-trends')).toBeHidden();
+  await page.getByRole('button', { name: 'Helseinnstillinger' }).click();
+  await page.locator('#h-insights').check();
+  await expect(page.locator('#h-insights')).toBeEnabled();
+  await page.locator('#hd [data-act=close]').click();
+  await expect(page.locator('#trend-bars')).toContainText('81 m');
+  await expect(page.locator('#g-bars')).toContainText('51 slag/min');
+  await page.locator('#g-metric').selectOption('hrv');
+  await expect(page.locator('#g-bars')).toContainText('68 ms');
+  await page.locator('#g-metric').selectOption('stress');
+  await expect(page.locator('#g-bars')).toContainText('Ingen tall');
+  await page.locator('nav [data-tab=okter]').click();
+  const own = page.locator('#feed article').filter({ hasText: 'Min tur' });
+  await own.getByText('Garmin-tall · bare deg').click();
+  await expect(own).toContainText('151 slag/min');
+  await expect(own).toContainText('318 kcal');
+  await expect(own).toContainText('2 min 7 s');
+  await expect(page.locator('#feed article').filter({ hasText: 'Annen tur' })).not.toContainText('151 slag/min');
+  await page.locator('nav [data-tab=kropp]').click();
+  await page.getByRole('button', { name: 'Helseinnstillinger' }).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#h-insights').uncheck();
+  await expect(page.locator('#h-insights')).toBeEnabled();
+  await page.locator('#hd [data-act=close]').click();
+  await expect(page.locator('#g-trends')).toBeHidden();
+});
+
+test('kalenderen samler økter, planer og svar uten å endre poengene', async ({ page }) => {
+  const friend = '22222222-2222-4222-8222-222222222222';
+  const day = '2027-01-05';
+  const plan = { day, time: '12:00', title: 'Felles løping', sport: 'lop', invited: [user.id] };
+  const run = { day, time: '12:00', title: 'Min løpetur', sport: 'lop', sec: 2400, km: 6 };
+  const docs = [
+    { path: 'config/season', data: { start: '2027-01-01', end: '2027-06-30', need: 2 } },
+    { path: 'players/' + user.id, data: { name: 'Ada', color: 'rod' } },
+    { path: 'players/' + friend, data: { name: 'Bea', color: 'bla' } },
+    { path: 'plans/' + friend + '/items/group', data: plan },
+    { path: 'meals/' + friend + '/items/dinner', data: { day, title: 'Kveldsmat', photo: 'meal.png' } },
+    { path: 'workouts/' + user.id + '/items/baseline', data: { ...run, day: '2027-01-04', km: 5 } },
+    { path: 'workouts/' + user.id + '/items/run', data: run },
+  ];
+  await page.route('**/rest/v1/docs*', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: docs });
+    const row = route.request().postDataJSON();
+    docs.push(row);
+    return route.fulfill({ status: 201 });
+  });
+  await page.route('**/storage/v1/object/sign/photos/meal.png', route =>
+    route.fulfill({ json: { signedURL: '/icon-180.png' } }));
+  await openApp(page, '/');
+  await fillCredentials(page);
+  await page.getByRole('button', { name: 'Logg inn' }).click();
+  await page.locator('nav [data-tab=okter]').click();
+  await page.locator('[data-act=calendar]').click();
+  const calendar = page.locator('.training-calendar');
+  await expect(calendar.locator('.cal-heat i')).toHaveCount(182);
+  await expect(calendar.locator('.cal-grid button')).toHaveCount(31);
+  await expect(calendar).toContainText('Ny rekord · lengste distanse');
+  await calendar.locator('[data-action=next]').click();
+  await expect(calendar.locator('.cal-grid button')).toHaveCount(28);
+  await calendar.locator('[data-action=today]').click();
+  await calendar.locator('[data-action=yes]').click();
+  await calendar.locator('[data-link]').selectOption('run');
+  await expect(calendar).toContainText('Ada · Gjennomført');
+  expect(docs.at(-1)).toMatchObject({
+    path: 'plans/' + user.id + '/items/r-' + friend + '-group',
+    data: { status: 'yes', workout: 'run', plan: 'plans/' + friend + '/items/group' },
+  });
+  await calendar.locator('[data-action=create]').click();
+  await calendar.getByLabel('Navn på økta').fill('Kveldstur');
+  await calendar.getByLabel('Bea').check();
+  await calendar.getByRole('button', { name: 'Lagre plan' }).click();
+  await expect(calendar).toContainText('Kveldstur');
+  await expect(calendar).toContainText('Bea · Invitert');
+  await calendar.getByRole('button', { name: 'Lukk' }).click();
+  await page.locator('[data-act=feed3]').click();
+  await expect(calendar).toContainText('Ukas mest aktive');
+  await expect(calendar).toContainText('Ny rekord · lengste distanse');
+  await expect(calendar.getByText('Ukebonus opptjent')).toHaveCount(1);
+  await expect(calendar).toContainText('Kveldsmat');
+  await expect(page.locator('#score')).toHaveText('3');
+});
+
+test('påmelding, avmelding, varsler og sesongvisning på forsiden', async ({page})=>{
+  await openApp(page,'/');
+  await fillCredentials(page);
+  await page.getByRole('button',{name:'Logg inn'}).click();
+  await page.locator('[data-act=club]').click();
+  const dialog=page.locator('dialog.club');
+  await dialog.locator('summary').click();
+  await dialog.locator('#club-kind').selectOption('team');
+  await dialog.getByText('Opprett konkurranse').click();
+  await dialog.getByText('Bli med på lag B').click();
+  await expect(dialog.getByText('Lag B · Ada')).toBeVisible();
+  await dialog.getByText('Meld meg av').click();
+  await expect(dialog.getByText('Ingen påmeldte ennå.')).toBeVisible();
+  await dialog.getByText('Ferdig').click();
+  await expect(page.locator('#score')).toHaveText('0');
+  await page.locator('[data-act=alerts]').click();
+  const toggle=dialog.getByLabel('Søndagsrapport');
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await dialog.getByText('Ferdig').click();
+  await page.locator('[data-act=alerts]').click();
+  await expect(toggle).toBeChecked();
+  await dialog.getByText('Ferdig').click();
+  await page.locator('#board [data-act=rival]').first().click();
+  const profile=page.locator('#rivals');
+  await expect(profile.locator('#rv-title')).toHaveText('Profil');
+  await profile.locator('[data-rv=race]').click();
+  await expect(profile.locator('[data-rv=play]')).toBeVisible();
+  await profile.locator('[data-rv=wrapped]').click();
+  await expect(profile.locator('.rv-story')).toBeVisible();
+  await profile.locator('[data-rv=close]').click();
+  await expect(page.locator('nav [data-tab]')).toHaveCount(5);
+});
+
+test('historikk, sammenligning og invitasjonsvarsel bruker riktig sesong',async ({page},info)=>{
+  const run={sport:'lop',time:'10:00',sec:1800,km:7,day:'2026-12-07'};
+  const docs=[
+    {path:'config/season',data:{start:'2027-01-01',end:'2027-06-30'}},
+    {path:'seasons/2026-11-01',data:{start:'2026-11-01',end:'2026-12-27',need:1}},
+    {path:'players/'+user.id,data:{name:'Ada',color:'rod',fri:['2026-12-14']}},
+    {path:'players/bo',data:{name:'Bo',color:'bla'}},
+    {path:'workouts/bo/items/test',data:run},
+    {path:'plans/bo/items/invite',data:{day:'2027-01-06',time:'16:00',title:'Tur',sport:'tur',invited:[user.id]}},
+  ];
+  await page.route('**/rest/v1/docs*', route=>route.fulfill({json:docs}));
+  await openApp(page,'/');
+  await fillCredentials(page);
+  await page.getByRole('button',{name:'Logg inn'}).click();
+  const capture=async(name)=>{
+    const dialog=page.locator('dialog[open]');
+    await dialog.evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)));
+    expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
+    if(info.project.name==='iphone')await page.screenshot({path:info.outputPath(name+'.png')});
+  };
+  await expect(page.locator('#score')).toHaveText('0');
+  await page.locator('[data-act=club]').click();
+  await expect(page.locator('dialog.club')).toContainText('3 poeng');
+  await expect(page.locator('dialog.club')).toContainText('2 poeng');
+  await capture('historikk');
+  await page.getByText('Se sesongen',{exact:true}).click();
+  await expect(page.locator('.rv-story')).toContainText('2026');
+  await capture('sesong');
+  await page.locator('[data-rv=close]').click();
+  await page.locator('#board [data-id=bo]').click();
+  await expect(page.locator('#rv-choose')).toBeVisible();
+  await capture('profil');
+  await page.locator('[data-rv=close]').click();
+  await page.locator('[data-act=alerts]').click();
+  await page.getByLabel('Invitasjoner til fellesøkter').check();
+  await capture('varsler');
+  await page.locator('dialog.club').getByText('Ferdig').click();
+  await expect(page.locator('#smart-notices')).toContainText('16:00');
+});

@@ -41,6 +41,8 @@ Eksisterende oppsett med migreringene 1–5 samt `join`, `remind` og `health` be
 
 **Kontosletting trenger et eget serversteg før distribusjon.** Test først i en separat database med fiktive medlemmer. Kjør [migrering 6](Server/6-delete-account.sql) etter 1–5. Kopier deretter [delete-account](Server/delete-account) til `supabase/functions/delete-account` i distribusjonsprosjektet og legg ut funksjonen med `verify_jwt = false`. Den kontrollerer selv innlogging og passord. Den bruker servervariablene `SUPABASE_URL`, `SUPABASE_ANON_KEY` og `SUPABASE_SERVICE_ROLE_KEY`. Ingen servernøkler skal inn i appen. Migreringen knytter opprydding og eierskifte til sletting i Auth. Bruk ikke et produksjonsmedlem til å teste den.
 
+Planer, påmeldinger, sesongarkiv og utvidede Garmin-data krever migrering 7 og 8 og oppdatert helsefunksjon. Følg [oppsettet for begge klientene](../README.md). «Varsler» på Raketten styrer de seks meldingstypene på forsiden og lokal stilletid. De er av ved første bruk. Disse valgene er uavhengige av påminnelsene om logging.
+
 iPhone-varsler er lokale. De neste 30 sesongdagene planlegges ved oppdatering. Åpne appen etter logging på andre enheter for å oppdatere varslene. Eventuelle nettvarsler er en egen kanal. Apple Helse bruker den eksisterende snarveien. Garmin hentes fra serveren. Direkte HealthKit-tilgang og APNs er ikke aktivert.
 
 ## Før TestFlight og App Store

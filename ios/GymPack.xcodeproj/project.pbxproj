@@ -43,6 +43,10 @@
 		F6257B607787B40CADEB2B19 /* Widget in Extensions */ = {isa = PBXBuildFile; fileRef = B26C7B5A2FD6EC9CDA5FAF3A; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6AF77C17E5BF3BCBC469EA9B /* Rocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54ABC2B0BF78B028CA61E99; };
 		252C37B2A4FD9E6533E33232 /* Rocket.swift in Widget */ = {isa = PBXBuildFile; fileRef = A54ABC2B0BF78B028CA61E99; };
+		1A96BDB8F7D61230CC92542C /* Rivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949AD60C9B9A2333FC784F2F; };
+		77A489673A2747D056011BB6 /* ClubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C607026C79C7A714DBD88D0; };
+		B19B1632B054CD3E22AF2E9D /* AlertsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9BA4DB47D2A2C798B5943; };
+		A951806CB6407A50937BE7B8 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7E94ADFF8C5444C766319D; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +97,10 @@
 		B26C7B5A2FD6EC9CDA5FAF3A /* GymPackWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = GymPackWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A54ABC2B0BF78B028CA61E99 /* Rocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rocket.swift; sourceTree = "<group>"; };
 		A5630AA719469BF93BE3145C /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		949AD60C9B9A2333FC784F2F /* Rivals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rivals.swift; sourceTree = "<group>"; };
+		6C607026C79C7A714DBD88D0 /* ClubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubView.swift; sourceTree = "<group>"; };
+		79F9BA4DB47D2A2C798B5943 /* AlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsView.swift; sourceTree = "<group>"; };
+		4C7E94ADFF8C5444C766319D /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +140,7 @@
 		2E128FBAFD98836BC3B95EA0 /* Training */ = {
 			isa = PBXGroup;
 			children = (
+				4C7E94ADFF8C5444C766319D /* CalendarView.swift */,
 				E438DD3121E8FD0895B3585A /* ChatView.swift */,
 				353EE1860C730646B9BD6A66 /* FeedComponents.swift */,
 				451C9FBB00D8212145B46D28 /* MealsView.swift */,
@@ -156,6 +165,9 @@
 				44D5940A7EC50CCA9D47FB5D /* WidgetScore.swift */,
 				3DE38251B7C0AE59DDD73B2F /* Highlights.swift */,
 				A54ABC2B0BF78B028CA61E99 /* Rocket.swift */,
+				949AD60C9B9A2333FC784F2F /* Rivals.swift */,
+				6C607026C79C7A714DBD88D0 /* ClubView.swift */,
+				79F9BA4DB47D2A2C798B5943 /* AlertsView.swift */,
 				CF6A3AA5D6C3E72FE79B5F63 /* AppStore.swift */,
 				9525EF7DBAE2813AF552FE80 /* Demo.swift */,
 				67BBDA2F889D32B8EF69B760 /* Design.swift */,
@@ -340,6 +352,9 @@
 				8EBBB4ED574EEBC9872EBF74 /* WidgetScore.swift in Sources */,
 				67865B8E6198CEA9287EEF0F /* Highlights.swift in Sources */,
 				6AF77C17E5BF3BCBC469EA9B /* Rocket.swift in Sources */,
+				1A96BDB8F7D61230CC92542C /* Rivals.swift in Sources */,
+				77A489673A2747D056011BB6 /* ClubView.swift in Sources */,
+				B19B1632B054CD3E22AF2E9D /* AlertsView.swift in Sources */,
 				FBE6A70EEEA6654CC850DC5E /* AppStore.swift in Sources */,
 				59B666DA1C9ABED7E98413D6 /* Demo.swift in Sources */,
 				0592BFA494A3B7E577F86902 /* Design.swift in Sources */,
@@ -357,6 +372,7 @@
 				F57C83240497587D6B86D257 /* DeviceStorage.swift in Sources */,
 				5B50108513C08010869D6B50 /* GymAPI.swift in Sources */,
 				76A577C9437B05BDA4DBA832 /* Realtime.swift in Sources */,
+				A951806CB6407A50937BE7B8 /* CalendarView.swift in Sources */,
 				D61A787B3618A78846200D28 /* ChatView.swift in Sources */,
 				F3812A48DBD53A263B1BDC59 /* FeedComponents.swift in Sources */,
 				B7166F6F01257077C0AC2921 /* MealsView.swift in Sources */,

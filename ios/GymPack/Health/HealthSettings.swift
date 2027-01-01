@@ -34,20 +34,22 @@ extension View {
 }
 
 private enum HealthRemoval: String, Identifiable {
-    case apple, garmin, alt, replace
+    case apple, garmin, alt, replace, insights
     var id: Self { self }
     var title: String {
         switch self {
         case .apple: "Koble fra Snarveier"
         case .garmin: "Koble fra Garmin"
-        case .alt: "Slett søvn og skritt"
+        case .alt: "Slett helsetall"
+        case .insights: "Slå av og slett private Garmin-tall"
         case .replace: "Erstatt nøkkel"
         }
     }
     var message: String {
         switch self {
-        case .apple, .garmin: "Tidligere registreringer beholdes."
-        case .alt: "Begge tilkoblingene fjernes. All søvn og alle skritt slettes permanent. Økter beholdes."
+        case .apple: "Tidligere registreringer beholdes."
+        case .garmin, .insights: "Private Garmin-tall slettes. Søvn, skritt og økter beholdes."
+        case .alt: "Begge tilkoblingene fjernes. Søvn, skritt og private Garmin-tall slettes permanent. Økter beholdes."
         case .replace: "Den gamle nøkkelen slutter å virke. Du må oppdatere snarveien din."
         }
     }
@@ -101,7 +103,7 @@ struct HealthSettingsView: View {
                 appleSection
                 if enabled {
                     Section {
-                        Button("Slett alle søvn- og skrittdata", role: .destructive) { removal = .alt }
+                        Button("Slett helsetall", role: .destructive) { removal = .alt }
                     }
                 }
             }
@@ -134,7 +136,9 @@ struct HealthSettingsView: View {
             presenting: removal
         ) { option in
             Button(option.title, role: .destructive) {
-                if option == .replace { generateKey() } else { disconnect(option) }
+                if option == .replace { generateKey() }
+                else if option == .insights { changeInsights(false) }
+                else { disconnect(option) }
             }
         } message: { option in
             Text(option.message)
@@ -158,6 +162,14 @@ struct HealthSettingsView: View {
                     "Importerte økter blir synlige for hele gruppa og kan gi poeng. Første import kan hente inntil 14 dager."
                 )
                 .font(.footnote).foregroundStyle(.secondary)
+                if status["insights"] != nil {
+                    Toggle("Hent private Garmin-tall", isOn: Binding(
+                        get: { status["insights"]?.bool == true },
+                        set: { if $0 { changeInsights(true) } else { removal = .insights } }
+                    ))
+                    Text("Bare du ser hvilepuls, HRV, Body Battery, stress og VO₂-maks under Utvikling. På importerte økter ser du også puls, soner og kalorier. Disse ekstra tallene slettes når du slår av valget eller kobler fra.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Button {
                     run { try await sync() }
                 } label: {
@@ -281,6 +293,14 @@ struct HealthSettingsView: View {
         }
     }
 
+    private func changeInsights(_ on: Bool) {
+        run {
+            guard try await store.rpc("health_insights", ["show": .bool(on)]).bool else { throw HealthActionError.failed }
+            if on { return try await sync() }
+            return "De ekstra Garmin-tallene er slettet."
+        }
+    }
+
     private func changeAuto(_ on: Bool) {
         run {
             guard try await store.rpc("health_auto", ["show": .bool(on)]).bool else { throw HealthActionError.failed }
@@ -313,7 +333,7 @@ struct HealthSettingsView: View {
                 throw HealthActionError.failed
             }
             if option != .garmin { token = "" }
-            return option == .alt ? "Søvn og skritt er slettet." : "Tilkoblingen er fjernet."
+            return option == .alt ? "Helsetallene er slettet." : "Tilkoblingen er fjernet."
         }
     }
 
