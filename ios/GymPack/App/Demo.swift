@@ -6,6 +6,7 @@
         static func launch(_ store: AppStore) -> Bool {
             let arguments = ProcessInfo.processInfo.arguments
             guard arguments.contains("-gympack-fixture") else { return false }
+            if arguments.contains("-launch-screen") { return true }
             load(store)
             if arguments.contains("-garmin") {
                 var docs = store.docs

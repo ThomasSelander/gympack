@@ -33,7 +33,7 @@ struct GymPackApp: App {
                     if scene == .active && store.phase == .ready { await store.watch() }
                 }
                 .overlay {
-                    if scene != .active {
+                    if scene != .active && store.phase != .loading {
                         GP.background.ignoresSafeArea().overlay(Rocket(color: .orange).frame(height: 85))
                     }
                 }
@@ -48,10 +48,7 @@ struct AppRoot: View {
         Group {
             switch store.phase {
             case .loading:
-                VStack(spacing: 22) {
-                    Rocket(color: GP.flame).frame(height: 100)
-                    ProgressView("Åpner GymPack …")
-                }
+                LaunchView()
             case .login: LoginView()
             case .join: NavigationStack { LoginView() }
             case .profile: NavigationStack { ProfileForm(first: true) }
@@ -83,6 +80,84 @@ struct AppRoot: View {
             #if os(iOS)
                 if !notice.isEmpty { UIAccessibility.post(notification: .announcement, argument: notice) }
             #endif
+        }
+    }
+}
+
+private struct LaunchView: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var moving = false
+    @State private var slow = false
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let scale = min(1, size.width / 290, size.height / 500)
+            let shift: CGFloat = size.height < 560 ? -20 : 0
+            ZStack {
+                sky
+                Image("LaunchRocket")
+                    .resizable()
+                    .frame(width: 256 * scale, height: 336 * scale)
+                    .offset(y: shift)
+                VStack(spacing: 6) {
+                    Text("GymPack")
+                        .font(.system(size: 48 * scale, weight: .heavy, design: .rounded))
+                        .tracking(-2 * scale).foregroundStyle(.white)
+                    Text("Til månen sammen")
+                        .font(.system(size: 17 * scale, weight: .medium))
+                        .foregroundStyle(Color(rgb: 0x9FE9DF))
+                }.offset(y: 105 * scale + shift)
+                VStack(spacing: 14) {
+                    HStack(spacing: 8) {
+                        ForEach(0..<3, id: \.self) { i in
+                            Circle().fill(Color(rgb: 0x6AF4D5)).frame(width: 7, height: 7)
+                                .opacity(still || moving ? 1 : 0.35)
+                                .offset(y: !still && moving ? -5 : 0)
+                                .animation(still ? nil : .easeInOut(duration: 0.65)
+                                    .repeatForever().delay(Double(i) * 0.16), value: moving)
+                        }
+                    }
+                    Text("Åpner GymPack …").font(.subheadline).foregroundStyle(.white).opacity(slow ? 1 : 0)
+                }.offset(y: 210 * scale + shift)
+            }.frame(width: size.width, height: size.height)
+        }
+        .background(Color(rgb: 0x061527))
+        .ignoresSafeArea()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Åpner GymPack")
+        .accessibilityIdentifier("launch-screen")
+        .onAppear { moving = !still }
+        .task {
+            do {
+                try await Task.sleep(for: .seconds(4))
+                slow = true
+            } catch {}
+        }
+    }
+
+    private var sky: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            let center = CGPoint(x: w / 2, y: h * 0.42)
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
+                Gradient(colors: [Color(rgb: 0x104E62), Color(rgb: 0x061527)]), center: center,
+                startRadius: 0, endRadius: min(420, max(w, h) * 0.52)))
+            for i in 1...90 {
+                let x = Double(i * 137 % 401) / 401 * w
+                let y = Double(i * i * 23 % 941) / 941 * h
+                if abs(x - w / 2) < 130 && abs(y - h / 2) < 190 { continue }
+                let d = i % 5 == 0 ? 2.4 : 1.4
+                let star = Path(ellipseIn: CGRect(x: x, y: y, width: d, height: d))
+                context.fill(star, with: .color(.white.opacity(Double(2 + i % 6) / 10)))
+            }
+            let rim = h * (h < 560 ? 0.94 : 0.87)
+            let planet = Path(ellipseIn: CGRect(x: -0.55 * w, y: rim, width: w * 2.1, height: 0.72 * h))
+            context.addFilter(.shadow(color: Color(rgb: 0x22DFC7).opacity(0.7), radius: 26))
+            context.fill(planet, with: .linearGradient(
+                Gradient(colors: [Color(rgb: 0x35CFC0), Color(rgb: 0x126480), Color(rgb: 0x0A3453), Color(rgb: 0x061527)]),
+                startPoint: CGPoint(x: 0, y: rim), endPoint: CGPoint(x: 0, y: rim + h * 0.12)))
+            context.stroke(planet, with: .color(Color(rgb: 0x96FFEA)), lineWidth: 1.5)
         }
     }
 }

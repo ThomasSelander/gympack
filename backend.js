@@ -2,23 +2,7 @@
 (() => {
 const BR = window.BR || {}, $ = i => document.getElementById(i);
 const iphone = /iPhone|iPad/.test(navigator.userAgent), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-document.body.insertAdjacentHTML('beforeend', `<style>
-#gate{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);color:var(--ink);display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:calc(22px + var(--st)) 22px calc(22px + var(--sb))}
-#gate form,#gate section{width:min(440px,100%);display:grid;gap:18px}
-#gate label{font-weight:600;font-size:15px;display:grid;gap:6px}
-#gate input{background:var(--surface);border:0;border-radius:14px;padding-inline:16px;font-weight:400}
-#gate ol{margin:0;padding-left:22px;display:grid;gap:6px}
-#gate .alt{border:0;color:var(--btn)}
-#gate [role=status]:empty{display:none}
-#gate img{width:80px;border-radius:18px}
-.g-brand{min-height:184px;display:grid;align-content:end;justify-items:start;padding:20px;position:relative;overflow:hidden;border-radius:26px;color:white;background-color:#0e424c}
-.g-brand strong{font-size:clamp(1.6rem,8vw,2.2rem);letter-spacing:-.04em;line-height:1.2}
-.g-brand span{font-weight:600;font-size:.95rem}
-.g-brand svg{width:19%;max-height:110px;position:absolute;left:62%;top:21%;transform:rotate(23deg)}
-.g-brand>*{z-index:1}
-</style><div id="gate"><section role="status">Åpner GymPack …</section></div>`);
 const gate = $('gate');
-$('app').inert = true;
 const brand = `<div class="night-sky g-brand"><strong>GymPack</strong><span>Til månen sammen</span>
 <svg viewBox="0 0 64 118" aria-hidden="true"><path fill="#ff852f" d="M18 85Q32 144 46 85M20 54Q2 67 2 94L21 87M44 54Q62 67 62 94L43 87"/><path fill="#fff" d="M32 1Q4 29 18 90H46Q60 29 32 1"/><path fill="#ff852f" d="M32 1Q22 11 18 24H46Q42 11 32 1M16 72H48L47 78H17Z"/><circle cx="32" cy="46" r="12" fill="#102f43" stroke="#ff852f" stroke-width="4"/><circle cx="29" cy="42" r="3" fill="#b1ebfb"/></svg></div>`;
 if (!BR.url || !BR.key) { gate.innerHTML = '<section><img src="icon-192.png?v=2" alt=""><h2>Nesten klar</h2><p>Appen er ikke koblet til databasen ennå.</p></section>'; return }
@@ -233,8 +217,8 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load().catch(() => {}) });
   new MutationObserver(paint).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-blob'] });
   sessionStorage.removeItem('kode');
-  $('app').inert = false;
-  gate.remove(); open();
+  // Første visning fjerner oppstartsskjermen når dataene er tegnet.
+  open();
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();

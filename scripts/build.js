@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const files = [
   '.nojekyll', 'index.html', 'manifest.webmanifest', 'config.js', 'supabase.js', 'backend.js', 'scoring.js', 'highlights.js', 'calendar.js', 'calendar.css', 'club.js', 'club.css', 'rivals.js', 'rivals.css', 'sw.js',
+  'ios/GymPack/Assets.xcassets/LaunchRocket.imageset/launch.svg',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
 ];
 const html = readFileSync('index.html', 'utf8');
@@ -22,9 +24,12 @@ for (const [, src] of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)=
 }
 
 const bytes = files.filter(f => !f.endsWith('.png')).reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
-console.log('HTML, CSS, JS and manifest (gzip):', bytes, 'bytes');
+console.log('HTML, CSS, SVG, JS and manifest (gzip):', bytes, 'bytes');
 assert(bytes <= 160 * 1024, 'Exceeded 160 KiB compressed text budget');
 
 rmSync('dist', { recursive: true, force: true });
-mkdirSync('dist');
-for (const file of files) copyFileSync(file, 'dist/' + file);
+for (const file of files) {
+  const target = 'dist/' + file;
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(file, target);
+}

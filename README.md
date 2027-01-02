@@ -34,7 +34,7 @@ Deno følger med utviklerpakkene. På Linux kan Playwright trenge systembibliote
 | `npm run typecheck` | Deno sjekker TypeScript i alle tre Edge Functions med låste avhengigheter |
 | `npm test` | Poeng, avspilling, kalender, varsler, Garmin-data, datoer, klientnøkler, adresser for planlagte jobber og tilgangsregler i PostgreSQL i minnet |
 | `npm run benchmark` | Median og 95-persentil for poengberegning av 1 000 økter med og uten avspilling. Sammenlign på samme maskin |
-| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, CSS, JS og manifest har en samlet grense på 160 KiB med gzip |
+| `npm run build` | Sjekker manifest, ikoner og lokale ressurser, og lager en statisk kopi i `dist/`. HTML, CSS, SVG, JS og manifest har en samlet grense på 160 KiB med gzip |
 | `npm run test:browser` | Bygger på nytt og kjører Playwright på port 4173 med Chromium på stor og liten skjerm og WebKit med iPhone-profil |
 | `npm run audit` | Sjekker npm- og Deno-avhengigheter. Funn med høy eller kritisk alvorlighetsgrad stopper kontrollen |
 
@@ -47,6 +47,6 @@ Deno følger med utviklerpakkene. På Linux kan Playwright trenge systembibliote
 3. Kjør `2-paminnelse.sql` og `3-gruppe.sql` i rekkefølge. Første medlem med riktig gruppekode blir eier. Hent den første koden fra `private.settings` i en betrodd administrasjonsøkt.
 4. Legg ut `health` med samme JWT-innstilling. Kjør `4-helse.sql` og `5-okter.sql` i rekkefølge. Garmin-nøklene ligger kryptert i Supabase Vault. Apple Helse sender data via en snarvei på iPhone.
 5. Følg veiledningen for kontosletting og migrering 6 over. Kjør deretter [7-club.sql](supabase/7-club.sql) og [8-garmin.sql](supabase/8-garmin.sql). Legg ut oppdatert [health](supabase/functions/health/index.ts) med nabofilene [garmin.ts](supabase/functions/health/garmin.ts) og [score.js](supabase/functions/health/score.js). Bekreft tilgang, sletting og samtykke med fiktive brukere i et eget testprosjekt før utrulling. Kontroller [Garmins vilkår for personlig bruk](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) før distribusjon til andre.
-6. Publiser prosjektroten fra `main` med GitHub Pages. Appen er statisk og trenger ingen npm-kommando ved publisering. Server den over HTTPS eller lokalt på localhost slik at nettleseren kan laste JavaScript-moduler.
+6. Publiser prosjektroten fra `main` med GitHub Pages. Appen er statisk og trenger ingen npm-kommando ved publisering. Behold stien til den delte raketten i `ios/GymPack/Assets.xcassets/LaunchRocket.imageset/launch.svg`. Server den over HTTPS eller lokalt på localhost slik at nettleseren kan laste JavaScript-moduler.
 
 SQL-filene er engangsmigreringer. Kjør bare nye migreringer i et eksisterende prosjekt.

@@ -773,3 +773,79 @@ test('historikk, sammenligning og invitasjonsvarsel bruker riktig sesong',async 
   await page.locator('dialog.club').getByText('Ferdig').click();
   await expect(page.locator('#smart-notices')).toContainText('16:00');
 });
+
+test('oppstart viser raketten før innloggingen er lastet',async ({page})=>{
+  let release;
+  const paused=new Promise(resolve=>{release=resolve});
+  await page.route('**/backend.js',async route=>{
+    await paused;
+    await route.fallback();
+  });
+  try {
+    await page.goto('/',{waitUntil:'commit'});
+    await expect(page.locator('#launch')).toBeVisible();
+    await expect(page.locator('#app')).toHaveAttribute('inert','');
+    await expect(page.locator('#launch-status')).toHaveAccessibleName('Åpner GymPack');
+    await page.locator('#launch img').evaluate(img=>img.decode());
+    await expect(page.locator('#launch strong')).toHaveText('GymPack');
+    await expect(page.locator('#launch .pulse i').first()).toHaveCSS('animation-name','opening');
+  } finally {release()}
+  await expect(page.locator('#launch')).toHaveCount(0);
+  await expect(page.locator('#gate')).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('inert','');
+});
+
+test('oppstart ved treg innlasting gir et nytt forsøk og venter på innholdet',async ({page},info)=>{
+  await openApp(page,'/');
+  await fillCredentials(page);
+  await page.getByRole('button',{name:'Logg inn'}).click();
+  await expect(page.locator('#score')).toHaveText('0');
+  let release;
+  const paused=new Promise(resolve=>{release=resolve});
+  await page.route('**/rest/v1/docs*',async route=>{
+    await paused;
+    await route.fallback();
+  });
+  try {
+    await page.clock.install({time:new Date('2027-01-05T14:00:00Z')});
+    await page.reload();
+    await expect(page.locator('#launch')).toBeVisible();
+    await expect(page.locator('#app')).toHaveAttribute('inert','');
+    await page.locator('#launch img').evaluate(img=>img.decode());
+    await page.screenshot({path:info.outputPath('oppstart.png')});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(page.locator('#launch .pulse i').first()).toHaveCSS('animation-name','none');
+    if(info.project.name==='iphone'){
+      await page.setViewportSize({width:932,height:430});
+      await page.screenshot({path:info.outputPath('liggende.png')});
+      await expect(page.locator('#launch strong')).toBeInViewport({ratio:1});
+      await page.setViewportSize({width:430,height:932});
+    }
+    await page.clock.fastForward(4100);
+    await expect(page.locator('#launch-status')).toHaveText('Åpner GymPack …');
+    await page.clock.fastForward(8000);
+    await expect(page.locator('#launch-retry')).toBeInViewport({ratio:1});
+    await page.screenshot({path:info.outputPath('treg.png')});
+  } finally {release()}
+  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(page.locator('#app')).not.toHaveAttribute('inert','');
+  await expect(page.locator('#score')).toHaveText('0');
+});
+
+test('oppstart kan prøves på nytt når et skript ikke lastes', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2027-01-05T14:00:00Z') });
+  await page.route('**/backend.js', route => route.abort());
+  if (info.project.name === 'iphone') await page.setViewportSize({ width: 932, height: 430 });
+  await page.goto('/');
+  await page.clock.fastForward(12500);
+  const retry = page.getByRole('button', { name: 'Prøv igjen' });
+  await expect(retry).toBeInViewport({ ratio: 1 });
+  await page.unroute('**/backend.js');
+  await retry.click();
+  if (info.project.name === 'iphone') {
+    await page.getByRole('button', { name: 'Fortsett i nettleseren' }).click();
+  }
+  await expect(page.getByLabel('E-post', { exact: true })).toBeVisible();
+  await expect(page.locator('#launch')).toHaveCount(0);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#00796b');
+});

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 
-const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
@@ -13,7 +13,7 @@ createServer(async (req, res) => {
     return res.writeHead(200, { 'Content-Type': types['.js'] })
       .end('window.BR = { url: location.origin, key: "local-test" };');
   }
-  if (!type || file.includes('/')) return res.writeHead(404).end();
+  if (!type || (file.includes('/') && file !== 'ios/GymPack/Assets.xcassets/LaunchRocket.imageset/launch.svg')) return res.writeHead(404).end();
   try {
     const data = await readFile('dist/' + file);
     res.writeHead(200, { 'Content-Type': type }).end(data);

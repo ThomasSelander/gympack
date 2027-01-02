@@ -20,6 +20,23 @@ final class GymPackUITests: XCTestCase {
     }
 
     @MainActor
+    func testLaunchScreen() async throws {
+        let app = launch("-launch-screen")
+        let screen = app.descendants(matching: .any)["launch-screen"]
+        XCTAssertTrue(screen.waitForExistence(timeout: 6))
+        XCTAssertEqual(screen.label, "Åpner GymPack")
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        shot("Oppstart")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        // iOS melder ny retning før rotasjonsanimasjonen er ferdig.
+        try await Task.sleep(for: .milliseconds(800))
+        XCTAssertTrue(screen.exists)
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        shot("Oppstart liggende")
+    }
+
+    @MainActor
     func testNavigationAndWorkout() {
         let app = launch()
         XCTAssertTrue(app.buttons["Logg økt"].waitForExistence(timeout: 10))

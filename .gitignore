@@ -13,3 +13,4 @@ DerivedData/
 *.ipa
 ios/.build/
 ios/Signing.local.xcconfig
+supabase/.temp/

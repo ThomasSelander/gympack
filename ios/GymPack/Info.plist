@@ -17,7 +17,12 @@
         <key>CFBundleURLSchemes</key><array><string>gympack</string></array>
     </dict></array>
     <key>NSCameraUsageDescription</key><string>Ta et bilde av middagen, chatten eller treningsøkta for å dele det med gruppa.</string>
-    <key>UILaunchScreen</key><dict/>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key><string>LaunchSky</string>
+        <key>UIImageName</key><string>LaunchRocket</string>
+        <key>UIImageRespectsSafeAreaInsets</key><false/>
+    </dict>
     <key>UIApplicationSceneManifest</key><dict>
         <key>UIApplicationSupportsMultipleScenes</key><false/>
     </dict>

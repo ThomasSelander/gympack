@@ -9,7 +9,7 @@
 3. Koble iPhone til Mac-en, lås den opp og bekreft tillit. Velg iPhone som kjøremål for skjemaet **GymPack**. Følg Apples [veiledning om utviklermodus](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device/) hvis du blir bedt om å aktivere den. Innstillingen finnes under **Innstillinger → Personvern og sikkerhet → Utviklermodus** på telefonen.
 4. Trykk **⌘R** i Xcode. Behold nettappen på telefonen mens du prøver ut iOS-appen. Begge klientene bruker samme prosjekt. Endringer med en vanlig innlogging er reelle og vises også på nett.
 
-**Prøv uten å endre gruppa.** Velg **Product → Scheme → Edit Scheme → Run → Arguments**. Legg til `-gympack-fixture` i *Arguments Passed On Launch* i Debug. Da brukes fiktive medlemmer og målinger i minnet. Legg eventuelt til `-empty`, `-profile`, `-join`, `-login`, `-training`, `-meals`, `-garmin`, `-health` eller `-chat` for en bestemt startvisning. Fjern argumentene før vanlig bruk. Testdataene finnes bare i Debug.
+**Prøv uten å endre gruppa.** Velg **Product → Scheme → Edit Scheme → Run → Arguments**. Legg til `-gympack-fixture` i *Arguments Passed On Launch* i Debug. Da brukes fiktive medlemmer og målinger i minnet. Legg eventuelt til `-empty`, `-profile`, `-join`, `-login`, `-training`, `-meals`, `-garmin`, `-health` eller `-chat` for en bestemt startvisning. Bruk `-gympack-fixture` sammen med `-launch-screen` for å holde oppstartsskjermen åpen. Fjern argumentene før vanlig bruk. Testdataene finnes bare i Debug.
 
 ## Min rakett på hjemskjermen
 

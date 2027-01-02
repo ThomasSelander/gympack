@@ -15,6 +15,10 @@
 - Bruk norsk tallformat og godta desimalkomma. Kontroller endringer både i Chromium og med iPhone-profilen i WebKit.
 - Ved trykk på en måling eller formtest er typen allerede valgt. Vis historikken hvis den finnes, ellers registreringsskjemaet. Bare «Ny måling» viser typevelgeren. La brukeren åpne den selv.
 
+## Oppstart
+
+iOS og nettappen deler [rakettillustrasjonen](ios/GymPack/Assets.xcassets/LaunchRocket.imageset/launch.svg). Vis den på mørk himmel frem til innlogging, innhold eller en feilmelding er klar. Unngå ekstra ventetid. Hold prikkene i ro ved redusert bevegelse. Etter fire sekunder vises «Åpner GymPack …». På nett kan brukeren laste siden på nytt etter tolv sekunder, også hvis et skript ikke kom frem.
+
 ## Nettapp
 
 Raketten viser neste delmål og åpner kappløpet ved trykk. Plasser snarveiene for trening og middag før ukemål og stilling. Vis utvikling i en egen dialog, og legg innstillinger bak profilknappen. Behold samme rekkefølge på mobil og stor skjerm.
